@@ -354,12 +354,26 @@ Sections 18 to 26 cover roadmap tasks 2.1 to 2.7. The goal was that a newly regi
 
 **Files.** `AttendanceController.kt`, `MembershipController.kt`, `GivingController.kt`, `AuthService.kt`, `Sermon.kt`, `Livestream.kt`, `MediaDtos.kt`, `LivestreamDtos.kt`, `MediaService.kt`, `MediaController.kt`, `LivestreamService.kt`, `LivestreamController.kt`, migration `V060__media_congregation_and_language.sql`, `frontend/src/lib/pcea/directory.ts`, `frontend/src/lib/pcea/data.ts`, `frontend/src/app/(member)/live/page.tsx`, `frontend/src/app/(member)/live/[slug]/page.tsx`. Tests: `ChurchScopingIntegrationTest.kt` (2 new tests), `MemberLifecycleIntegrationTest.kt`, `GivingAuthorizationTest.kt`
 
+## 29. Bible tests run without internet (3.2)
+
+**Before.** Three Bible tests downloaded chapters from getbible.net. Without internet, or on a network that blocks the site, they failed, so the suite was never fully green and a CI run could fail for reasons unrelated to the code.
+
+**After.**
+
+- The Bible provider address is a setting, `app.bible.provider-base-url`. It defaults to `https://api.getbible.net/v2`, so the app behaves exactly as before.
+- The tests start a small local server (`FakeBibleProvider`) that serves saved copies of the provider's responses from `src/test/resources/bible-fixtures`: the translations list and John 3 in KJV and Swahili. The real API's addresses and formats are kept, so the app code under test is unchanged.
+- One new test: a chapter the provider cannot supply returns the safe "temporarily unavailable" message. The Swahili test also checks that the provider's footnote markup is removed from the text.
+
+**Why.** Tests must give the same answer on every machine. A failing test should mean broken code, not a blocked website.
+
+**Files.** `BibleProviderService.kt`, `AbstractIntegrationTest.kt`, new `FakeBibleProvider.kt`, `BibleIntegrationTest.kt`, new folder `src/test/resources/bible-fixtures`
+
 ## Phase 3 verification so far
 
 | Check | Result |
 |---|---|
 | New tests (`ChurchScopingIntegrationTest`, 10 tests) | Pass |
-| Whole backend suite | 69 of 72. The 3 failures are the Bible tests that need network access |
+| Whole backend suite | 73 of 73, with no internet access |
 | Live check with two churches on the running backend (30 checks) | 30 of 30 pass |
 | Migrations on PostgreSQL 16 | All 41 applied up to V060, schema validated, app started |
 | Frontend type check, lint, production build | Pass |

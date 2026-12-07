@@ -8,6 +8,8 @@ import org.springframework.boot.test.web.client.TestRestTemplate
 import org.springframework.boot.test.web.server.LocalServerPort
 import org.springframework.http.*
 import org.springframework.test.context.ActiveProfiles
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
 import ke.pcea.connect.modules.identity.infrastructure.UserRepository
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -40,10 +42,17 @@ abstract class AbstractIntegrationTest {
 
     protected data class TestUser(val id: String, val email: String, val password: String, val token: String)
 
-    private companion object {
-        val counter = AtomicInteger(0)
+    companion object {
+        private val counter = AtomicInteger(0)
         @Volatile
-        var adminUser: TestUser? = null
+        private var adminUser: TestUser? = null
+
+        /** Bible text comes from a local stand-in server, so no test needs internet access. */
+        @JvmStatic
+        @DynamicPropertySource
+        fun bibleProvider(registry: DynamicPropertyRegistry) {
+            registry.add("app.bible.provider-base-url") { FakeBibleProvider.baseUrl }
+        }
     }
 
     /**

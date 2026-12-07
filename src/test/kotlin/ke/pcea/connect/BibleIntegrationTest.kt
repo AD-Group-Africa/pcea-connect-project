@@ -4,12 +4,13 @@ import org.junit.jupiter.api.Test
 import org.springframework.http.HttpStatus
 
 /**
- * Bible integration: getbible.net-backed translations + chapter endpoints.
+ * Bible integration: translations + chapter endpoints.
  * Exercises the contract the reader depends on — version list, chapter text,
  * book-id resolution from the seeded catalogue, and safe failures for
  * unsupported translations / bad books / out-of-range chapters.
  *
- * Requires outbound internet (Skips when the getbible.net sandbox is unreachable).
+ * The provider is the local stand-in [FakeBibleProvider], which serves saved copies
+ * of getbible.net responses, so these tests run without internet access.
  */
 class BibleIntegrationTest : AbstractIntegrationTest() {
 
@@ -55,6 +56,8 @@ class BibleIntegrationTest : AbstractIntegrationTest() {
         check(verses.any { it.path("verse").asInt() == 16 && it.path("text").asText().contains("Mungu aliupenda ulimwengu") }) {
             "Swahili John 3:16 missing: ${res}"
         }
+        // The provider's footnote markup is removed before the text reaches the reader.
+        check(verses.none { it.path("text").asText().contains("<") }) { "Markup leaked into the text: $verses" }
     }
 
     @Test
@@ -78,6 +81,15 @@ class BibleIntegrationTest : AbstractIntegrationTest() {
         val missing = get("/api/bible/chapters/book-notabook/1?translation=kjv", member.token)
         check(!missing.path("success").asBoolean()) { "Expected failure envelope, got $missing" }
         check(missing.path("message").asText() == "Bible book not found") { "Safe message expected: $missing" }
+    }
+
+    @Test
+    fun `a chapter the provider cannot supply returns a safe message`() {
+        val member = registerUser()
+        // The stand-in has no saved copy of John 4, so it answers 404 like an unreachable provider.
+        val res = get("/api/bible/chapters/book-joh/4?translation=kjv", member.token)
+        check(!res.path("success").asBoolean()) { "Expected failure envelope, got $res" }
+        check(res.path("message").asText().contains("temporarily unavailable")) { "Safe message expected: $res" }
     }
 
     @Test

@@ -2,6 +2,7 @@ package ke.pcea.connect.modules.bible.application
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import ke.pcea.connect.shared.api.BusinessRuleException
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
 import org.springframework.web.client.RestClient
 import java.time.Instant
@@ -19,9 +20,14 @@ import java.util.concurrent.ConcurrentHashMap
  * Caching: full chapters are immutable texts, so responses are cached in memory
  * for [CACHE_TTL_SECONDS]. The translations list is cached for [META_TTL_SECONDS].
  * Stale-while-revalidate: when a refresh fails, the previous value is still served.
+ *
+ * The provider address is the `app.bible.provider-base-url` setting. Tests point it
+ * at a local stand-in server so the suite runs without internet access.
  */
 @Service
-class BibleProviderService {
+class BibleProviderService(
+    @Value("\${app.bible.provider-base-url:https://api.getbible.net/v2}") private val baseUrl: String
+) {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     data class ProviderTranslation(
@@ -58,7 +64,6 @@ class BibleProviderService {
     )
 
     companion object {
-        private const val BASE_URL = "https://api.getbible.net/v2"
         private const val CACHE_TTL_SECONDS = 24L * 60 * 60
         private const val META_TTL_SECONDS = 7L * 24 * 60 * 60
         private const val TIMEOUT_SECONDS = 10
@@ -80,7 +85,7 @@ class BibleProviderService {
     }
 
     private val http: RestClient = RestClient.builder()
-        .baseUrl(BASE_URL)
+        .baseUrl(baseUrl.trimEnd('/'))
         .requestFactory(
             org.springframework.http.client.SimpleClientHttpRequestFactory().apply {
                 setConnectTimeout(TIMEOUT_SECONDS * 1000)

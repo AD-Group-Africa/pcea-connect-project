@@ -1,0 +1,32 @@
+{
+  "translation": "Swahili",
+  "abbreviation": "swahili",
+  "lang": "sw",
+  "language": "Swahili",
+  "direction": "LTR",
+  "encoding": "UTF-8",
+  "book_nr": 43,
+  "book_name": "Yohana",
+  "chapter": 3,
+  "name": "Yohana 3",
+  "verses": [
+    {
+      "chapter": 3,
+      "verse": 3,
+      "name": "Yohana 3:3",
+      "text": "Yesu akajibu, akamwambia, Amin, amin, nakuambia, Mtu asipozaliwa mara ya pili, hawezi kuuona ufalme wa Mungu."
+    },
+    {
+      "chapter": 3,
+      "verse": 16,
+      "name": "Yohana 3:16",
+      "text": "Kwa maana jinsi hii Mungu aliupenda ulimwengu, hata akamtoa Mwanawe pekee, ili kila mtu amwaminiye asipotee, bali awe na uzima wa milele."
+    },
+    {
+      "chapter": 3,
+      "verse": 17,
+      "name": "Yohana 3:17",
+      "text": "Maana Mungu hakumtuma Mwana ulimwenguni ili auhukumu ulimwengu; <FO>bali<Fo> ulimwengu uokolewe katika yeye."
+    }
+  ]
+}

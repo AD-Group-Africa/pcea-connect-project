@@ -63,7 +63,7 @@ Details are in `docs/UI_UX_CHANGE_LOG.md`, sections 18 to 26.
 | # | Task | Effort |
 |---|---|---|
 | 3.1 ✓ | Return 400, not 500, for missing or invalid request parameters (`GlobalExceptionHandler`). Done in Phase 2. | 0.25 |
-| 3.2 | Mock the Bible provider in `BibleIntegrationTest` so the suite passes offline and in CI | 0.5 |
+| 3.2 ✓ | The Bible tests use a local stand-in for the Bible provider, so the suite passes offline and in CI. Change log section 29. | 0.5 |
 | 3.3 | Add a Playwright test for the signed-in journey (login, home, profile, giving simulation, sign out) next to the existing auth smoke test | 0.5 |
 | 3.4 | Run `.github/workflows/ci-cd.yml` on the branch and fix anything it reports | 0.5 |
 | 3.5 ✓ | Church isolation: a member only sees their own church's announcements, prayer requests, events, streams and ministry content, plus national notices and public information. Search no longer exposes contact details. Change log section 27. | 1 |
@@ -71,7 +71,7 @@ Details are in `docs/UI_UX_CHANGE_LOG.md`, sections 18 to 26.
 | 3.7 ✓ | Refusals of another member's records (attendance, giving, profile, a child account) now return 403 instead of 400, so the app can tell "not allowed" from "bad input". Change log section 28. | 0.25 |
 | 3.8 ✓ | Recordings belong to a church, like streams, and every stream and recording can carry its service language (for example English or Kikuyu). Only a platform administrator publishes national recordings. Change log section 28. | 0.25 |
 
-Progress: 3.1, 3.5, 3.6, 3.7 and 3.8 done. Backend 69 of 72 (the 3 Bible tests need network, fixed by 3.2). All 41 migrations up to V060 verified on PostgreSQL 16.
+Progress: 3.1, 3.2, 3.5, 3.6, 3.7 and 3.8 done. Backend 73 of 73, with no internet access needed. All 41 migrations up to V060 verified on PostgreSQL 16.
 
 **Exit check:** backend all green, Playwright suite green, CI green.
 
