@@ -150,34 +150,36 @@ export default function RegisterPage() {
             </div>
           </div>
 
-          <div>
-            <label htmlFor="email" className="mb-1.5 block text-xs font-medium text-foreground">
-              Email address
-            </label>
-            <input
-              id="email"
-              type="email"
-              value={form.email}
-              onChange={(e) => set("email", e.target.value)}
-              autoComplete="email"
-              placeholder="you@example.com"
-              className={FIELD}
-            />
-          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="email" className="mb-1.5 block text-xs font-medium text-foreground">
+                Email address
+              </label>
+              <input
+                id="email"
+                type="email"
+                value={form.email}
+                onChange={(e) => set("email", e.target.value)}
+                autoComplete="email"
+                placeholder="you@example.com"
+                className={FIELD}
+              />
+            </div>
 
-          <div>
-            <label htmlFor="phone" className="mb-1.5 block text-xs font-medium text-foreground">
-              Mobile number
-            </label>
-            <input
-              id="phone"
-              type="tel"
-              value={form.phone}
-              onChange={(e) => set("phone", e.target.value)}
-              autoComplete="tel"
-              placeholder="0712 345 678"
-              className={FIELD}
-            />
+            <div>
+              <label htmlFor="phone" className="mb-1.5 block text-xs font-medium text-foreground">
+                Mobile number
+              </label>
+              <input
+                id="phone"
+                type="tel"
+                value={form.phone}
+                onChange={(e) => set("phone", e.target.value)}
+                autoComplete="tel"
+                placeholder="0712 345 678"
+                className={FIELD}
+              />
+            </div>
           </div>
 
           <div>

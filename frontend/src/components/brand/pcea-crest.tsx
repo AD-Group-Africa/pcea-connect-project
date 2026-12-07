@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -20,6 +21,11 @@ export function PceaCrest({
   title?: string;
   priority?: boolean;
 }) {
+  // Each copy of the crest gets its own gradient ids. With shared ids, a second crest
+  // on the page borrows the first one's colours, and renders blank when that first
+  // copy is hidden (as the brand panel is on phones).
+  const uid = useId().replace(/:/g, "");
+  const ref = (name: string) => `${name}-${uid}`;
   return (
     <svg
       viewBox="0 0 220 252"
@@ -31,21 +37,21 @@ export function PceaCrest({
     >
       {title ? <title>{title}</title> : null}
       <defs>
-        <linearGradient id="pcea-flame" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={ref("pcea-flame")} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#E23A2E" />
           <stop offset="45%" stopColor="#D0202A" />
           <stop offset="100%" stopColor="#A8141F" />
         </linearGradient>
-        <linearGradient id="pcea-shield" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={ref("pcea-shield")} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#243BA0" />
           <stop offset="55%" stopColor="#1B2E8C" />
           <stop offset="100%" stopColor="#14236E" />
         </linearGradient>
-        <linearGradient id="pcea-gold-grad" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={ref("pcea-gold-grad")} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#F5D45A" />
           <stop offset="100%" stopColor="#E8B71B" />
         </linearGradient>
-        <path id="pcea-arc" d="M 68 118 A 42 50 0 0 1 152 118" fill="none" />
+        <path id={ref("pcea-arc")} d="M 68 118 A 42 50 0 0 1 152 118" fill="none" />
       </defs>
 
       {/* Flame of the Holy Spirit */}
@@ -64,7 +70,7 @@ export function PceaCrest({
            C30 92 40 72 62 74
            C52 58 66 46 82 54
            C78 32 98 24 110 2 Z"
-        fill="url(#pcea-flame)"
+        fill={`url(#${ref("pcea-flame")})`}
       />
       {/* Inner flame core */}
       <path
@@ -72,12 +78,12 @@ export function PceaCrest({
            C122 38 134 54 124 72
            C117 63 108 61 104 50
            C108 38 110 27 110 14 Z"
-        fill="url(#pcea-gold-grad)"
+        fill={`url(#${ref("pcea-gold-grad")})`}
       />
 
       {/* Gold flame tips at the foot of the shield */}
-      <path d="M61 187 l15 -10 -4 16 -10 4 z" fill="url(#pcea-gold-grad)" />
-      <path d="M159 187 l-15 -10 4 16 10 4 z" fill="url(#pcea-gold-grad)" />
+      <path d="M61 187 l15 -10 -4 16 -10 4 z" fill={`url(#${ref("pcea-gold-grad")})`} />
+      <path d="M159 187 l-15 -10 4 16 10 4 z" fill={`url(#${ref("pcea-gold-grad")})`} />
 
       {/* Shield rim */}
       <path
@@ -100,7 +106,7 @@ export function PceaCrest({
            C88 179 68 152 68 118
            L68 76
            C75 73 91 68 110 68 Z"
-        fill="url(#pcea-shield)"
+        fill={`url(#${ref("pcea-shield")})`}
       />
 
       {/* Crest lettering around the shield */}
@@ -111,7 +117,7 @@ export function PceaCrest({
         letterSpacing="0.2"
         fontFamily="Georgia, 'Times New Roman', serif"
       >
-        <textPath href="#pcea-arc" startOffset="3%">
+        <textPath href={`#${ref("pcea-arc")}`} startOffset="3%">
           PRESBYTERIAN CHURCH OF EAST AFRICA
         </textPath>
       </text>

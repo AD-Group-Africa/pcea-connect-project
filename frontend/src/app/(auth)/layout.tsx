@@ -11,7 +11,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
   return (
     <div className="grid min-h-dvh lg:grid-cols-[0.95fr_1.05fr]">
       {/* Brand panel */}
-      <aside className="royal-panel relative hidden flex-col justify-between overflow-hidden p-10 lg:flex xl:p-14">
+      {/* Stays the height of the window while the form scrolls, so the quote never drifts away from the logo. */}
+      <aside className="royal-panel relative hidden flex-col justify-between overflow-hidden p-10 lg:sticky lg:top-0 lg:flex lg:h-dvh xl:p-14">
         <PceaCrest className="pointer-events-none absolute -bottom-16 -right-16 h-[26rem] w-auto opacity-[0.13]" />
         <Link href="/" className="relative flex items-center gap-3">
           <PceaCrest className="h-11 w-auto" />
@@ -47,9 +48,10 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
 
       {/* Form panel */}
       <div className="flex flex-col bg-background">
-        <div className="flex flex-1 items-center justify-center px-5 py-10 sm:px-8">
+        {/* Less padding on short laptop screens, so the form fits without scrolling. */}
+        <div className="flex flex-1 items-center justify-center px-5 py-6 sm:px-8 [@media(min-height:820px)]:py-10">
           <div className="w-full max-w-md">
-            <div className="mb-8 flex items-center gap-3 lg:hidden">
+            <div className="mb-6 flex items-center gap-3 lg:hidden">
               <PceaCrest className="h-10 w-auto" />
               <div>
                 <p className="font-display text-lg font-semibold leading-none text-foreground">PCEA</p>

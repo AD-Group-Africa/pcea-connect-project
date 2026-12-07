@@ -410,6 +410,32 @@ The old smoke test (`auth-smoke.spec.ts`) was removed. It tested the dashboard a
 
 **Files.** `frontend/e2e/member-journey.spec.ts` (new), `frontend/e2e/auth-smoke.spec.ts` (removed), `frontend/playwright.config.ts`, `frontend/src/app/(auth)/register/page.tsx`, `frontend/src/app/(auth)/login/page.tsx`, new `frontend/src/lib/pcea/pending-church.ts`, new `frontend/src/lib/pcea/use-escape.ts`, `frontend/src/app/(member)/page.tsx`, `profile/page.tsx`, `giving/page.tsx`, `explore/[slug]/page.tsx`, `ministries/[slug]/page.tsx`, `frontend/src/lib/pcea/directory.ts`, `.github/workflows/ci-cd.yml`
 
+## 32. Sign-in and registration fit laptop screens; the crest shows on phones
+
+**Before.**
+
+- On a laptop screen 650px tall, the sign-in page was 135px taller than the window and registration was 185px taller, so people had to scroll to see the whole form.
+- The blue brand panel stretched to the height of the form, which left a large empty gap between the logo and the quote, and pushed "Faith · Love · Hope" below the window.
+- On phones the PCEA crest above the form was blank. Its colours were defined with fixed ids, so a second crest on the page borrowed the colours of the first, and on phones the first sits in the hidden brand panel. The same could happen anywhere the crest appears twice.
+
+**After.**
+
+- The brand panel stays the height of the window, so the logo, quote and motto sit where they should.
+- Less padding on short screens. The Google and phone sign-in buttons sit side by side on screens wider than a phone, and the demonstration note is one compact line.
+- Registration puts email and mobile number side by side.
+- Each crest has its own colour ids, so every copy renders in full colour.
+
+| Screen | Sign-in page | Registration |
+|---|---|---|
+| Laptop 1280 x 650 | Fits (was 135px too tall) | 71px of scrolling (was 185px), button visible |
+| Laptop 1366 x 768 | Fits (was 17px too tall) | Fits (was 67px too tall) |
+| Desktop 1440 x 900 | Fits | Fits |
+| Phone 390 x 844 | Fits (was 36px too tall) | Scrolls, as a long form must |
+
+The member journey browser test still passes.
+
+**Files.** `frontend/src/app/(auth)/layout.tsx`, `frontend/src/app/(auth)/login/page.tsx`, `frontend/src/app/(auth)/register/page.tsx`, `frontend/src/components/brand/pcea-crest.tsx`
+
 ## Phase 3 verification so far
 
 | Check | Result |

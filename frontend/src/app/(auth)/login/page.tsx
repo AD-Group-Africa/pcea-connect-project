@@ -152,18 +152,20 @@ export default function LoginPage() {
         </button>
       </form>
 
-      <div className="my-5 flex items-center gap-3">
+      <div className="my-4 flex items-center gap-3">
         <span className="h-px flex-1 bg-border" />
         <span className="text-[0.65rem] uppercase tracking-[0.12em] text-muted-foreground">or</span>
         <span className="h-px flex-1 bg-border" />
       </div>
 
-      <div className="space-y-2">
+      {/* Side by side from small screens up, to keep the page short. */}
+      <div className="grid gap-2 sm:grid-cols-2">
         <button
           type="button"
           disabled
+          aria-label="Continue with Google (prepared, not enabled yet)"
           title="Google sign-in is configured-ready; credentials are not enabled in this release."
-          className="flex w-full cursor-not-allowed items-center justify-center gap-2.5 rounded-lg border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground opacity-70"
+          className="flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-lg border border-border bg-card px-3 py-2.5 text-sm font-medium text-foreground opacity-70"
         >
           <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true">
             <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.4a5.5 5.5 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.6-5.2 3.6-8.8z" />
@@ -171,7 +173,7 @@ export default function LoginPage() {
             <path fill="#FBBC05" d="M5.4 14.5a7.2 7.2 0 0 1 0-4.6V6.8H1.4a12 12 0 0 0 0 10.8l4-3.1z" />
             <path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.4 6.8l4 3.1A7 7 0 0 1 12 4.8z" />
           </svg>
-          Continue with Google
+          Google
           <span className="rounded-full border border-gold/40 bg-gold-soft px-1.5 py-0.5 text-[0.55rem] font-semibold uppercase tracking-[0.06em] text-gold-ink">
             Prepared
           </span>
@@ -180,18 +182,19 @@ export default function LoginPage() {
         <button
           type="button"
           disabled
+          aria-label="Continue with phone OTP (prepared, not enabled yet)"
           title="Phone OTP is configured-ready; SMS credentials are not enabled in this release."
-          className="flex w-full cursor-not-allowed items-center justify-center gap-2.5 rounded-lg border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground opacity-70"
+          className="flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-lg border border-border bg-card px-3 py-2.5 text-sm font-medium text-foreground opacity-70"
         >
           <Smartphone className="size-4 text-muted-foreground" aria-hidden="true" />
-          Continue with phone OTP
+          Phone OTP
           <span className="rounded-full border border-gold/40 bg-gold-soft px-1.5 py-0.5 text-[0.55rem] font-semibold uppercase tracking-[0.06em] text-gold-ink">
             Prepared
           </span>
         </button>
       </div>
 
-      <p className="mt-6 text-center text-sm text-muted-foreground">
+      <p className="mt-5 text-center text-sm text-muted-foreground">
         New to PCEA?{" "}
         <Link href="/register" className="font-semibold text-royal hover:underline">
           Create an account
@@ -199,13 +202,9 @@ export default function LoginPage() {
       </p>
 
       {DEMO_MODE ? (
-      <div className="mt-6 rounded-lg border border-border bg-ivory-deep p-3.5">
-        <p className="text-xs font-medium text-foreground">Reviewing this build without a backend?</p>
-        <p className="mt-1 text-[0.7rem] leading-relaxed text-muted-foreground">
-          The application runs a labelled demonstration session with sample member data. No
-          credentials are required.
-        </p>
-        <Link href="/" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-royal hover:underline">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg border border-border bg-ivory-deep px-3.5 py-2.5">
+        <p className="text-xs text-muted-foreground">Just looking? Try it with sample data, no account needed.</p>
+        <Link href="/" className="inline-flex items-center gap-1 text-xs font-semibold text-royal hover:underline">
           Open the demonstration <ArrowRight className="size-3" aria-hidden="true" />
         </Link>
       </div>
