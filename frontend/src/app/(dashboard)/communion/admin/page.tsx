@@ -167,8 +167,8 @@ export default function CommunionAdminPage() {
   if (allowed === false) {
     return (
       <div className="mx-auto max-w-md py-16 text-center">
-        <ShieldAlert className="mx-auto mb-3 size-10 text-red-400" aria-hidden="true" />
-        <p className="text-lg font-medium text-white">Elder/staff access required</p>
+        <ShieldAlert className="mx-auto mb-3 size-10 text-destructive" aria-hidden="true" />
+        <p className="text-lg font-medium text-foreground">Elder/staff access required</p>
         <p className="mt-1 text-sm text-muted-foreground">Communion administration is restricted to congregational staff.</p>
       </div>
     );
@@ -177,17 +177,17 @@ export default function CommunionAdminPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <div>
-        <h1 className="text-2xl font-bold text-white">Communion Events</h1>
+        <h1 className="font-display text-[1.75rem] font-semibold text-foreground leading-tight tracking-tight">Communion Events</h1>
         <p className="text-sm text-muted-foreground">Holy Communion services for your congregation.</p>
       </div>
 
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {error && <p className="text-sm text-destructive">{error}</p>}
 
       {/* Create event */}
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="flex items-center gap-2 text-base">
-            <CalendarPlus className="size-5 text-blue-400" aria-hidden="true" /> New Communion Service
+            <CalendarPlus className="size-5 text-royal" aria-hidden="true" /> New Communion Service
           </CardTitle>
         </CardHeader>
         <CardContent className="grid gap-3 sm:grid-cols-4">
@@ -218,7 +218,7 @@ export default function CommunionAdminPage() {
           <Card key={e.id}>
             <CardContent className="flex flex-wrap items-center justify-between gap-3 py-3">
               <div>
-                <p className="font-medium text-white">
+                <p className="font-medium text-foreground">
                   {new Date(e.serviceDate).toLocaleDateString(undefined, { weekday: "short", year: "numeric", month: "long", day: "numeric" })}
                   {e.location ? <span className="text-muted-foreground"> · {e.location}</span> : null}
                 </p>
@@ -251,16 +251,16 @@ export default function CommunionAdminPage() {
               </div>
             </CardContent>
             {reportEventId === e.id && report && (
-              <CardContent className="border-t border-white/10 pt-3">
+              <CardContent className="border-t border-border pt-3">
                 <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
-                  <div><p className="text-lg font-bold text-white">{report.recordedTotal}</p><p className="text-xs text-muted-foreground">Recorded</p></div>
-                  <div><p className="text-lg font-bold text-white">{report.voidedTotal}</p><p className="text-xs text-muted-foreground">Voided</p></div>
-                  <div><p className="text-lg font-bold text-white">{report.duplicatesBlocked}</p><p className="text-xs text-muted-foreground">Duplicates blocked</p></div>
-                  <div><p className="text-lg font-bold text-white">{report.congregationMemberCount}</p><p className="text-xs text-muted-foreground">Congregation members</p></div>
-                  <div><p className="text-lg font-bold text-white">{report.rejectedAttempts}</p><p className="text-xs text-muted-foreground">Rejected scans</p></div>
-                  <div><p className="text-lg font-bold text-white">{report.pendingEligibility}</p><p className="text-xs text-muted-foreground">Pending eligibility</p></div>
-                  <div><p className="text-lg font-bold text-white">{report.restrictedMembers}</p><p className="text-xs text-muted-foreground">Restricted members</p></div>
-                  <div><p className="text-lg font-bold text-white">{report.suspendedMembers}</p><p className="text-xs text-muted-foreground">Suspended members</p></div>
+                  <div><p className="text-lg font-bold text-foreground">{report.recordedTotal}</p><p className="text-xs text-muted-foreground">Recorded</p></div>
+                  <div><p className="text-lg font-bold text-foreground">{report.voidedTotal}</p><p className="text-xs text-muted-foreground">Voided</p></div>
+                  <div><p className="text-lg font-bold text-foreground">{report.duplicatesBlocked}</p><p className="text-xs text-muted-foreground">Duplicates blocked</p></div>
+                  <div><p className="text-lg font-bold text-foreground">{report.congregationMemberCount}</p><p className="text-xs text-muted-foreground">Congregation members</p></div>
+                  <div><p className="text-lg font-bold text-foreground">{report.rejectedAttempts}</p><p className="text-xs text-muted-foreground">Rejected scans</p></div>
+                  <div><p className="text-lg font-bold text-foreground">{report.pendingEligibility}</p><p className="text-xs text-muted-foreground">Pending eligibility</p></div>
+                  <div><p className="text-lg font-bold text-foreground">{report.restrictedMembers}</p><p className="text-xs text-muted-foreground">Restricted members</p></div>
+                  <div><p className="text-lg font-bold text-foreground">{report.suspendedMembers}</p><p className="text-xs text-muted-foreground">Suspended members</p></div>
                 </div>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {Object.entries(report.recordedByMethod).map(([m, n]) => (
@@ -283,7 +283,7 @@ export default function CommunionAdminPage() {
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="flex items-center gap-2 text-base">
-            <CheckCircle2 className="size-5 text-blue-400" aria-hidden="true" /> Communion Eligibility
+            <CheckCircle2 className="size-5 text-royal" aria-hidden="true" /> Communion Eligibility
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -298,24 +298,24 @@ export default function CommunionAdminPage() {
               {memberResults.map((m) => (
                 <button
                   key={m.userId}
-                  className={`flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-sm ${selectedMember?.userId === m.userId ? "border-blue-500/50 bg-blue-500/10" : "border-white/10 hover:bg-muted/40"}`}
+                  className={`flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-sm ${selectedMember?.userId === m.userId ? "border-blue-500/50 bg-royal-soft" : "border-border hover:bg-muted/40"}`}
                   onClick={() => setSelectedMember(m)}
                 >
-                  <span className="text-white">{m.fullName}</span>
+                  <span className="text-foreground">{m.fullName}</span>
                   <span className="text-xs text-muted-foreground">{m.congregationName ?? m.memberStatus}</span>
                 </button>
               ))}
             </div>
           )}
           {selectedMember && (
-            <div className="space-y-2 rounded-lg border border-white/10 p-3">
-              <p className="text-sm font-medium text-white">Set eligibility: {selectedMember.fullName}</p>
+            <div className="space-y-2 rounded-lg border border-border p-3">
+              <p className="text-sm font-medium text-foreground">Set eligibility: {selectedMember.fullName}</p>
               <div className="flex flex-wrap gap-1.5">
                 {(["ELIGIBLE", "PENDING", "RESTRICTED", "SUSPENDED"] as const).map((s) => (
                   <button
                     key={s}
                     onClick={() => setEligStatus(s)}
-                    className={`rounded-full px-3 py-1 text-xs font-medium ${eligStatus === s ? "bg-primary text-primary-foreground" : "border border-white/15 text-muted-foreground hover:bg-muted/40"}`}
+                    className={`rounded-full px-3 py-1 text-xs font-medium ${eligStatus === s ? "bg-primary text-primary-foreground" : "border border-border text-muted-foreground hover:bg-muted/40"}`}
                   >
                     {s}
                   </button>

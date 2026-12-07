@@ -1,0 +1,16 @@
+# Keep the backend image small and free of secrets.
+.git
+.gradle
+.idea
+.freebuff
+build
+frontend
+android-shell
+docs
+archive
+screenshots
+*.apk
+*.log
+.env
+.env.*
+!.env.example

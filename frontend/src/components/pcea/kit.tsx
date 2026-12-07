@@ -8,7 +8,7 @@ export function DemoTag({ label = "Demonstration data", className }: { label?: s
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border border-gold/40 bg-gold-soft px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.08em] text-[#6b4e07]",
+        "inline-flex items-center gap-1 rounded-full border border-gold/40 bg-gold-soft px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.08em] text-gold-ink",
         className
       )}
     >
@@ -45,7 +45,7 @@ export function Pill({
     neutral: "border-border bg-muted/60 text-muted-foreground",
     royal: "border-royal/20 bg-royal-soft text-royal",
     flame: "border-flame-red/20 bg-flame-red/8 text-flame-red",
-    gold: "border-gold/40 bg-gold-soft text-[#6b4e07]",
+    gold: "border-gold/40 bg-gold-soft text-gold-ink",
     success: "border-success/25 bg-success/10 text-success",
   } as const;
   return (
@@ -78,7 +78,7 @@ export function SectionHeading({
     <div className={cn("mb-5 flex items-end justify-between gap-4", className)}>
       <div>
         {eyebrow ? <p className="eyebrow mb-2">{eyebrow}</p> : null}
-        <h2 className="font-display text-xl font-semibold text-navy sm:text-2xl">{title}</h2>
+        <h2 className="font-display text-xl font-semibold text-foreground sm:text-2xl">{title}</h2>
         {description ? (
           <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-muted-foreground">
             {description}
@@ -109,10 +109,10 @@ export function PageHeader({
   children?: ReactNode;
 }) {
   return (
-    <div className="border-b border-border bg-white">
+    <div className="border-b border-border bg-card">
       <div className="pcea-container py-8 sm:py-10">
         <p className="eyebrow mb-2.5">{eyebrow}</p>
-        <h1 className="font-display text-[1.9rem] font-semibold leading-[1.1] text-navy sm:text-[2.5rem]">
+        <h1 className="font-display text-[1.9rem] font-semibold leading-[1.1] text-foreground sm:text-[2.5rem]">
           {title}
         </h1>
         {description ? (
@@ -141,7 +141,7 @@ export function EmptyPanel({
   return (
     <div className="surface flex flex-col items-center justify-center px-6 py-12 text-center">
       {icon ? <div className="mb-3 text-royal/70">{icon}</div> : null}
-      <p className="font-display text-lg font-semibold text-navy">{title}</p>
+      <p className="font-display text-lg font-semibold text-foreground">{title}</p>
       <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-muted-foreground">{body}</p>
       {action ? (
         <Link
@@ -165,7 +165,7 @@ export function IntegrationState({
 }) {
   const map = {
     ready: { dot: "bg-success", text: "text-success", label: "Ready" },
-    prepared: { dot: "bg-gold", text: "text-[#6b4e07]", label: "Prepared" },
+    prepared: { dot: "bg-gold", text: "text-gold-ink", label: "Prepared" },
     unavailable: { dot: "bg-muted-foreground/50", text: "text-muted-foreground", label: "Unavailable" },
   } as const;
   const s = map[status];

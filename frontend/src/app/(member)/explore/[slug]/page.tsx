@@ -69,7 +69,7 @@ export default function ChurchProfilePage() {
 
   return (
     <>
-      <div className="border-b border-border bg-white">
+      <div className="border-b border-border bg-card">
         <div
           className="relative overflow-hidden"
           style={{ background: `linear-gradient(135deg, ${church.accent} 0%, #0B1733 78%)` }}
@@ -84,7 +84,7 @@ export default function ChurchProfilePage() {
             </Link>
             <div className="mt-4 flex flex-wrap items-center gap-2">
               {church.live !== "offline" ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[0.6rem] font-bold uppercase tracking-[0.08em] text-flame-red">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-card px-2.5 py-1 text-[0.6rem] font-bold uppercase tracking-[0.08em] text-flame-red">
                   <Radio className="size-3" aria-hidden="true" />
                   {church.live === "live" ? "Live now" : "Livestream scheduled"}
                 </span>
@@ -150,7 +150,7 @@ export default function ChurchProfilePage() {
               {church.serviceTimes.map((s) => (
                 <li key={`${s.day}-${s.time}`} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5">
                   <div>
-                    <p className="text-sm font-semibold text-navy">{s.label}</p>
+                    <p className="text-sm font-semibold text-foreground">{s.label}</p>
                     <p className="text-xs text-muted-foreground">
                       {s.day}
                       {s.language ? ` · ${s.language}` : ""}
@@ -173,14 +173,14 @@ export default function ChurchProfilePage() {
                   {church.minister.name.charAt(0)}
                 </span>
                 <div>
-                  <p className="text-sm font-semibold text-navy">{church.minister.name}</p>
+                  <p className="text-sm font-semibold text-foreground">{church.minister.name}</p>
                   <p className="text-xs text-muted-foreground">{church.minister.role}</p>
                   <DemoTag className="mt-2" label="Sample, not an official appointment" />
                 </div>
               </div>
             ) : (
               <div className="surface-ivory p-5">
-                <p className="text-sm font-medium text-navy">Leadership details not published</p>
+                <p className="text-sm font-medium text-foreground">Leadership details not published</p>
                 <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
                   Minister and elder details are only shown where the parish has authorised
                   publication. Contact the parish office for current leadership information.
@@ -209,7 +209,7 @@ export default function ChurchProfilePage() {
                     {m.shortName.slice(0, 2).toUpperCase()}
                   </span>
                   <span className="min-w-0">
-                    <span className="block truncate text-sm font-semibold text-navy">{m.name}</span>
+                    <span className="block truncate text-sm font-semibold text-foreground">{m.name}</span>
                     <span className="block truncate text-xs text-muted-foreground">{m.meeting}</span>
                   </span>
                 </Link>
@@ -224,7 +224,7 @@ export default function ChurchProfilePage() {
                 <li key={e.id} className="surface flex items-start gap-4 p-4">
                   <CalendarDays className="mt-0.5 size-5 shrink-0 text-royal" aria-hidden="true" />
                   <div>
-                    <p className="text-sm font-semibold text-navy">{e.title}</p>
+                    <p className="text-sm font-semibold text-foreground">{e.title}</p>
                     <p className="mt-0.5 text-xs text-muted-foreground">
                       {formatDate(e.date)} · {e.time} · {e.venue}
                     </p>
@@ -238,7 +238,7 @@ export default function ChurchProfilePage() {
 
         <aside className="space-y-4">
           <div className="surface p-5">
-            <h2 className="font-display text-lg font-semibold text-navy">Visit & contact</h2>
+            <h2 className="font-display text-lg font-semibold text-foreground">Visit & contact</h2>
             <ul className="mt-4 space-y-3 text-sm">
               <li className="flex gap-2.5">
                 <MapPin className="mt-0.5 size-4 shrink-0 text-royal" aria-hidden="true" />
@@ -267,7 +267,7 @@ export default function ChurchProfilePage() {
               )}`}
               target="_blank"
               rel="noreferrer noopener"
-              className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-border px-3.5 py-2 text-sm font-medium text-navy hover:border-royal/40 hover:text-royal"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-border px-3.5 py-2 text-sm font-medium text-foreground hover:border-royal/40 hover:text-royal"
             >
               Open in Maps <ExternalLink className="size-3.5" aria-hidden="true" />
             </a>
@@ -277,7 +277,7 @@ export default function ChurchProfilePage() {
           </div>
 
           <div className="surface p-5">
-            <h2 className="font-display text-lg font-semibold text-navy">Accessibility</h2>
+            <h2 className="font-display text-lg font-semibold text-foreground">Accessibility</h2>
             <ul className="mt-3 flex flex-wrap gap-1.5">
               {church.facilities.map((f) => (
                 <li key={f}>
@@ -290,7 +290,7 @@ export default function ChurchProfilePage() {
           <div className="surface-ivory p-5">
             <div className="flex items-center gap-2">
               <Users className="size-4 text-royal" aria-hidden="true" />
-              <h2 className="font-display text-lg font-semibold text-navy">Becoming a member</h2>
+              <h2 className="font-display text-lg font-semibold text-foreground">Becoming a member</h2>
             </div>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               A request is reviewed by the parish. The exact steps — catechism, interview or
@@ -322,12 +322,12 @@ export default function ChurchProfilePage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="membership-title"
-            className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-6 shadow-2xl sm:rounded-2xl"
+            className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-card p-6 shadow-2xl sm:rounded-2xl"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="eyebrow mb-1">Membership</p>
-                <h2 id="membership-title" className="font-display text-xl font-semibold text-navy">
+                <h2 id="membership-title" className="font-display text-xl font-semibold text-foreground">
                   Request membership
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">{church.name}</p>
@@ -345,7 +345,7 @@ export default function ChurchProfilePage() {
             {sent ? (
               <div className="mt-6 rounded-xl border border-success/25 bg-success/5 p-5">
                 <CheckCircle2 className="size-6 text-success" aria-hidden="true" />
-                <p className="mt-2 font-display text-lg font-semibold text-navy">Request recorded</p>
+                <p className="mt-2 font-display text-lg font-semibold text-foreground">Request recorded</p>
                 <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
                   This demonstration saved your request locally. In production the parish office
                   receives it and confirms membership — the app never grants membership by itself.
@@ -361,7 +361,7 @@ export default function ChurchProfilePage() {
             ) : (
               <form onSubmit={submit} className="mt-5 space-y-4" noValidate>
                 <div>
-                  <label htmlFor="m-name" className="mb-1 block text-xs font-medium text-navy">
+                  <label htmlFor="m-name" className="mb-1 block text-xs font-medium text-foreground">
                     Full name
                   </label>
                   <input
@@ -375,7 +375,7 @@ export default function ChurchProfilePage() {
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label htmlFor="m-phone" className="mb-1 block text-xs font-medium text-navy">
+                    <label htmlFor="m-phone" className="mb-1 block text-xs font-medium text-foreground">
                       Phone
                     </label>
                     <input
@@ -389,7 +389,7 @@ export default function ChurchProfilePage() {
                     />
                   </div>
                   <div>
-                    <label htmlFor="m-email" className="mb-1 block text-xs font-medium text-navy">
+                    <label htmlFor="m-email" className="mb-1 block text-xs font-medium text-foreground">
                       Email
                     </label>
                     <input
@@ -404,7 +404,7 @@ export default function ChurchProfilePage() {
                   </div>
                 </div>
                 <div>
-                  <label htmlFor="m-note" className="mb-1 block text-xs font-medium text-navy">
+                  <label htmlFor="m-note" className="mb-1 block text-xs font-medium text-foreground">
                     Anything the parish should know? (optional)
                   </label>
                   <textarea

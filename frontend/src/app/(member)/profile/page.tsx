@@ -1,5 +1,6 @@
 "use client";
 
+import { notifyAuthChanged } from "@/lib/pcea/session";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -47,7 +48,7 @@ function Toggle({
   return (
     <div className="flex items-start justify-between gap-4 border-b border-border py-3.5 last:border-0">
       <div>
-        <label htmlFor={id} className="text-sm font-medium text-navy">
+        <label htmlFor={id} className="text-sm font-medium text-foreground">
           {label}
         </label>
         <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{description}</p>
@@ -78,7 +79,7 @@ function Toggle({
 
 export default function ProfilePage() {
   const router = useRouter();
-  const { member, role, homeChurch, giving, resetDemo, membershipRequests } = usePceaSession();
+  const { member, role, homeChurch, giving, resetDemo, membershipRequests, live } = usePceaSession();
   const roleDef = ROLES.find((r) => r.id === role) ?? ROLES[1];
   const [tab, setTab] = useState<Tab>("overview");
   const [editing, setEditing] = useState(false);
@@ -106,11 +107,12 @@ export default function ProfilePage() {
     try {
       localStorage.removeItem("token");
       localStorage.removeItem("user");
+      notifyAuthChanged();
     } catch {
       /* storage unavailable */
     }
-    resetDemo();
-    toast.success("Signed out of the demonstration session.");
+    if (!live) resetDemo();
+    toast.success(live ? "You have been signed out." : "Signed out of the demonstration session.");
     router.push("/login");
   };
 
@@ -145,7 +147,7 @@ export default function ProfilePage() {
             </span>
           </span>
           <div>
-            <h1 className="font-display text-2xl font-semibold leading-tight text-navy">
+            <h1 className="font-display text-2xl font-semibold leading-tight text-foreground">
               {profile.name}
             </h1>
             <p className="mt-0.5 text-sm text-muted-foreground">
@@ -154,7 +156,7 @@ export default function ProfilePage() {
             <div className="mt-2 flex flex-wrap items-center gap-1.5">
               <Pill tone="success">{member.membershipStatus === "verified" ? "Verified member" : "Membership pending"}</Pill>
               <Pill tone="royal">{roleDef.label}</Pill>
-              <DemoTag label="Demo identity" />
+              {live ? null : <DemoTag label="Demo identity" />}
             </div>
           </div>
         </div>
@@ -162,7 +164,7 @@ export default function ProfilePage() {
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3.5 py-2 text-sm font-medium text-navy hover:border-royal/40 hover:text-royal"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3.5 py-2 text-sm font-medium text-foreground hover:border-royal/40 hover:text-royal"
           >
             <Pencil className="size-3.5" aria-hidden="true" /> Edit details
           </button>
@@ -190,7 +192,7 @@ export default function ProfilePage() {
             aria-controls={`panel-${t.id}`}
             onClick={() => setTab(t.id)}
             className={`relative whitespace-nowrap px-4 py-2.5 text-sm font-medium transition-colors ${
-              tab === t.id ? "text-royal" : "text-muted-foreground hover:text-navy"
+              tab === t.id ? "text-royal" : "text-muted-foreground hover:text-foreground"
             }`}
           >
             {t.label}
@@ -207,7 +209,7 @@ export default function ProfilePage() {
           <div role="tabpanel" id="panel-overview" aria-labelledby="tab-overview" className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
             <div className="space-y-5">
               <section className="surface p-5">
-                <h2 className="font-display text-lg font-semibold text-navy">Personal information</h2>
+                <h2 className="font-display text-lg font-semibold text-foreground">Personal information</h2>
                 <dl className="mt-4 grid gap-4 sm:grid-cols-2">
                   {[
                     ["Full name", profile.name],
@@ -221,7 +223,7 @@ export default function ProfilePage() {
                       <dt className="text-[0.65rem] uppercase tracking-[0.1em] text-muted-foreground">
                         {label}
                       </dt>
-                      <dd className="mt-0.5 text-sm font-medium text-navy">{value}</dd>
+                      <dd className="mt-0.5 text-sm font-medium text-foreground">{value}</dd>
                     </div>
                   ))}
                 </dl>
@@ -233,7 +235,7 @@ export default function ProfilePage() {
 
               <section className="surface p-5">
                 <div className="flex items-center justify-between">
-                  <h2 className="font-display text-lg font-semibold text-navy">Fellowships & ministries</h2>
+                  <h2 className="font-display text-lg font-semibold text-foreground">Fellowships & ministries</h2>
                   <Link href="/ministries" className="text-xs font-medium text-royal hover:underline">
                     Browse
                   </Link>
@@ -244,7 +246,7 @@ export default function ProfilePage() {
                       <div className="flex items-center gap-3">
                         <Users className="size-4 text-royal" aria-hidden="true" />
                         <div>
-                          <p className="text-sm font-medium text-navy">{g.name}</p>
+                          <p className="text-sm font-medium text-foreground">{g.name}</p>
                           <p className="text-xs text-muted-foreground">{g.role}</p>
                         </div>
                       </div>
@@ -257,7 +259,7 @@ export default function ProfilePage() {
 
             <div className="space-y-5">
               <section className="surface p-5">
-                <h2 className="font-display text-lg font-semibold text-navy">Your access</h2>
+                <h2 className="font-display text-lg font-semibold text-foreground">Your access</h2>
                 <p className="mt-1 text-xs text-muted-foreground">
                   {roleDef.scope} · {roleDef.summary}
                 </p>
@@ -284,7 +286,7 @@ export default function ProfilePage() {
               </section>
 
               <section className="surface p-5">
-                <h2 className="font-display text-lg font-semibold text-navy">Quick links</h2>
+                <h2 className="font-display text-lg font-semibold text-foreground">Quick links</h2>
                 <ul className="mt-2 divide-y divide-border">
                   {[
                     { label: "Digital smart card", href: "/smart-card" },
@@ -299,7 +301,7 @@ export default function ProfilePage() {
                           if (l.href === "#giving") setTab("giving");
                           if (l.href === "#settings") setTab("settings");
                         }}
-                        className="flex items-center justify-between py-2.5 text-sm text-navy hover:text-royal"
+                        className="flex items-center justify-between py-2.5 text-sm text-foreground hover:text-royal"
                       >
                         {l.label}
                         <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
@@ -315,31 +317,31 @@ export default function ProfilePage() {
         {/* ── Membership ───────────────────────────────────────── */}
         {tab === "membership" ? (
           <div role="tabpanel" id="panel-membership" aria-labelledby="tab-membership" className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
-            <section className="relative overflow-hidden rounded-2xl border border-border bg-white p-6">
+            <section className="relative overflow-hidden rounded-2xl border border-border bg-card p-6">
               <PceaCrest className="pointer-events-none absolute -right-4 -top-4 h-36 w-auto opacity-[0.07]" />
               <p className="eyebrow mb-2">Membership record</p>
-              <h2 className="font-display text-xl font-semibold text-navy">{homeChurch.name}</h2>
+              <h2 className="font-display text-xl font-semibold text-foreground">{homeChurch.name}</h2>
               <p className="text-sm text-muted-foreground">
                 {homeChurch.parish} · {homeChurch.presbytery}
               </p>
               <dl className="mt-5 grid gap-4 sm:grid-cols-2">
                 <div>
                   <dt className="text-[0.65rem] uppercase tracking-[0.1em] text-muted-foreground">Member number</dt>
-                  <dd className="mt-0.5 font-mono text-sm text-navy">{member.memberNumber}</dd>
+                  <dd className="mt-0.5 font-mono text-sm text-foreground">{member.memberNumber}</dd>
                 </div>
                 <div>
                   <dt className="text-[0.65rem] uppercase tracking-[0.1em] text-muted-foreground">Status</dt>
                   <dd className="mt-0.5">
-                    <Pill tone="success">Verified (demonstration)</Pill>
+                    <Pill tone={member.membershipStatus === "verified" ? "success" : "neutral"}>{member.membershipStatus === "verified" ? (live ? "Verified member" : "Verified (demonstration)") : "Awaiting parish verification"}</Pill>
                   </dd>
                 </div>
                 <div>
                   <dt className="text-[0.65rem] uppercase tracking-[0.1em] text-muted-foreground">Baptised</dt>
-                  <dd className="mt-0.5 text-sm text-navy">Record held by parish</dd>
+                  <dd className="mt-0.5 text-sm text-foreground">Record held by parish</dd>
                 </div>
                 <div>
                   <dt className="text-[0.65rem] uppercase tracking-[0.1em] text-muted-foreground">Communicant</dt>
-                  <dd className="mt-0.5 text-sm text-navy">Confirmed</dd>
+                  <dd className="mt-0.5 text-sm text-foreground">Confirmed</dd>
                 </div>
               </dl>
               <div className="mt-5 rounded-lg bg-ivory-deep p-3">
@@ -352,12 +354,12 @@ export default function ProfilePage() {
 
             <div className="space-y-5">
               <section className="surface p-5">
-                <h2 className="font-display text-lg font-semibold text-navy">Link an existing membership</h2>
+                <h2 className="font-display text-lg font-semibold text-foreground">Link an existing membership</h2>
                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                   If you were a member before creating this account, link your parish record. The
                   parish verifies the link before it becomes active.
                 </p>
-                <label htmlFor="member-link" className="mt-3 block text-xs font-medium text-navy">
+                <label htmlFor="member-link" className="mt-3 block text-xs font-medium text-foreground">
                   Member number
                 </label>
                 <input
@@ -365,7 +367,7 @@ export default function ProfilePage() {
                   value={linkCode}
                   onChange={(e) => setLinkCode(e.target.value)}
                   placeholder="e.g. PCEA-2019-00123"
-                  className="mt-1 h-10 w-full rounded-lg border border-input bg-white px-3 text-sm focus:border-royal focus:outline-none focus:ring-3 focus:ring-royal/15"
+                  className="mt-1 h-10 w-full rounded-lg border border-input bg-card px-3 text-sm focus:border-royal focus:outline-none focus:ring-3 focus:ring-royal/15"
                 />
                 <button
                   type="button"
@@ -390,12 +392,12 @@ export default function ProfilePage() {
 
               {membershipRequests.length > 0 ? (
                 <section className="surface p-5">
-                  <h2 className="font-display text-lg font-semibold text-navy">Requests you made</h2>
+                  <h2 className="font-display text-lg font-semibold text-foreground">Requests you made</h2>
                   <ul className="mt-2 space-y-2">
                     {membershipRequests.map((r) => (
                       <li key={`${r.church}-${r.date}`} className="text-sm text-muted-foreground">
                         {r.church} ·{" "}
-                        <span className="text-navy">awaiting parish review</span>
+                        <span className="text-foreground">awaiting parish review</span>
                       </li>
                     ))}
                   </ul>
@@ -411,9 +413,9 @@ export default function ProfilePage() {
             <section className="surface overflow-hidden">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-5">
                 <div>
-                  <h2 className="font-display text-lg font-semibold text-navy">Giving history</h2>
+                  <h2 className="font-display text-lg font-semibold text-foreground">Giving history</h2>
                   <p className="text-xs text-muted-foreground">
-                    {giving.length} records · demonstration only
+                    {giving.length} records{live ? "" : " · demonstration only"}
                   </p>
                 </div>
                 <Link
@@ -443,7 +445,7 @@ export default function ProfilePage() {
                           <td className="px-5 py-3 text-muted-foreground">
                             {formatDate(g.createdAt.slice(0, 10))}
                           </td>
-                          <td className="px-5 py-3 font-medium text-navy">{g.categoryLabel}</td>
+                          <td className="px-5 py-3 font-medium text-foreground">{g.categoryLabel}</td>
                           <td className="px-5 py-3 text-muted-foreground">{g.methodLabel}</td>
                           <td className="px-5 py-3">
                             {g.status === "confirmed" ? (
@@ -454,7 +456,7 @@ export default function ProfilePage() {
                               <Pill tone="flame">Failed</Pill>
                             )}
                           </td>
-                          <td className="px-5 py-3 text-right font-semibold text-navy">
+                          <td className="px-5 py-3 text-right font-semibold text-foreground">
                             {formatKes(g.amount)}
                           </td>
                         </tr>
@@ -479,7 +481,7 @@ export default function ProfilePage() {
                 </p>
               </div>
               <div className="surface p-5">
-                <h3 className="font-display text-base font-semibold text-navy">Receipts</h3>
+                <h3 className="font-display text-base font-semibold text-foreground">Receipts</h3>
                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                   A receipt is issued only after settlement is confirmed. Pending requests show an
                   acknowledgement instead.
@@ -499,7 +501,7 @@ export default function ProfilePage() {
               <section className="surface p-5">
                 <div className="flex items-center gap-2">
                   <Bell className="size-4 text-royal" aria-hidden="true" />
-                  <h2 className="font-display text-lg font-semibold text-navy">Notifications</h2>
+                  <h2 className="font-display text-lg font-semibold text-foreground">Notifications</h2>
                 </div>
                 <div className="mt-2">
                   <Toggle id="n-service" label="Service reminders" description="A reminder before Sunday and mid-week services." defaultOn />
@@ -512,7 +514,7 @@ export default function ProfilePage() {
               <section className="surface p-5">
                 <div className="flex items-center gap-2">
                   <Eye className="size-4 text-royal" aria-hidden="true" />
-                  <h2 className="font-display text-lg font-semibold text-navy">Privacy</h2>
+                  <h2 className="font-display text-lg font-semibold text-foreground">Privacy</h2>
                 </div>
                 <div className="mt-2">
                   <Toggle id="p-directory" label="Show me in the parish directory" description="Allow other members of your parish to find your name." defaultOn={false} />
@@ -530,12 +532,12 @@ export default function ProfilePage() {
               <section className="surface p-5">
                 <div className="flex items-center gap-2">
                   <Shield className="size-4 text-royal" aria-hidden="true" />
-                  <h2 className="font-display text-lg font-semibold text-navy">Account & security</h2>
+                  <h2 className="font-display text-lg font-semibold text-foreground">Account & security</h2>
                 </div>
                 <ul className="mt-3 space-y-2 text-sm">
                   <li className="flex items-center justify-between gap-2">
                     <span className="text-muted-foreground">Email</span>
-                    <span className="font-medium text-navy">{member.email}</span>
+                    <span className="font-medium text-foreground">{member.email}</span>
                   </li>
                   <li className="flex items-center justify-between gap-2">
                     <span className="text-muted-foreground">Password</span>
@@ -551,7 +553,7 @@ export default function ProfilePage() {
                 <button
                   type="button"
                   onClick={() => toast.info("Two-factor authentication is prepared but not enabled in this release.")}
-                  className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium text-navy hover:border-royal/40 hover:text-royal"
+                  className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium text-foreground hover:border-royal/40 hover:text-royal"
                 >
                   <KeyRound className="size-3.5" aria-hidden="true" /> Two-factor authentication
                   <Pill>Prepared</Pill>
@@ -559,14 +561,14 @@ export default function ProfilePage() {
               </section>
 
               <section className="surface p-5">
-                <h2 className="font-display text-lg font-semibold text-navy">Your data</h2>
+                <h2 className="font-display text-lg font-semibold text-foreground">Your data</h2>
                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                   Download a copy of what this demonstration holds for you.
                 </p>
                 <button
                   type="button"
                   onClick={exportData}
-                  className="mt-3 inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium text-navy hover:border-royal/40 hover:text-royal"
+                  className="mt-3 inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-medium text-foreground hover:border-royal/40 hover:text-royal"
                 >
                   <Download className="size-3.5" aria-hidden="true" /> Download my data
                 </button>
@@ -587,11 +589,11 @@ export default function ProfilePage() {
       {/* ── Edit details dialog ────────────────────────────────── */}
       {editing ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-navy/50 p-4">
-          <div role="dialog" aria-modal="true" aria-labelledby="edit-title" className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+          <div role="dialog" aria-modal="true" aria-labelledby="edit-title" className="w-full max-w-md rounded-2xl bg-card p-6 shadow-2xl">
             <div className="flex items-start justify-between">
               <div>
                 <p className="eyebrow mb-1">Personal information</p>
-                <h2 id="edit-title" className="font-display text-xl font-semibold text-navy">
+                <h2 id="edit-title" className="font-display text-xl font-semibold text-foreground">
                   Edit your details
                 </h2>
               </div>
@@ -627,7 +629,7 @@ export default function ProfilePage() {
                 { id: "phone", label: "Phone", key: "phone" as const, type: "tel" },
               ].map((f) => (
                 <div key={f.id}>
-                  <label htmlFor={f.id} className="mb-1 block text-xs font-medium text-navy">
+                  <label htmlFor={f.id} className="mb-1 block text-xs font-medium text-foreground">
                     {f.label}
                   </label>
                   <input

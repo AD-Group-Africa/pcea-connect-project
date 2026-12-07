@@ -102,7 +102,13 @@ export default function BiblePage() {
       .then(([booksRes, trRes]) => {
         const list: Book[] = booksRes.data.data || []
         setBooks(list)
-        setTranslations(trRes.data.data || [])
+        const trs: Translation[] = trRes.data.data || []
+        setTranslations(trs)
+        if (!trs.length) {
+          // Provider unreachable: show a clear message instead of an endless skeleton.
+          setLoading(false)
+          setError("Bible text is temporarily unavailable because the Bible service could not be reached. Please try again shortly.")
+        }
         // Resolve the restored (or default John 3) book against real catalogue ids.
         const byId = list.find((b) => b.id === saved?.bookId)
         const fallback = list.find((b) => b.name === "John") || list[0]
@@ -111,7 +117,10 @@ export default function BiblePage() {
         const max = chapterCount(chosen?.name)
         if (saved?.chapter && saved.chapter >= 1 && saved.chapter <= max) setChapter(saved.chapter)
       })
-      .catch((e) => setError(apiErrorMessage(e, "Could not load the Bible library. Check your connection and retry.")))
+      .catch((e) => {
+        setLoading(false)
+        setError(apiErrorMessage(e, "Could not load the Bible library. Check your connection and retry."))
+      })
 
     api.get("/api/bible/bookmarks").then(r => setBookmarks(r.data.data || [])).catch(() => {})
     api.get("/api/bible/highlights").then(r => setHighlights(r.data.data || [])).catch(() => {})
@@ -220,20 +229,20 @@ export default function BiblePage() {
   const highlightedKeys = new Set(highlights.map(h => h.verseId))
 
   return (
-    <div className="space-y-6 text-white">
+    <div className="space-y-6 text-foreground">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-3xl font-bold">Bible</h1>
-          <p className="text-sm text-white/60 mt-1">Read, highlight and share God&apos;s Word.</p>
+          <h1 className="font-display text-[2rem] font-semibold leading-tight tracking-tight">Bible</h1>
+          <p className="text-sm text-muted-foreground mt-1">Read, highlight and share God&apos;s Word.</p>
         </div>
-        <Badge variant="outline" className="gap-1.5 border-white/20 text-white/80">
+        <Badge variant="outline" className="gap-1.5 border-border text-foreground/85">
           <Heart className="h-3.5 w-3.5 text-flame" aria-hidden />
           {streak} day streak
         </Badge>
       </div>
 
       <Tabs defaultValue="read" className="w-full">
-        <TabsList className="mb-4 h-auto max-w-full flex-wrap">
+        <TabsList className="mb-4 grid w-full grid-cols-2 gap-1 group-data-[orientation=horizontal]/tabs:h-auto sm:inline-flex sm:w-auto">
           <TabsTrigger value="read"><BookOpen className="mr-2 h-4 w-4" /> Read</TabsTrigger>
           <TabsTrigger value="bookmarks"><Bookmark className="mr-2 h-4 w-4" /> Bookmarks</TabsTrigger>
           <TabsTrigger value="plans"><Calendar className="mr-2 h-4 w-4" /> Plans</TabsTrigger>
@@ -244,7 +253,7 @@ export default function BiblePage() {
           {/* Reader toolbar: translation · book · chapter · prev/next */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto_auto]">
             <div className="space-y-1.5">
-              <Label htmlFor="bible-translation" className="text-xs text-white/60">Translation</Label>
+              <Label htmlFor="bible-translation" className="text-xs text-muted-foreground">Translation</Label>
               <Select value={translation} onValueChange={setTranslation}>
                 <SelectTrigger id="bible-translation" aria-label="Bible translation" className="w-full">
                   <SelectValue placeholder={translations.length ? "Choose translation" : "Loading…"} />
@@ -257,7 +266,7 @@ export default function BiblePage() {
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="bible-book" className="text-xs text-white/60">Book</Label>
+              <Label htmlFor="bible-book" className="text-xs text-muted-foreground">Book</Label>
               <Select value={selectedBookId || undefined} onValueChange={goToBook}>
                 <SelectTrigger id="bible-book" aria-label="Bible book" className="w-full">
                   <SelectValue placeholder={books.length ? "Choose book" : "Loading…"} />
@@ -279,7 +288,7 @@ export default function BiblePage() {
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="bible-chapter" className="text-xs text-white/60">Chapter</Label>
+              <Label htmlFor="bible-chapter" className="text-xs text-muted-foreground">Chapter</Label>
               <Select value={String(chapter)} onValueChange={(v) => setChapter(parseInt(v, 10))}>
                 <SelectTrigger id="bible-chapter" aria-label="Chapter number" className="w-full lg:w-28">
                   <SelectValue />
@@ -303,9 +312,9 @@ export default function BiblePage() {
 
           {/* Passage header — book/chapter + current translation, from the provider itself */}
           {chapterData && !loading && !error && (
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-white/10 pb-3">
-              <h2 className="text-2xl font-semibold">{chapterData.bookName} {chapter}</h2>
-              <span className="text-sm text-white/50">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-border pb-3">
+              <h2 className="font-display text-2xl font-semibold">{chapterData.bookName} {chapter}</h2>
+              <span className="text-sm text-muted-foreground/80">
                 {chapterData.translation}
                 {chapterData.language && chapterData.language !== "English" ? ` · ${chapterData.language}` : ""}
               </span>
@@ -333,7 +342,7 @@ export default function BiblePage() {
                   <TriangleAlert className="h-5 w-5" aria-hidden />
                   <span className="font-medium">Something went wrong</span>
                 </div>
-                <p className="text-sm text-white/70">{error}</p>
+                <p className="text-sm text-muted-foreground">{error}</p>
                 <Button variant="outline" onClick={() => loadChapter(selectedBookId, chapter, translation)}>
                   <RefreshCw className="mr-2 h-4 w-4" /> Try again
                 </Button>
@@ -343,11 +352,11 @@ export default function BiblePage() {
 
           {/* Empty — chapter exists but the provider has no text for it */}
           {!loading && !error && chapterData && chapterData.verses.length === 0 && (
-            <Card className="bg-card border-0 shadow-lg">
+            <Card className="bg-card">
               <CardContent className="p-8 text-center">
-                <BookOpen className="mx-auto mb-3 h-8 w-8 text-white/30" aria-hidden />
+                <BookOpen className="mx-auto mb-3 h-8 w-8 text-muted-foreground/80" aria-hidden />
                 <p className="font-medium">This chapter isn&apos;t available here</p>
-                <p className="mt-1 text-sm text-white/60">
+                <p className="mt-1 text-sm text-muted-foreground">
                   {chapterData.bookName || "This book"} {chapter} has no text in {chapterData.translation || "this translation"}.
                   Try another translation.
                 </p>
@@ -373,21 +382,21 @@ export default function BiblePage() {
                         <button
                           onClick={() => handleAddBookmark(v)}
                           aria-label={`Bookmark verse ${v.verse}`}
-                          className="rounded p-1 text-white/50 hover:text-white"
+                          className="rounded p-1 text-muted-foreground/80 hover:text-foreground"
                         >
                           {bookmarkedVerses.has(v.verse) ? <Check className="h-3.5 w-3.5" /> : <Bookmark className="h-3.5 w-3.5" />}
                         </button>
                         <button
                           onClick={() => handleAddHighlight(v)}
                           aria-label={`Highlight verse ${v.verse}`}
-                          className="rounded p-1 text-white/50 hover:text-white"
+                          className="rounded p-1 text-muted-foreground/80 hover:text-foreground"
                         >
                           <Highlighter className="h-3.5 w-3.5" />
                         </button>
                         <button
                           onClick={() => handleShareVerse(v)}
                           aria-label={`Share verse ${v.verse}`}
-                          className="rounded p-1 text-white/50 hover:text-white"
+                          className="rounded p-1 text-muted-foreground/80 hover:text-foreground"
                         >
                           <Share2 className="h-3.5 w-3.5" />
                         </button>
@@ -401,11 +410,11 @@ export default function BiblePage() {
 
           {/* Chapter navigation */}
           {!loading && !error && chapterData && (
-            <div className="flex items-center justify-between border-t border-white/10 pt-4">
+            <div className="flex items-center justify-between border-t border-border pt-4">
               <Button variant="ghost" onClick={goPrev} disabled={atFirst}>
                 <ChevronLeft className="mr-1 h-4 w-4" /> Previous
               </Button>
-              <span className="text-xs text-white/40">
+              <span className="text-xs text-muted-foreground/80">
                 {bookName} {chapter} of {chapterCount(bookName)}
               </span>
               <Button variant="ghost" onClick={goNext} disabled={atLast}>
@@ -417,26 +426,26 @@ export default function BiblePage() {
 
         <TabsContent value="bookmarks">
           {bookmarks.length === 0 ? (
-            <Card className="bg-card border-0 shadow-lg">
+            <Card className="bg-card">
               <CardContent className="p-8 text-center">
-                <Bookmark className="mx-auto mb-3 h-8 w-8 text-white/30" aria-hidden />
+                <Bookmark className="mx-auto mb-3 h-8 w-8 text-muted-foreground/80" aria-hidden />
                 <p className="font-medium">No bookmarks yet</p>
-                <p className="mt-1 text-sm text-white/60">Bookmark verses while reading to find them again quickly.</p>
+                <p className="mt-1 text-sm text-muted-foreground">Bookmark verses while reading to find them again quickly.</p>
               </CardContent>
             </Card>
           ) : (
             bookmarks.map(bm => {
               const name = orderedBooks.find(b => b.id === bm.bookId)?.name ?? bm.bookId
               return (
-                <Card key={bm.id} className="bg-card border-0 shadow-lg mb-2">
-                  <CardContent className="p-4 text-white flex items-center justify-between">
+                <Card key={bm.id} className="bg-card mb-2">
+                  <CardContent className="p-4 text-foreground flex items-center justify-between">
                     <button
                       className="text-left hover:underline"
                       onClick={() => { setSelectedBookId(bm.bookId); setChapter(bm.chapter) }}
                     >
                       {bm.label || `${name} ${bm.chapter}:${bm.verse}`}
                     </button>
-                    <span className="text-xs text-white/40">Tap to open</span>
+                    <span className="text-xs text-muted-foreground/80">Tap to open</span>
                   </CardContent>
                 </Card>
               )
@@ -446,20 +455,20 @@ export default function BiblePage() {
 
         <TabsContent value="plans">
           {plans.length === 0 ? (
-            <Card className="bg-card border-0 shadow-lg">
+            <Card className="bg-card">
               <CardContent className="p-8 text-center">
-                <Calendar className="mx-auto mb-3 h-8 w-8 text-white/30" aria-hidden />
+                <Calendar className="mx-auto mb-3 h-8 w-8 text-muted-foreground/80" aria-hidden />
                 <p className="font-medium">No reading plans available</p>
-                <p className="mt-1 text-sm text-white/60">Check back soon — plans are curated by your church.</p>
+                <p className="mt-1 text-sm text-muted-foreground">Check back soon — plans are curated by your church.</p>
               </CardContent>
             </Card>
           ) : (
             <div className="space-y-4">
               {plans.map(p => (
-                <Card key={p.id} className="bg-card border-0 shadow-lg">
-                  <CardHeader><CardTitle className="text-white">{p.name}</CardTitle></CardHeader>
+                <Card key={p.id} className="bg-card">
+                  <CardHeader><CardTitle className="text-foreground">{p.name}</CardTitle></CardHeader>
                   <CardContent>
-                    <p className="text-sm text-white/60">{p.description}</p>
+                    <p className="text-sm text-muted-foreground">{p.description}</p>
                     <Button
                       className="mt-2 bg-primary hover:bg-primary/90"
                       onClick={async () => {
@@ -474,7 +483,7 @@ export default function BiblePage() {
                       }}
                     >Start / Continue</Button>
                     {progress && progress.planId === p.id && (
-                      <p className="text-sm mt-2 text-white/70">Day {progress.currentDay} of {p.days}</p>
+                      <p className="text-sm mt-2 text-muted-foreground">Day {progress.currentDay} of {p.days}</p>
                     )}
                   </CardContent>
                 </Card>
@@ -485,20 +494,20 @@ export default function BiblePage() {
 
         <TabsContent value="devotional">
           {devotional ? (
-            <Card className="bg-card border-0 shadow-lg">
-              <CardHeader><CardTitle className="text-white">{devotional.title}</CardTitle></CardHeader>
+            <Card className="bg-card">
+              <CardHeader><CardTitle className="text-foreground">{devotional.title}</CardTitle></CardHeader>
               <CardContent>
-                <p className="text-sm font-medium text-white/70">{devotional.verseRef}</p>
-                <p className="mt-2 text-white/70">{devotional.content}</p>
-                <p className="text-xs text-white/40 mt-4">— {devotional.author}, {devotional.date}</p>
+                <p className="text-sm font-medium text-muted-foreground">{devotional.verseRef}</p>
+                <p className="mt-2 text-muted-foreground">{devotional.content}</p>
+                <p className="text-xs text-muted-foreground/80 mt-4">— {devotional.author}, {devotional.date}</p>
               </CardContent>
             </Card>
           ) : (
-            <Card className="bg-card border-0 shadow-lg">
+            <Card className="bg-card">
               <CardContent className="p-8 text-center">
-                <Heart className="mx-auto mb-3 h-8 w-8 text-white/30" aria-hidden />
+                <Heart className="mx-auto mb-3 h-8 w-8 text-muted-foreground/80" aria-hidden />
                 <p className="font-medium">No devotional for today</p>
-                <p className="mt-1 text-sm text-white/60">A new devotional is published each morning.</p>
+                <p className="mt-1 text-sm text-muted-foreground">A new devotional is published each morning.</p>
               </CardContent>
             </Card>
           )}

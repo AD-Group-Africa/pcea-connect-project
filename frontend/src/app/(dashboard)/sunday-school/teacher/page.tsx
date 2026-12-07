@@ -71,13 +71,13 @@ export default function SundaySchoolTeacherPage() {
 
   return (
     <PageTransition>
-      <div className="space-y-6 text-white">
+      <div className="space-y-6 text-foreground">
         {/* Teacher header */}
         <div className="rounded-lg p-6" style={{ background: `linear-gradient(135deg, ${theme.accent}, ${theme.accentLight})` }}>
           <div className="flex items-center gap-3">
             <GraduationCap className="h-8 w-8 text-white" />
             <div>
-              <h1 className="text-3xl font-bold text-white">Sunday School</h1>
+              <h1 className="font-display text-[2rem] font-semibold text-white leading-tight tracking-tight">Sunday School</h1>
               <p className="text-white/80 text-sm">
                 {selectedClass ? selectedClass.name : "Teacher Dashboard"}
               </p>
@@ -86,11 +86,11 @@ export default function SundaySchoolTeacherPage() {
         </div>
 
         {classes.length === 0 ? (
-          <Card className="bg-card border-0 shadow-lg">
+          <Card className="bg-card">
             <CardContent className="p-8 text-center">
-              <Users className="h-12 w-12 mx-auto mb-2 text-gray-600" />
-              <p className="text-gray-400">No classes assigned to you yet.</p>
-              <p className="text-sm text-gray-500 mt-1">Contact your church administrator.</p>
+              <Users className="h-12 w-12 mx-auto mb-2 text-muted-foreground" />
+              <p className="text-muted-foreground">No classes assigned to you yet.</p>
+              <p className="text-sm text-muted-foreground mt-1">Contact your church administrator.</p>
             </CardContent>
           </Card>
         ) : (
@@ -114,31 +114,31 @@ export default function SundaySchoolTeacherPage() {
               <>
                 {/* Stats grid */}
                 <div className="grid gap-4 md:grid-cols-3">
-                  <Card className="bg-card border-0 shadow-lg">
+                  <Card className="bg-card">
                     <CardContent className="p-4 flex items-center gap-3">
                       <Users className="h-8 w-8" style={{ color: theme.accent }} />
                       <div>
-                        <p className="font-semibold text-white">{stats.learnerCount}</p>
-                        <p className="text-sm text-gray-400">Learners</p>
+                        <p className="font-semibold text-foreground">{stats.learnerCount}</p>
+                        <p className="text-sm text-muted-foreground">Learners</p>
                       </div>
                     </CardContent>
                   </Card>
-                  <Card className="bg-card border-0 shadow-lg">
+                  <Card className="bg-card">
                     <CardContent className="p-4 flex items-center gap-3">
                       <ClipboardList className="h-8 w-8" style={{ color: theme.accent }} />
                       <div>
-                        <p className="font-semibold text-white">{stats.presentToday} / {stats.learnerCount}</p>
-                        <p className="text-sm text-gray-400">Today&apos;s Attendance</p>
+                        <p className="font-semibold text-foreground">{stats.presentToday} / {stats.learnerCount}</p>
+                        <p className="text-sm text-muted-foreground">Today&apos;s Attendance</p>
                       </div>
                     </CardContent>
                   </Card>
-                  <Card className="bg-card border-0 shadow-lg">
+                  <Card className="bg-card">
                     <CardContent className="p-4 flex items-center gap-3">
                       <BookOpen className="h-8 w-8" style={{ color: theme.accent }} />
                       <div>
-                        <p className="font-semibold text-white text-sm">{stats.todaysLessonTitle || "No lesson today"}</p>
+                        <p className="font-semibold text-foreground text-sm">{stats.todaysLessonTitle || "No lesson today"}</p>
                         {stats.todaysLessonReference && (
-                          <p className="text-xs text-gray-500">{stats.todaysLessonReference}</p>
+                          <p className="text-xs text-muted-foreground">{stats.todaysLessonReference}</p>
                         )}
                       </div>
                     </CardContent>
@@ -147,16 +147,16 @@ export default function SundaySchoolTeacherPage() {
 
                 {/* Learners list */}
                 <div>
-                  <h3 className="text-lg font-semibold text-white mb-3">Learners</h3>
+                  <h3 className="text-lg font-semibold text-foreground mb-3">Learners</h3>
                   {children.length === 0 ? (
-                    <p className="text-gray-500 text-sm">No children enrolled in this class yet.</p>
+                    <p className="text-muted-foreground text-sm">No children enrolled in this class yet.</p>
                   ) : (
                     <div className="space-y-2">
                       {children.map(child => (
-                        <Card key={child.id} className="bg-card border-0 shadow-lg">
+                        <Card key={child.id} className="bg-card">
                           <CardContent className="p-3 flex items-center justify-between">
                             <div>
-                              <p className="text-sm font-medium text-white">{child.childName}</p>
+                              <p className="text-sm font-medium text-foreground">{child.childName}</p>
                             </div>
                             {stats.todaysLessonTitle && lessons[0] && (
                               <div className="flex gap-1">
@@ -174,7 +174,7 @@ export default function SundaySchoolTeacherPage() {
                                   onClick={() => takeAttendance(child.id, lessons[0].id, false)}
                                   className="h-8 px-2"
                                 >
-                                  <X className="h-4 w-4 text-red-400" />
+                                  <X className="h-4 w-4 text-destructive" />
                                 </Button>
                               </div>
                             )}
@@ -188,16 +188,16 @@ export default function SundaySchoolTeacherPage() {
                 {/* Lessons */}
                 {lessons.length > 0 && (
                   <div>
-                    <h3 className="text-lg font-semibold text-white mb-3">Lessons</h3>
+                    <h3 className="text-lg font-semibold text-foreground mb-3">Lessons</h3>
                     <div className="space-y-2">
                       {lessons.map(l => (
-                        <Card key={l.id} className="bg-card border-0 shadow-lg">
+                        <Card key={l.id} className="bg-card">
                           <CardContent className="p-3 flex items-center justify-between">
                             <div>
-                              <p className="text-sm font-medium text-white">{l.title}</p>
-                              {l.bibleReference && <p className="text-xs text-gray-500">{l.bibleReference}</p>}
+                              <p className="text-sm font-medium text-foreground">{l.title}</p>
+                              {l.bibleReference && <p className="text-xs text-muted-foreground">{l.bibleReference}</p>}
                             </div>
-                            <span className="text-xs text-gray-500">{new Date(l.lessonDate).toLocaleDateString()}</span>
+                            <span className="text-xs text-muted-foreground">{new Date(l.lessonDate).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span>
                           </CardContent>
                         </Card>
                       ))}

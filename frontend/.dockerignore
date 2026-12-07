@@ -1,0 +1,9 @@
+# The image installs its own dependencies and builds from source.
+node_modules
+.next
+screenshots
+test-results
+e2e
+.env
+.env.*
+tsconfig.tsbuildinfo

@@ -60,7 +60,7 @@ export default function SermonPage() {
               <Pill tone="royal">{sermon.series}</Pill>
               <DemoTag label="Sample sermon" />
             </div>
-            <h1 className="mt-3 font-display text-[1.9rem] font-semibold leading-[1.1] text-navy sm:text-[2.4rem]">
+            <h1 className="mt-3 font-display text-[1.9rem] font-semibold leading-[1.1] text-foreground sm:text-[2.4rem]">
               {sermon.title}
             </h1>
             <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
@@ -96,7 +96,7 @@ export default function SermonPage() {
         <aside className="space-y-4">
           <div className="surface p-5">
             <p className="eyebrow mb-2">Recorded</p>
-            <p className="text-sm font-medium text-navy">{formatDate(sermon.date)}</p>
+            <p className="text-sm font-medium text-foreground">{formatDate(sermon.date)}</p>
             <p className="mt-1 text-xs text-muted-foreground">{sermon.duration} · Video</p>
             <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
               Sermon recordings are published by the parish media team. Where a recording is not
@@ -105,7 +105,7 @@ export default function SermonPage() {
           </div>
 
           <div className="surface p-5">
-            <p className="font-display text-lg font-semibold text-navy">More from this library</p>
+            <p className="font-display text-lg font-semibold text-foreground">More from this library</p>
             <ul className="mt-3 space-y-3">
               {related.map((s) => (
                 <li key={s.id}>
@@ -116,7 +116,7 @@ export default function SermonPage() {
                       aria-hidden="true"
                     />
                     <span className="min-w-0">
-                      <span className="block text-sm font-medium leading-snug text-navy group-hover:text-royal">
+                      <span className="block text-sm font-medium leading-snug text-foreground group-hover:text-royal">
                         {s.title}
                       </span>
                       <span className="mt-0.5 block text-[0.7rem] text-muted-foreground">

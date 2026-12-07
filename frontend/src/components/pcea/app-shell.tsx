@@ -18,9 +18,10 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { PceaCrest } from "@/components/brand/pcea-crest";
+import { MoreMenu } from "@/components/pcea/more-menu";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { ROLES } from "@/lib/pcea/data";
 import { usePceaSession } from "@/lib/pcea/session";
-import { NOTIFICATIONS } from "@/lib/pcea/data";
 import { cn } from "@/lib/utils";
 
 const TABS = [
@@ -51,7 +52,7 @@ function RoleSwitcher() {
         aria-label={`Change demonstration role — currently ${current.label}`}
         disabled={authenticated}
         className={cn(
-          "flex items-center gap-2 rounded-full border border-border bg-white py-1 pl-1 pr-3 text-left transition-colors",
+          "flex items-center gap-2 rounded-full border border-border bg-card py-1 pl-1 pr-3 text-left transition-colors",
           "hover:border-royal/30 hover:bg-royal-soft/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
           authenticated && "cursor-default opacity-70"
         )}
@@ -64,11 +65,11 @@ function RoleSwitcher() {
         <span className="flex size-7 items-center justify-center rounded-full bg-navy text-white">
           <ShieldCheck className="size-3.5" aria-hidden="true" />
         </span>
-        <span className="hidden flex-col leading-none sm:flex">
+        <span className="hidden flex-col leading-none lg:flex">
           <span className="text-[0.6rem] uppercase tracking-[0.14em] text-muted-foreground">
             {authenticated ? "Signed in" : "Demo role"}
           </span>
-          <span className="mt-0.5 text-[0.8rem] font-semibold text-navy">{current.label}</span>
+          <span className="mt-0.5 text-[0.8rem] font-semibold text-foreground">{current.label}</span>
         </span>
         <ChevronDown className="size-4 text-muted-foreground" aria-hidden="true" />
       </button>
@@ -85,7 +86,7 @@ function RoleSwitcher() {
           <div
             role="menu"
             aria-label="Demonstration roles"
-            className="absolute right-0 z-50 mt-2 w-[21rem] overflow-hidden rounded-2xl border border-border bg-white shadow-[0_24px_60px_-20px_rgba(11,23,51,0.35)]"
+            className="fixed inset-x-3 top-[4.75rem] z-50 overflow-hidden sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-[21rem] rounded-2xl border border-border bg-card shadow-[0_24px_60px_-20px_rgba(11,23,51,0.35)]"
           >
             <div className="border-b border-border bg-ivory-deep/60 px-4 py-3">
               <p className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-flame-red">
@@ -144,16 +145,16 @@ function RoleSwitcher() {
 }
 
 function NotificationsPanel({ onClose }: { onClose: () => void }) {
-  const { readNotifications, markAllNotificationsRead } = usePceaSession();
+  const { notifications, live, readNotifications, markAllNotificationsRead } = usePceaSession();
 
   return (
-    <div className="absolute right-0 z-50 mt-2 w-[22rem] overflow-hidden rounded-2xl border border-border bg-white shadow-[0_24px_60px_-20px_rgba(11,23,51,0.35)]">
+    <div className="fixed inset-x-3 top-[4.75rem] z-50 overflow-hidden sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-[22rem] rounded-2xl border border-border bg-card shadow-[0_24px_60px_-20px_rgba(11,23,51,0.35)]">
       <div className="flex items-center justify-between border-b border-border px-4 py-3">
-        <p className="text-sm font-semibold text-navy">Notifications</p>
+        <p className="text-sm font-semibold text-foreground">Notifications</p>
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => markAllNotificationsRead(NOTIFICATIONS.map((n) => n.id))}
+            onClick={() => markAllNotificationsRead(notifications.map((n) => n.id))}
             className="text-xs font-medium text-royal hover:underline"
           >
             Mark all read
@@ -169,7 +170,12 @@ function NotificationsPanel({ onClose }: { onClose: () => void }) {
         </div>
       </div>
       <ul className="divide-y divide-border">
-        {NOTIFICATIONS.map((n) => {
+        {notifications.length === 0 ? (
+          <li className="px-4 py-8 text-center text-sm text-muted-foreground">
+            You are all caught up.
+          </li>
+        ) : null}
+        {notifications.slice(0, 8).map((n) => {
           const unread = n.unread && !readNotifications.includes(n.id);
           return (
             <li key={n.id}>
@@ -199,20 +205,36 @@ function NotificationsPanel({ onClose }: { onClose: () => void }) {
           );
         })}
       </ul>
-      <p className="border-t border-border bg-ivory-deep/50 px-4 py-2 text-[0.65rem] text-muted-foreground">
-        Sample notifications for the demonstration environment.
-      </p>
+      {live ? (
+        <Link
+          href="/notifications"
+          onClick={onClose}
+          className="block border-t border-border px-4 py-2.5 text-center text-xs font-medium text-royal hover:bg-muted/50"
+        >
+          See all notifications
+        </Link>
+      ) : (
+        <p className="border-t border-border bg-ivory-deep/50 px-4 py-2 text-[0.65rem] text-muted-foreground">
+          Sample notifications for the demonstration environment.
+        </p>
+      )}
     </div>
   );
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { homeChurch, readNotifications } = usePceaSession();
+  const { homeChurch, readNotifications, notifications, live, member } = usePceaSession();
+  const initials = member.fullName
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase())
+    .join("");
   const [notifOpen, setNotifOpen] = useState(false);
   const unread = useMemo(
-    () => NOTIFICATIONS.filter((n) => n.unread && !readNotifications.includes(n.id)).length,
-    [readNotifications]
+    () => notifications.filter((n) => n.unread && !readNotifications.includes(n.id)).length,
+    [notifications, readNotifications]
   );
 
   useEffect(() => {
@@ -238,7 +260,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             >
               <PceaCrest className="h-10 w-auto" />
               <span className="flex flex-col leading-none">
-                <span className="font-display text-[1.3rem] font-semibold tracking-tight text-navy">
+                <span className="font-display text-[1.3rem] font-semibold tracking-tight text-foreground">
                   PCEA
                 </span>
                 <span className="mt-1 hidden text-[0.55rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground min-[400px]:block">
@@ -274,7 +296,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="flex items-center gap-1.5 sm:gap-2.5">
               <Link
                 href={`/explore/${homeChurch.slug}`}
-                className="hidden items-center gap-1.5 rounded-full border border-border bg-white px-3 py-1.5 text-xs font-medium text-muted-foreground hover:border-royal/30 hover:text-royal lg:flex"
+                className="hidden items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground hover:border-royal/30 hover:text-royal lg:flex"
               >
                 <MapPin className="size-3.5" aria-hidden="true" />
                 {homeChurch.town}
@@ -286,7 +308,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   onClick={() => setNotifOpen((v) => !v)}
                   aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}
                   aria-expanded={notifOpen}
-                  className="relative flex size-9 items-center justify-center rounded-full border border-border bg-white text-navy transition-colors hover:border-royal/30 hover:text-royal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+                  className="relative flex size-9 items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:border-royal/30 hover:text-royal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
                 >
                   <Bell className="size-4" aria-hidden="true" />
                   {unread > 0 ? (
@@ -309,23 +331,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 ) : null}
               </div>
 
+              <ThemeToggle />
+
               <RoleSwitcher />
+
+              <MoreMenu />
 
               <Link
                 href="/profile"
-                className="hidden size-9 items-center justify-center rounded-full bg-royal text-sm font-semibold text-white sm:flex"
+                className="hidden size-9 items-center justify-center rounded-full bg-royal text-sm font-semibold text-white lg:flex"
                 aria-label="Your profile"
               >
-                GW
+                {initials || "Me"}
               </Link>
             </div>
           </div>
         </div>
 
-        {/* Demonstration strip — visible, honest, and dismissible per page load */}
+        {/* Demonstration strip: shown only when browsing sample data, never for a signed-in member */}
+        {live ? null : (
         <div className="border-t border-gold/25 bg-gold-soft/60">
           <div className="pcea-container flex items-center justify-between gap-3 py-1.5">
-            <p className="flex items-center gap-1.5 text-[0.65rem] font-medium leading-tight text-[#6b4e07] sm:text-[0.7rem]">
+            <p className="flex items-center gap-1.5 text-[0.65rem] font-medium leading-tight text-gold-ink sm:text-[0.7rem]">
               <ShieldCheck className="size-3.5 shrink-0" aria-hidden="true" />
               <span>
                 Demonstration environment · sample church and member data · payments never
@@ -334,26 +361,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </p>
             <Link
               href="/works"
-              className="hidden shrink-0 text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-[#6b4e07] hover:underline sm:block"
+              className="hidden shrink-0 text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-gold-ink hover:underline sm:block"
             >
               PCEA Works preview
             </Link>
           </div>
         </div>
+        )}
       </header>
 
       <main id="main" className="pcea-page flex-1">
         {children}
       </main>
 
-      <footer className="mt-10 border-t border-border bg-white">
+      <footer className="mt-10 border-t border-border bg-card">
         <div className="pcea-container py-8">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
             <div className="max-w-xs">
               <div className="flex items-center gap-2.5">
                 <PceaCrest className="h-9 w-auto" />
                 <div>
-                  <p className="font-display text-lg font-semibold text-navy">PCEA</p>
+                  <p className="font-display text-lg font-semibold text-foreground">PCEA</p>
                   <p className="text-[0.65rem] uppercase tracking-[0.16em] text-muted-foreground">
                     Presbyterian Church of East Africa
                   </p>
@@ -396,7 +424,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
           <div className="mt-7 flex flex-col gap-2 border-t border-border pt-4 text-[0.7rem] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
             <p>© {new Date().getFullYear()} Presbyterian Church of East Africa. All rights reserved.</p>
-            <p>Demonstration build · service times and contacts require church verification.</p>
+            {live ? null : <p>Demonstration build · service times and contacts require church verification.</p>}
           </div>
         </div>
       </footer>
@@ -404,7 +432,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Mobile tab bar — the same five destinations as desktop */}
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
       >
         <ul className="mx-auto flex max-w-lg items-stretch">
           {TABS.map((tab) => {

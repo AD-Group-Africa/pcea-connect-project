@@ -39,7 +39,7 @@ export default function CommunionPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <div>
-        <h1 className="text-2xl font-bold text-white">Communion</h1>
+        <h1 className="font-display text-[1.75rem] font-semibold text-foreground leading-tight tracking-tight">Communion</h1>
         <p className="text-sm text-muted-foreground">Your participation in Holy Communion.</p>
       </div>
 
@@ -48,7 +48,7 @@ export default function CommunionPage() {
         <Card className="border border-primary/25">
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-base">
-              <ShieldCheck className="size-5 text-blue-400" aria-hidden="true" /> Communion Eligibility
+              <ShieldCheck className="size-5 text-royal" aria-hidden="true" /> Communion Eligibility
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-1">
@@ -65,18 +65,18 @@ export default function CommunionPage() {
       <div className="grid grid-cols-2 gap-3">
         <Card>
           <CardContent className="flex items-center gap-3 pt-4">
-            <CheckCircle2 className="size-8 text-green-400" aria-hidden="true" />
+            <CheckCircle2 className="size-8 text-success" aria-hidden="true" />
             <div>
-              <p className="text-2xl font-bold text-white">{active.length}</p>
+              <p className="text-2xl font-bold text-foreground">{active.length}</p>
               <p className="text-xs text-muted-foreground">Communion services attended</p>
             </div>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="flex items-center gap-3 pt-4">
-            <CalendarDays className="size-8 text-blue-400" aria-hidden="true" />
+            <CalendarDays className="size-8 text-royal" aria-hidden="true" />
             <div>
-              <p className="text-sm font-semibold text-white">
+              <p className="text-sm font-semibold text-foreground">
                 {active[0] ? new Date(active[0].serviceDate).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "—"}
               </p>
               <p className="text-xs text-muted-foreground">Most recent</p>
@@ -89,25 +89,25 @@ export default function CommunionPage() {
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="flex items-center gap-2 text-base">
-            <CupSoda className="size-5 text-blue-400" aria-hidden="true" /> Communion History
+            <CupSoda className="size-5 text-royal" aria-hidden="true" /> Communion History
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
           {records === null && !error ? (
             <Skeleton className="h-20 w-full" />
           ) : error ? (
-            <p className="text-sm text-red-400">Could not load your communion history. Please try again later.</p>
+            <p className="text-sm text-destructive">Could not load your communion history. Please try again later.</p>
           ) : active.length === 0 ? (
             <p className="py-4 text-sm text-muted-foreground">
               No communion records yet. When your elders record communion at a service, it will appear here.
             </p>
           ) : (
             active.map((r) => (
-              <div key={r.id} className="flex items-center justify-between rounded-lg border border-white/10 px-3 py-2.5">
+              <div key={r.id} className="flex items-center justify-between rounded-lg border border-border px-3 py-2.5">
                 <div className="flex items-center gap-3">
-                  <CheckCircle2 className="size-4 text-green-400" aria-hidden="true" />
+                  <CheckCircle2 className="size-4 text-success" aria-hidden="true" />
                   <div>
-                    <p className="text-sm font-medium text-white">
+                    <p className="text-sm font-medium text-foreground">
                       {new Date(r.serviceDate).toLocaleDateString(undefined, { weekday: "short", year: "numeric", month: "long", day: "numeric" })}
                     </p>
                     {r.note && <p className="text-xs text-muted-foreground">{r.note}</p>}
@@ -125,7 +125,7 @@ export default function CommunionPage() {
         Sacramental records are private to you and your congregation&apos;s pastoral team.
       </p>
       <div className="pb-2 text-center">
-        <Link href="/membership-card" className="text-sm font-medium text-blue-400 hover:underline">
+        <Link href="/membership-card" className="text-sm font-medium text-royal hover:underline">
           Show my PCEA Church ID →
         </Link>
       </div>

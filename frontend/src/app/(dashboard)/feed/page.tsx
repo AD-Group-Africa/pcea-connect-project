@@ -121,7 +121,7 @@ export default function FeedPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold text-white">Church Feed</h1>
+        <h1 className="font-display text-[2rem] font-semibold text-foreground leading-tight tracking-tight">Church Feed</h1>
         <Dialog open={newPostOpen} onOpenChange={setNewPostOpen}>
           <DialogTrigger asChild>
             <Button className="gap-2"><Plus className="h-4 w-4" /> New Post</Button>
@@ -158,7 +158,7 @@ export default function FeedPage() {
                   </div>
                   <div>
                     <p className="font-medium">{post.authorName}</p>
-                    <p className="text-xs text-muted-foreground">{new Date(post.createdAt).toLocaleString()}</p>
+                    <p className="text-xs text-muted-foreground">{new Date(post.createdAt).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" })}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">

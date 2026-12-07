@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Source_Serif_4 } from "next/font/google";
-import { Toaster } from "sonner";
+import { ThemeProvider, ThemedToaster } from "@/components/theme/theme-provider";
 import { PceaSessionProvider } from "@/lib/pcea/session";
 import "./globals.css";
 
@@ -47,7 +47,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1B2E8C",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FBF8F1" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B1220" },
+  ],
   width: "device-width",
   initialScale: 1,
 };
@@ -58,20 +61,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${jakarta.variable} ${serif.variable} h-full antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${jakarta.variable} ${serif.variable} h-full antialiased`}>
       <body className="min-h-dvh bg-background font-sans text-foreground">
-        <PceaSessionProvider>{children}</PceaSessionProvider>
-        <Toaster
-          theme="light"
-          position="top-center"
-          richColors
-          closeButton
-          toastOptions={{
-            style: {
-              fontFamily: "var(--font-jakarta), system-ui, sans-serif",
-            },
-          }}
-        />
+        <ThemeProvider>
+          <PceaSessionProvider>{children}</PceaSessionProvider>
+          <ThemedToaster />
+        </ThemeProvider>
       </body>
     </html>
   );

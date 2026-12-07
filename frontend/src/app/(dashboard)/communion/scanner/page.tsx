@@ -290,7 +290,7 @@ export default function CommunionScannerPage() {
           deviceId: "web-scanner",
         });
         const rec = res.data?.data;
-        setRecordedInfo({ method: rec?.verificationMethod ?? method, time: new Date().toLocaleTimeString() });
+        setRecordedInfo({ method: rec?.verificationMethod ?? method, time: new Date().toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit" }) });
         setPhase("recorded");
         recentRefreshRef.current();
       } catch (e) {
@@ -341,7 +341,7 @@ export default function CommunionScannerPage() {
           idempotencyKey: newIdempotencyKey(),
         });
         const rec = res.data?.data;
-        setRecordedInfo({ method: rec?.verificationMethod ?? "MANUAL", time: new Date().toLocaleTimeString() });
+        setRecordedInfo({ method: rec?.verificationMethod ?? "MANUAL", time: new Date().toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit" }) });
         setVerifyResult(null);
         setManualOpen(false);
         setPhase("recorded");
@@ -377,8 +377,8 @@ export default function CommunionScannerPage() {
   if (allowed === false) {
     return (
       <div className="mx-auto max-w-md py-16 text-center">
-        <ShieldAlert className="mx-auto mb-3 size-10 text-red-400" aria-hidden="true" />
-        <p className="text-lg font-medium text-white">Elder access required</p>
+        <ShieldAlert className="mx-auto mb-3 size-10 text-destructive" aria-hidden="true" />
+        <p className="text-lg font-medium text-foreground">Elder access required</p>
         <p className="mt-1 text-sm text-muted-foreground">
           The Communion scanner is available to elders and congregational staff only.
         </p>
@@ -394,7 +394,7 @@ export default function CommunionScannerPage() {
     return (
       <div className="mx-auto max-w-2xl space-y-4">
         <div>
-          <h1 className="text-2xl font-bold text-white">Communion Service</h1>
+          <h1 className="font-display text-[1.75rem] font-semibold text-foreground leading-tight tracking-tight">Communion Service</h1>
           <p className="text-sm text-muted-foreground">Select the communion event to record against.</p>
         </div>
         {events.length === 0 ? (
@@ -413,10 +413,10 @@ export default function CommunionScannerPage() {
                   resetScan();
                 }}
                 disabled={e.status !== "OPEN"}
-                className="flex w-full items-center justify-between rounded-xl border border-white/10 bg-card px-4 py-3 text-left transition-colors hover:bg-muted/40 disabled:opacity-50"
+                className="flex w-full items-center justify-between rounded-xl border border-border bg-card px-4 py-3 text-left transition-colors hover:bg-muted/40 disabled:opacity-50"
               >
                 <div>
-                  <p className="font-medium text-white">
+                  <p className="font-medium text-foreground">
                     {new Date(e.serviceDate).toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" })}
                   </p>
                   <p className="text-xs text-muted-foreground">
@@ -443,7 +443,7 @@ export default function CommunionScannerPage() {
       <div className="flex items-center justify-between">
         <div>
           <p className="text-xs uppercase tracking-wider text-muted-foreground">Communion Service</p>
-          <h1 className="text-lg font-bold text-white">
+          <h1 className="font-display text-lg font-semibold text-foreground leading-tight tracking-tight">
             {event ? new Date(event.serviceDate).toLocaleDateString(undefined, { weekday: "short", year: "numeric", month: "short", day: "numeric" }) : ""}
             {event?.location ? ` · ${event.location}` : ""}
           </h1>
@@ -458,7 +458,7 @@ export default function CommunionScannerPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <ScanLine className="size-5 text-blue-400" aria-hidden="true" /> Scan Member
+              <ScanLine className="size-5 text-royal" aria-hidden="true" /> Scan Member
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -466,9 +466,9 @@ export default function CommunionScannerPage() {
               <p className="text-sm text-muted-foreground">This event is {event?.status}. Recording is only possible while the event is OPEN.</p>
             ) : (
               <>
-                <div className="rounded-xl border border-dashed border-white/15 bg-black/20 p-6 text-center">
-                  <QrCode className="mx-auto mb-2 size-10 text-blue-400" aria-hidden="true" />
-                  <p className="text-sm font-medium text-white">Ask the member to present their PCEA Church ID</p>
+                <div className="rounded-xl border border-dashed border-border bg-muted p-6 text-center">
+                  <QrCode className="mx-auto mb-2 size-10 text-royal" aria-hidden="true" />
+                  <p className="text-sm font-medium text-foreground">Ask the member to present their PCEA Church ID</p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     Scan the QR with a hardware scanner, or paste/type the credential below (format MC1.…).
                   </p>
@@ -511,7 +511,7 @@ export default function CommunionScannerPage() {
                   </Button>
                 </div>
                 {offlineOffer && (
-                  <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-200">
+                  <div className="rounded-lg border border-amber-500/30 bg-gold-soft p-3 text-sm text-gold-ink">
                     <p>Network unreachable — queue this scan for offline sync? The server will validate it on reconnect.</p>
                     <Button
                       variant="outline"
@@ -542,15 +542,15 @@ export default function CommunionScannerPage() {
                   </div>
                 )}
                 {pendingOffline > 0 && (
-                  <div className="flex items-center justify-between gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-200">
+                  <div className="flex items-center justify-between gap-2 rounded-lg border border-amber-500/30 bg-gold-soft p-3 text-sm text-gold-ink">
                     <span>⚠ {pendingOffline} queued offline — validated by the server on sync.</span>
                     <Button size="sm" variant="outline" onClick={() => void syncOffline()} disabled={syncing}>
                       {syncing ? "Syncing…" : "Sync now"}
                     </Button>
                   </div>
                 )}
-                {syncMessage && <p className="text-xs text-green-300">{syncMessage}</p>}
-                {error && <p className="text-sm text-red-400">{error}</p>}
+                {syncMessage && <p className="text-xs text-success">{syncMessage}</p>}
+                {error && <p className="text-sm text-destructive">{error}</p>}
               </>
             )}
           </CardContent>
@@ -562,7 +562,7 @@ export default function CommunionScannerPage() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-base">
-              <ScanLine className="size-5 text-blue-400" aria-hidden="true" /> Recent
+              <ScanLine className="size-5 text-royal" aria-hidden="true" /> Recent
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -573,11 +573,11 @@ export default function CommunionScannerPage() {
                 {recent.map((entry) => (
                   <li key={entry.key} className="flex items-center gap-2 text-sm">
                     {entry.ok ? (
-                      <CheckCircle2 className="size-4 shrink-0 text-green-400" aria-hidden="true" />
+                      <CheckCircle2 className="size-4 shrink-0 text-success" aria-hidden="true" />
                     ) : (
-                      <XCircle className="size-4 shrink-0 text-amber-400" aria-hidden="true" />
+                      <XCircle className="size-4 shrink-0 text-gold-ink" aria-hidden="true" />
                     )}
-                    <span className="text-white">{entry.displayName}</span>
+                    <span className="text-foreground">{entry.displayName}</span>
                     <span className="text-xs text-muted-foreground">— {entry.detail}</span>
                   </li>
                 ))}
@@ -589,23 +589,23 @@ export default function CommunionScannerPage() {
 
       {/* ── VERIFIED phase ── */}
       {phase === "verified" && verifyResult && (
-        <Card className={verifyResult.recordable ? "border-green-500/40" : "border-amber-500/40"}>
+        <Card className={verifyResult.recordable ? "border-success/40" : "border-amber-500/40"}>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               {verifyResult.recordable ? (
                 <>
-                  <CheckCircle2 className="size-5 text-green-400" aria-hidden="true" /> Member Verified
+                  <CheckCircle2 className="size-5 text-success" aria-hidden="true" /> Member Verified
                 </>
               ) : (
                 <>
-                  <XCircle className="size-5 text-amber-400" aria-hidden="true" /> Cannot Record
+                  <XCircle className="size-5 text-gold-ink" aria-hidden="true" /> Cannot Record
                 </>
               )}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="rounded-xl bg-muted/40 p-4">
-              <p className="text-lg font-bold text-white">{verifyResult.fullName}</p>
+              <p className="text-lg font-bold text-foreground">{verifyResult.fullName}</p>
               <p className="text-sm text-muted-foreground">{verifyResult.congregationName}</p>
               <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
                 <Badge variant="secondary">Membership: {verifyResult.memberStatus}</Badge>
@@ -618,7 +618,7 @@ export default function CommunionScannerPage() {
             </div>
 
             {offlineQueuedName ? (
-              <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-200">
+              <div className="rounded-lg border border-amber-500/30 bg-gold-soft p-3 text-sm text-gold-ink">
                 ⚠ {offlineQueuedName} — queued offline. The server validates and records it on sync;
                 duplicate protection still applies.
                 <Button variant="outline" size="sm" className="mt-2" onClick={resetScan}>
@@ -631,24 +631,24 @@ export default function CommunionScannerPage() {
                 Record Communion
               </Button>
             ) : (
-              <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-200">
+              <div className="rounded-lg border border-amber-500/30 bg-gold-soft p-3 text-sm text-gold-ink">
                 {FAILURE_MESSAGES[verifyResult.blockReasonCode ?? ""] ?? verifyResult.blockReason}
                 <Button variant="outline" size="sm" className="mt-2" onClick={resetScan}>
                   Scan Next Member
                 </Button>
               </div>
             )}
-            {error && <p className="text-sm text-red-400">{error}</p>}
+            {error && <p className="text-sm text-destructive">{error}</p>}
           </CardContent>
         </Card>
       )}
 
       {/* ── RECORDED phase ── */}
       {phase === "recorded" && (
-        <Card className="border-green-500/40">
+        <Card className="border-success/40">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <CheckCircle2 className="size-5 text-green-400" aria-hidden="true" /> Communion Recorded
+              <CheckCircle2 className="size-5 text-success" aria-hidden="true" /> Communion Recorded
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -683,10 +683,10 @@ export default function CommunionScannerPage() {
                 {searchResults.map((m) => (
                   <button
                     key={m.userId}
-                    className={`flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-sm ${manualMember?.userId === m.userId ? "border-green-500/50 bg-green-500/10" : "border-white/10 hover:bg-muted/40"}`}
+                    className={`flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-sm ${manualMember?.userId === m.userId ? "border-green-500/50 bg-green-500/10" : "border-border hover:bg-muted/40"}`}
                     onClick={() => setManualMember(m)}
                   >
-                    <span className="text-white">{m.fullName}</span>
+                    <span className="text-foreground">{m.fullName}</span>
                     <span className="text-xs text-muted-foreground">{m.memberStatus}</span>
                   </button>
                 ))}
@@ -711,7 +711,7 @@ export default function CommunionScannerPage() {
                 </label>
                 <Input id="manual-note" value={manualNote} onChange={(e) => setManualNote(e.target.value)} placeholder="Optional note" />
               </div>
-              {error && <p className="text-sm text-red-400">{error}</p>}
+              {error && <p className="text-sm text-destructive">{error}</p>}
               <div className="flex justify-end gap-2">
                 <Button variant="ghost" onClick={() => { setManualOpen(false); setManualMember(null); setError(""); }}>
                   Cancel

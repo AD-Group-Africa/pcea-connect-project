@@ -30,29 +30,29 @@ export default function CommunicationPage() {
 
   useEffect(() => { if (userId) loadData() }, [userId])
 
-  if (!userId) return <div className="py-20 text-center text-white">Please log in.</div>
+  if (!userId) return <div className="py-20 text-center text-foreground">Please log in.</div>
   if (loading) return <Skeleton className="h-96 w-full" />
 
   return (
-    <div className="space-y-6 text-white">
-      <h1 className="text-3xl font-bold">Communication</h1>
+    <div className="space-y-6 text-foreground">
+      <h1 className="font-display text-[2rem] font-semibold leading-tight tracking-tight">Communication</h1>
       <div>
-        <h2 className="text-xl font-semibold mb-3"><Megaphone className="inline h-5 w-5 mr-2" />Announcements</h2>
-        {announcements.length === 0 ? <p className="text-gray-400">No announcements yet.</p> :
+        <h2 className="font-display text-xl font-semibold mb-3"><Megaphone className="inline h-5 w-5 mr-2" />Announcements</h2>
+        {announcements.length === 0 ? <p className="text-muted-foreground">No announcements yet.</p> :
           announcements.map(a => (
-            <Card key={a.id} className="bg-card border-0 shadow-lg mb-2">
-              <CardHeader><CardTitle className="text-white">{a.title}</CardTitle></CardHeader>
-              <CardContent><p className="text-gray-300">{a.content}</p></CardContent>
+            <Card key={a.id} className="bg-card mb-2">
+              <CardHeader><CardTitle className="text-foreground">{a.title}</CardTitle></CardHeader>
+              <CardContent><p className="text-foreground/80">{a.content}</p></CardContent>
             </Card>
           ))
         }
       </div>
       <div>
-        <h2 className="text-xl font-semibold mb-3"><Heart className="inline h-5 w-5 mr-2" />Prayer Feed</h2>
-        {prayers.length === 0 ? <p className="text-gray-400">No prayer requests yet.</p> :
+        <h2 className="font-display text-xl font-semibold mb-3"><Heart className="inline h-5 w-5 mr-2" />Prayer Feed</h2>
+        {prayers.length === 0 ? <p className="text-muted-foreground">No prayer requests yet.</p> :
           prayers.map(p => (
-            <Card key={p.id} className="bg-card border-0 shadow-lg mb-2">
-              <CardContent className="p-4"><p className="text-white">{p.request}</p></CardContent>
+            <Card key={p.id} className="bg-card mb-2">
+              <CardContent className="p-4"><p className="text-foreground">{p.request}</p></CardContent>
             </Card>
           ))
         }

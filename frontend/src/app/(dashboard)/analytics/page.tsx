@@ -159,15 +159,15 @@ export default function AnalyticsPage() {
     }
   };
 
-  if (!userId) return <div className="py-20 text-center text-white">Please log in.</div>;
+  if (!userId) return <div className="py-20 text-center text-foreground">Please log in.</div>;
 
   const pickLevel = LEVELS.find((l) => l.value === level);
 
   return (
-    <div className="space-y-6 text-white">
+    <div className="space-y-6 text-foreground">
       <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Church Analytics</h1>
+          <h1 className="font-display text-[2rem] font-semibold leading-tight tracking-tight">Church Analytics</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Membership, attendance and giving trends{pickLevel && level !== "national" ? ` for ${pickLevel.label.toLowerCase()}` : ""}
           </p>
@@ -226,7 +226,7 @@ export default function AnalyticsPage() {
       </div>
 
       {level !== "national" && !entityId && (
-        <p className="rounded-lg border border-white/10 bg-card px-4 py-3 text-sm text-muted-foreground">
+        <p className="rounded-lg border border-border bg-card px-4 py-3 text-sm text-muted-foreground">
           Pick a {pickLevel?.label.toLowerCase()} to view its analytics.
         </p>
       )}
@@ -234,8 +234,8 @@ export default function AnalyticsPage() {
       {loading ? (
         <Skeleton className="h-96 w-full" />
       ) : error ? (
-        <div className="rounded-xl border border-white/10 bg-card p-10 text-center">
-          <p className="font-medium text-white">Analytics are not available at this level</p>
+        <div className="rounded-xl border border-border bg-card p-10 text-center">
+          <p className="font-medium text-foreground">Analytics are not available at this level</p>
           <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
             Either you don&apos;t have permission to view church-wide analytics, or there is no data
             for this selection yet.
@@ -243,9 +243,9 @@ export default function AnalyticsPage() {
           <Button className="mt-5" variant="outline" onClick={() => loadData()}>Try again</Button>
         </div>
       ) : !metrics ? (
-        <div className="rounded-xl border border-white/10 bg-card p-10 text-center">
+        <div className="rounded-xl border border-border bg-card p-10 text-center">
           <BarChart3 className="mx-auto mb-3 h-12 w-12 text-muted-foreground/50" aria-hidden="true" />
-          <p className="font-medium text-white">No analytics available yet</p>
+          <p className="font-medium text-foreground">No analytics available yet</p>
           <p className="mt-1 text-sm text-muted-foreground">
             Trends appear once the congregation has worship, attendance and giving records.
           </p>
@@ -256,7 +256,7 @@ export default function AnalyticsPage() {
             <MetricCard icon={Users} label="Members" value={metrics.totalMembers} />
             <MetricCard icon={TrendingUp} label="New this month" value={metrics.newMembersThisMonth} />
             <MetricCard icon={Activity} label="Attendance" value={Math.round(metrics.attendanceRate * 100) + "%"} />
-            <MetricCard icon={DollarSign} label="Giving (KES)" value={metrics.totalGiving.toLocaleString()} />
+            <MetricCard icon={DollarSign} label="Giving (KES)" value={metrics.totalGiving.toLocaleString("en-KE")} />
             <MetricCard icon={Church} label="Ministries" value={metrics.activeMinistries} />
             <MetricCard icon={Calendar} label="Events" value={metrics.upcomingEvents} />
           </div>
@@ -273,8 +273,8 @@ export default function AnalyticsPage() {
               ) : (
                 <div className="grid gap-6 md:grid-cols-2">
                   {trends.map((t, i) => (
-                    <Card key={t.title} className="border-0 bg-card shadow-lg">
-                      <CardHeader><CardTitle className="text-sm text-gray-400">{t.title}</CardTitle></CardHeader>
+                    <Card key={t.title} className="bg-card">
+                      <CardHeader><CardTitle className="text-sm text-muted-foreground">{t.title}</CardTitle></CardHeader>
                       <CardContent className="h-64">
                         <ResponsiveContainer width="100%" height="100%">
                           {i === 0 ? (
@@ -308,8 +308,8 @@ export default function AnalyticsPage() {
               ) : (
                 <div className="grid gap-6">
                   {trends.map((t, i) => (
-                    <Card key={t.title} className="border-0 bg-card shadow-lg">
-                      <CardHeader><CardTitle className="text-sm text-gray-400">{t.title}</CardTitle></CardHeader>
+                    <Card key={t.title} className="bg-card">
+                      <CardHeader><CardTitle className="text-sm text-muted-foreground">{t.title}</CardTitle></CardHeader>
                       <CardContent className="h-64">
                         <ResponsiveContainer width="100%" height="100%">
                           <LineChart data={t.data}>
@@ -335,10 +335,10 @@ export default function AnalyticsPage() {
 
 function MetricCard({ icon: Icon, label, value }: { icon: any; label: string; value: string | number }) {
   return (
-    <Card className="border-0 bg-card shadow-lg">
+    <Card className="bg-card">
       <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <CardTitle className="text-sm text-gray-400">{label}</CardTitle>
-        <Icon className="h-4 w-4 text-blue-500" aria-hidden="true" />
+        <CardTitle className="text-sm text-muted-foreground">{label}</CardTitle>
+        <Icon className="h-4 w-4 text-royal" aria-hidden="true" />
       </CardHeader>
       <CardContent><div className="text-2xl font-bold">{value}</div></CardContent>
     </Card>

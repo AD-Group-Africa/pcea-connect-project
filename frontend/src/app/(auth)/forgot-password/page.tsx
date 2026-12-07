@@ -34,7 +34,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="w-full max-w-md">
-      <div className="rounded-2xl border border-white/10 bg-popover/90 p-8 shadow-2xl shadow-black/40 backdrop-blur">
+      <div className="rounded-2xl border border-border bg-popover/90 p-8 shadow-2xl shadow-navy/20 backdrop-blur">
         <div className="mb-8 flex flex-col items-center text-center">
           <PceaLogoMark size={48} />
           <h1 className="mt-4 text-2xl font-bold text-foreground">Forgot password</h1>

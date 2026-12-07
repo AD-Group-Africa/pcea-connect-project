@@ -8,7 +8,7 @@ import api from "@/lib/api";
 import { CHURCHES } from "@/lib/pcea/data";
 
 const FIELD =
-  "h-11 w-full rounded-lg border border-input bg-white px-3 text-sm focus:border-royal focus:outline-none focus:ring-3 focus:ring-royal/15";
+  "h-11 w-full rounded-lg border border-input bg-card px-3 text-sm focus:border-royal focus:outline-none focus:ring-3 focus:ring-royal/15";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -87,7 +87,7 @@ export default function RegisterPage() {
   return (
     <div>
       <p className="eyebrow mb-2">Create an account</p>
-      <h1 className="font-display text-[1.9rem] font-semibold leading-tight text-navy">
+      <h1 className="font-display text-[1.9rem] font-semibold leading-tight text-foreground">
         Join the PCEA community
       </h1>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -107,7 +107,7 @@ export default function RegisterPage() {
       {success ? (
         <div className="mt-6 rounded-xl border border-success/25 bg-success/5 p-5">
           <CheckCircle2 className="size-6 text-success" aria-hidden="true" />
-          <p className="mt-2 font-display text-lg font-semibold text-navy">Account created</p>
+          <p className="mt-2 font-display text-lg font-semibold text-foreground">Account created</p>
           <p className="mt-1 text-sm text-muted-foreground">{success}</p>
           <Link href="/login" className="mt-3 inline-block text-sm font-semibold text-royal hover:underline">
             Go to sign in →
@@ -117,7 +117,7 @@ export default function RegisterPage() {
         <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="firstName" className="mb-1.5 block text-xs font-medium text-navy">
+              <label htmlFor="firstName" className="mb-1.5 block text-xs font-medium text-foreground">
                 First name
               </label>
               <input
@@ -129,7 +129,7 @@ export default function RegisterPage() {
               />
             </div>
             <div>
-              <label htmlFor="lastName" className="mb-1.5 block text-xs font-medium text-navy">
+              <label htmlFor="lastName" className="mb-1.5 block text-xs font-medium text-foreground">
                 Last name
               </label>
               <input
@@ -143,7 +143,7 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label htmlFor="email" className="mb-1.5 block text-xs font-medium text-navy">
+            <label htmlFor="email" className="mb-1.5 block text-xs font-medium text-foreground">
               Email address
             </label>
             <input
@@ -158,7 +158,7 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label htmlFor="phone" className="mb-1.5 block text-xs font-medium text-navy">
+            <label htmlFor="phone" className="mb-1.5 block text-xs font-medium text-foreground">
               Mobile number
             </label>
             <input
@@ -173,7 +173,7 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label htmlFor="church" className="mb-1.5 block text-xs font-medium text-navy">
+            <label htmlFor="church" className="mb-1.5 block text-xs font-medium text-foreground">
               Church you are joining from (optional)
             </label>
             <select
@@ -195,7 +195,7 @@ export default function RegisterPage() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="password" className="mb-1.5 block text-xs font-medium text-navy">
+              <label htmlFor="password" className="mb-1.5 block text-xs font-medium text-foreground">
                 Password
               </label>
               <div className="relative">
@@ -211,14 +211,14 @@ export default function RegisterPage() {
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1.5 text-muted-foreground hover:text-navy"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1.5 text-muted-foreground hover:text-foreground"
                 >
                   {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                 </button>
               </div>
             </div>
             <div>
-              <label htmlFor="confirm" className="mb-1.5 block text-xs font-medium text-navy">
+              <label htmlFor="confirm" className="mb-1.5 block text-xs font-medium text-foreground">
                 Confirm password
               </label>
               <input

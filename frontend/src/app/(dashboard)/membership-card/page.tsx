@@ -36,7 +36,7 @@ export default function MembershipCardPage() {
   if (loading) return <Skeleton className="h-64 w-full" />
   if (!card) return (
     <div className="mx-auto max-w-md py-16 text-center">
-      <p className="text-lg font-medium text-white">No membership record yet</p>
+      <p className="text-lg font-medium text-foreground">No membership record yet</p>
       <p className="mt-1 text-sm text-muted-foreground">
         Ask your church administrator to link your congregation and member profile.
       </p>
@@ -45,18 +45,18 @@ export default function MembershipCardPage() {
 
   return (
     <div className="max-w-md mx-auto mt-8">
-      <Card className="border border-primary/25 bg-card shadow-lg shadow-black/30">
+      <Card className="border border-primary/25 bg-card">
         <CardHeader className="text-center">
           <div className="mx-auto mb-3 flex h-20 w-20 items-center justify-center rounded-full bg-primary/15">
-            <User className="h-10 w-10 text-blue-400" aria-hidden="true" />
+            <User className="h-10 w-10 text-royal" aria-hidden="true" />
           </div>
-          <CardTitle className="text-2xl font-bold text-white">{card.fullName}</CardTitle>
+          <CardTitle className="text-2xl font-bold text-foreground">{card.fullName}</CardTitle>
           <Badge variant="default" className="mx-auto">PCEA Church ID</Badge>
         </CardHeader>
         <CardContent className="space-y-3">
           {card.congregationName && (
             <div className="flex items-center gap-2 text-sm">
-              <Church className="h-4 w-4 text-blue-400" aria-hidden="true" />
+              <Church className="h-4 w-4 text-royal" aria-hidden="true" />
               <span>{card.congregationName}</span>
             </div>
           )}

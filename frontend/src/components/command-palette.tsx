@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CornerDownLeft, Search, X } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
-import { ALL_NAV_ITEMS, type NavItem } from "@/lib/navigation";
+import { ALL_NAV_ITEMS, leadershipItemsFor, type NavItem } from "@/lib/navigation";
+import { usePceaSession } from "@/lib/pcea/session";
 import { cn } from "@/lib/utils";
 
 /**
@@ -47,11 +48,16 @@ export function CommandPalette({
     }
   }, [open]);
 
+  const { offices, role } = usePceaSession();
+  const items = useMemo(
+    () => [...ALL_NAV_ITEMS, ...leadershipItemsFor(offices, role)],
+    [offices, role]
+  );
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return ALL_NAV_ITEMS;
-    return ALL_NAV_ITEMS.filter((item) => item.label.toLowerCase().includes(q) || item.path.toLowerCase().includes(q));
-  }, [query]);
+    if (!q) return items;
+    return items.filter((item) => item.label.toLowerCase().includes(q) || item.path.toLowerCase().includes(q));
+  }, [query, items]);
 
   useEffect(() => {
     setActiveIndex(0);
@@ -89,12 +95,12 @@ export function CommandPalette({
         <DialogPrimitive.Content
           onOpenAutoFocus={(e) => e.preventDefault()}
           aria-describedby={undefined}
-          className="fixed top-[15vh] left-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 rounded-xl border border-white/10 bg-popover text-popover-foreground shadow-2xl shadow-black/40 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95"
+          className="fixed top-[15vh] left-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 rounded-xl border border-border bg-popover text-popover-foreground shadow-2xl shadow-navy/20 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95"
         >
           <DialogPrimitive.Title className="sr-only">Quick navigation</DialogPrimitive.Title>
 
           {/* Search input */}
-          <div className="flex items-center gap-2.5 border-b border-white/10 px-4">
+          <div className="flex items-center gap-2.5 border-b border-border px-4">
             <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             <input
               ref={inputRef}
@@ -109,7 +115,7 @@ export function CommandPalette({
               aria-activedescendant={results[activeIndex] ? `palette-item-${results[activeIndex].path}` : undefined}
               className="h-12 w-full min-w-0 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground"
             />
-            <kbd className="hidden shrink-0 rounded border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground sm:block">
+            <kbd className="hidden shrink-0 rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground sm:block">
               ESC
             </kbd>
           </div>
@@ -160,7 +166,7 @@ export function CommandPalette({
           <DialogPrimitive.Close asChild>
             <button
               aria-label="Close quick search"
-              className="absolute top-3 right-3 rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+              className="absolute top-3 right-3 rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
             >
               <X className="size-4" aria-hidden="true" />
             </button>

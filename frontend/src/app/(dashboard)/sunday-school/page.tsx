@@ -34,40 +34,40 @@ export default function SundaySchoolHub() {
 
   return (
     <PageTransition>
-      <div className="space-y-6 text-white">
+      <div className="space-y-6 text-foreground">
         {/* Sunday School hero — warm, friendly, light orange */}
         <div className="rounded-lg p-6" style={{ background: `linear-gradient(135deg, ${theme.accent}, ${theme.accentLight})` }}>
           <div className="flex items-center gap-3">
             <Sun className="h-8 w-8 text-white" />
             <div>
-              <h1 className="text-3xl font-bold text-white">Sunday School</h1>
+              <h1 className="font-display text-[2rem] font-semibold text-white leading-tight tracking-tight">Sunday School</h1>
               <p className="text-white/80 text-sm">Warm &bull; Friendly &bull; Simple</p>
             </div>
           </div>
         </div>
 
-        <p className="text-gray-400">
+        <p className="text-muted-foreground">
           Welcome to Sunday School! Choose your view below.
         </p>
 
         {/* Role-based entry cards */}
         <div className="grid gap-4 md:grid-cols-3">
-          <Card className="bg-card border-0 shadow-lg hover:shadow-xl transition-shadow">
+          <Card className="bg-card transition-colors hover:border-royal/30">
             <CardContent className="p-6 text-center">
               <Sun className="h-12 w-12 mx-auto mb-3" style={{ color: theme.accent }} />
-              <h3 className="text-lg font-semibold text-white">Child View</h3>
-              <p className="text-sm text-gray-400 mt-1">Today&apos;s lesson, progress &amp; activities</p>
+              <h3 className="text-lg font-semibold text-foreground">Child View</h3>
+              <p className="text-sm text-muted-foreground mt-1">Today&apos;s lesson, progress &amp; activities</p>
               <Link href="/sunday-school/child">
                 <Button className="mt-4 w-full" style={{ background: theme.accent, color: "white" }}>Open</Button>
               </Link>
             </CardContent>
           </Card>
 
-          <Card className="bg-card border-0 shadow-lg hover:shadow-xl transition-shadow">
+          <Card className="bg-card transition-colors hover:border-royal/30">
             <CardContent className="p-6 text-center">
               <Users className="h-12 w-12 mx-auto mb-3" style={{ color: theme.accent }} />
-              <h3 className="text-lg font-semibold text-white">Parent View</h3>
-              <p className="text-sm text-gray-400 mt-1">My children, attendance &amp; progress</p>
+              <h3 className="text-lg font-semibold text-foreground">Parent View</h3>
+              <p className="text-sm text-muted-foreground mt-1">My children, attendance &amp; progress</p>
               <Link href="/sunday-school/parent">
                 <Button className="mt-4 w-full" style={{ background: theme.accent, color: "white" }}>Open</Button>
               </Link>
@@ -75,11 +75,11 @@ export default function SundaySchoolHub() {
           </Card>
 
           {isTeacher && (
-            <Card className="bg-card border-0 shadow-lg hover:shadow-xl transition-shadow">
+            <Card className="bg-card transition-colors hover:border-royal/30">
               <CardContent className="p-6 text-center">
                 <GraduationCap className="h-12 w-12 mx-auto mb-3" style={{ color: theme.accent }} />
-                <h3 className="text-lg font-semibold text-white">Teacher View</h3>
-                <p className="text-sm text-gray-400 mt-1">Classes, learners, attendance &amp; lessons</p>
+                <h3 className="text-lg font-semibold text-foreground">Teacher View</h3>
+                <p className="text-sm text-muted-foreground mt-1">Classes, learners, attendance &amp; lessons</p>
                 <Link href="/sunday-school/teacher">
                   <Button className="mt-4 w-full" style={{ background: theme.accent, color: "white" }}>Open</Button>
                 </Link>
@@ -88,11 +88,11 @@ export default function SundaySchoolHub() {
           )}
 
           {isAdmin && (
-            <Card className="bg-card border-0 shadow-lg hover:shadow-xl transition-shadow">
+            <Card className="bg-card transition-colors hover:border-royal/30">
               <CardContent className="p-6 text-center">
                 <Shield className="h-12 w-12 mx-auto mb-3" style={{ color: theme.accent }} />
-                <h3 className="text-lg font-semibold text-white">Admin</h3>
-                <p className="text-sm text-gray-400 mt-1">Create classes, assign teachers, link parents</p>
+                <h3 className="text-lg font-semibold text-foreground">Admin</h3>
+                <p className="text-sm text-muted-foreground mt-1">Create classes, assign teachers, link parents</p>
                 <Link href="/sunday-school/teacher">
                   <Button className="mt-4 w-full" style={{ background: theme.accent, color: "white" }}>Open</Button>
                 </Link>

@@ -155,7 +155,7 @@ export default function LivePage() {
                   <li key={b.id} className="flex gap-3">
                     <CalendarClock className="mt-0.5 size-4 shrink-0 text-royal" aria-hidden="true" />
                     <div>
-                      <p className="text-sm font-semibold text-navy">{b.title}</p>
+                      <p className="text-sm font-semibold text-foreground">{b.title}</p>
                       <p className="text-xs text-muted-foreground">
                         {formatDate(b.date)} · {b.time}
                       </p>
@@ -172,16 +172,16 @@ export default function LivePage() {
             <div className="surface-ivory p-5">
               <div className="flex items-center gap-2">
                 <Radio className="size-4 text-royal" aria-hidden="true" />
-                <p className="font-display text-base font-semibold text-navy">Broadcast providers</p>
+                <p className="font-display text-base font-semibold text-foreground">Broadcast providers</p>
               </div>
               <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                 The player accepts an authorised YouTube or church streaming embed. Configure it
                 with{" "}
-                <code className="rounded bg-white px-1 py-0.5 text-[0.65rem] text-navy">
+                <code className="rounded bg-card px-1 py-0.5 text-[0.65rem] text-foreground">
                   NEXT_PUBLIC_STREAM_URL
                 </code>{" "}
                 and{" "}
-                <code className="rounded bg-white px-1 py-0.5 text-[0.65rem] text-navy">
+                <code className="rounded bg-card px-1 py-0.5 text-[0.65rem] text-foreground">
                   NEXT_PUBLIC_STREAM_PROVIDER
                 </code>
                 . No credentials are bundled into the client.
@@ -203,7 +203,7 @@ export default function LivePage() {
               <li key={s.id}>
                 <Link
                   href={`/live/${s.slug}`}
-                  className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-white transition-all hover:border-royal/30 hover:shadow-[0_20px_45px_-30px_rgba(11,23,51,0.55)]"
+                  className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all hover:border-royal/30 hover:shadow-[0_20px_45px_-30px_rgba(11,23,51,0.55)]"
                 >
                   <div
                     className="relative flex h-32 items-center justify-center"
@@ -220,7 +220,7 @@ export default function LivePage() {
                     <p className="text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-royal">
                       {s.series}
                     </p>
-                    <h3 className="mt-1.5 font-display text-base font-semibold leading-snug text-navy">
+                    <h3 className="mt-1.5 font-display text-base font-semibold leading-snug text-foreground">
                       {s.title}
                     </h3>
                     <p className="mt-1 text-xs text-muted-foreground">{s.scripture}</p>
@@ -240,7 +240,7 @@ export default function LivePage() {
             <div className="flex items-start gap-3">
               <Video className="mt-0.5 size-5 shrink-0 text-royal" aria-hidden="true" />
               <div>
-                <p className="text-sm font-semibold text-navy">
+                <p className="text-sm font-semibold text-foreground">
                   Services, baptisms, dedications and church events
                 </p>
                 <p className="mt-1 max-w-xl text-sm leading-relaxed text-muted-foreground">

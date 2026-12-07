@@ -76,13 +76,13 @@ export default function ServicesPage() {
       <div className="space-y-6">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-white">Services</h1>
-            <p className="text-gray-400 mt-0.5 text-sm">Worship live, join upcoming services, revisit recent ones</p>
+            <h1 className="font-display text-[1.75rem] sm:text-[2.25rem] font-semibold text-foreground leading-tight tracking-tight">Services</h1>
+            <p className="text-muted-foreground mt-0.5 text-sm">Worship live, join upcoming services, revisit recent ones</p>
           </div>
           {isMediaTeam && (
             <Link
               href="/livestream"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-gray-300 hover:bg-white/10 hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-muted px-3 py-2 text-xs font-medium text-foreground/80 hover:bg-secondary hover:text-foreground"
             >
               <Wrench className="h-3.5 w-3.5" /> Manage media
             </Link>
@@ -92,18 +92,18 @@ export default function ServicesPage() {
         {/* Live now */}
         {live ? (
           <Link href="/livestream" className="block">
-            <Card className="border border-red-800/60 bg-gradient-to-br from-red-950/60 to-card shadow-xl hover:shadow-2xl transition-shadow">
+            <Card className="border-flame/40 bg-destructive/5 transition-colors hover:border-flame/60">
               <CardContent className="p-5 sm:p-6">
                 <div className="flex items-center gap-2 mb-3">
                   <span className="flex h-3 w-3 relative">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
                     <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500" />
                   </span>
-                  <span className="text-sm font-bold tracking-wide text-red-300">LIVE NOW</span>
+                  <span className="text-sm font-bold tracking-wide text-destructive">LIVE NOW</span>
                 </div>
-                <h2 className="text-xl font-bold text-white">{live.title}</h2>
+                <h2 className="font-display text-xl font-semibold text-foreground">{live.title}</h2>
                 {live.preacher && (
-                  <p className="text-sm text-gray-300 mt-1 flex items-center gap-1.5"><User className="h-4 w-4 text-red-300" /> {live.preacher}</p>
+                  <p className="text-sm text-foreground/80 mt-1 flex items-center gap-1.5"><User className="h-4 w-4 text-destructive" /> {live.preacher}</p>
                 )}
                 <span className="mt-4 inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-500">
                   <Play className="h-4 w-4" /> Watch the service
@@ -114,20 +114,20 @@ export default function ServicesPage() {
         ) : upcoming.length > 0 ? (
           <Card className="border border-blue-800/50 bg-gradient-to-br from-blue-950/40 to-card shadow-lg">
             <CardContent className="p-5 sm:p-6">
-              <p className="text-xs font-semibold uppercase tracking-wider text-blue-300 mb-1">Next service</p>
-              <h2 className="text-xl font-bold text-white">{upcoming[0].title}</h2>
-              <p className="text-sm text-gray-300 mt-1 flex items-center gap-1.5">
-                <Clock className="h-4 w-4 text-blue-300" /> {fmtDate(upcoming[0].scheduledAt)}
+              <p className="text-xs font-semibold uppercase tracking-wider text-royal mb-1">Next service</p>
+              <h2 className="font-display text-xl font-semibold text-foreground">{upcoming[0].title}</h2>
+              <p className="text-sm text-foreground/80 mt-1 flex items-center gap-1.5">
+                <Clock className="h-4 w-4 text-royal" /> {fmtDate(upcoming[0].scheduledAt)}
               </p>
-              {upcoming[0].preacher && <p className="text-sm text-gray-300 flex items-center gap-1.5 mt-0.5"><User className="h-4 w-4 text-blue-300" /> {upcoming[0].preacher}</p>}
+              {upcoming[0].preacher && <p className="text-sm text-foreground/80 flex items-center gap-1.5 mt-0.5"><User className="h-4 w-4 text-royal" /> {upcoming[0].preacher}</p>}
             </CardContent>
           </Card>
         ) : (
-          <Card className="bg-card border-0 shadow-lg">
+          <Card className="bg-card">
             <CardContent className="p-5 sm:p-6 text-center">
-              <Radio className="h-10 w-10 mx-auto mb-2 text-gray-600" />
-              <p className="text-gray-400 text-sm">No service is live right now and none is scheduled yet.</p>
-              <p className="text-xs text-gray-500 mt-1">Upcoming services will appear here.</p>
+              <Radio className="h-10 w-10 mx-auto mb-2 text-muted-foreground" />
+              <p className="text-muted-foreground text-sm">No service is live right now and none is scheduled yet.</p>
+              <p className="text-xs text-muted-foreground mt-1">Upcoming services will appear here.</p>
             </CardContent>
           </Card>
         )}
@@ -135,14 +135,14 @@ export default function ServicesPage() {
         {/* Upcoming services */}
         {upcoming.length > 1 && (
           <section>
-            <h2 className="text-lg font-semibold text-white mb-3">Upcoming services</h2>
+            <h2 className="font-display text-lg font-semibold text-foreground mb-3">Upcoming services</h2>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {upcoming.slice(1).map((s) => (
-                <Card key={s.id} className="bg-card border-0 shadow-lg">
+                <Card key={s.id} className="bg-card">
                   <CardContent className="p-4">
-                    <p className="font-medium text-white text-sm">{s.title}</p>
-                    <p className="text-xs text-gray-400 mt-2 flex items-center gap-1.5"><Calendar className="h-3.5 w-3.5" /> {fmtDate(s.scheduledAt)}</p>
-                    {s.preacher && <p className="text-xs text-gray-400 mt-1 flex items-center gap-1.5"><User className="h-3.5 w-3.5" /> {s.preacher}</p>}
+                    <p className="font-medium text-foreground text-sm">{s.title}</p>
+                    <p className="text-xs text-muted-foreground mt-2 flex items-center gap-1.5"><Calendar className="h-3.5 w-3.5" /> {fmtDate(s.scheduledAt)}</p>
+                    {s.preacher && <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1.5"><User className="h-3.5 w-3.5" /> {s.preacher}</p>}
                   </CardContent>
                 </Card>
               ))}
@@ -153,14 +153,14 @@ export default function ServicesPage() {
         {/* Recent services */}
         {recent.length > 0 && (
           <section>
-            <h2 className="text-lg font-semibold text-white mb-3">Recent services</h2>
+            <h2 className="font-display text-lg font-semibold text-foreground mb-3">Recent services</h2>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {recent.map((s) => (
                 <Link key={s.id} href="/livestream" className="block">
-                  <Card className="bg-card border-0 shadow-lg hover:shadow-xl transition-shadow h-full">
+                  <Card className="bg-card transition-colors hover:border-royal/30 h-full">
                     <CardContent className="p-4">
-                      <p className="font-medium text-white text-sm">{s.title}</p>
-                      <p className="text-xs text-gray-400 mt-2 flex items-center gap-1.5"><Clock className="h-3.5 w-3.5" /> {fmtDate(s.scheduledAt)}</p>
+                      <p className="font-medium text-foreground text-sm">{s.title}</p>
+                      <p className="text-xs text-muted-foreground mt-2 flex items-center gap-1.5"><Clock className="h-3.5 w-3.5" /> {fmtDate(s.scheduledAt)}</p>
                     </CardContent>
                   </Card>
                 </Link>
@@ -172,8 +172,8 @@ export default function ServicesPage() {
         {/* Sermons */}
         <section>
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-lg font-semibold text-white">Sermons</h2>
-            <Link href="/sermons" className="text-sm text-blue-400 hover:underline">Sermon library</Link>
+            <h2 className="font-display text-lg font-semibold text-foreground">Sermons</h2>
+            <Link href="/sermons" className="text-sm text-royal hover:underline">Sermon library</Link>
           </div>
           {sermons.length > 0 ? (
             <div className="grid gap-3 sm:grid-cols-2">
@@ -185,12 +185,12 @@ export default function ServicesPage() {
                   rel="noopener noreferrer"
                   className="block"
                 >
-                  <Card className="bg-card border-0 shadow-lg hover:shadow-xl transition-shadow h-full">
+                  <Card className="bg-card transition-colors hover:border-royal/30 h-full">
                     <CardContent className="p-4 flex items-start gap-3">
-                      <span className="rounded-lg bg-primary/40 p-2 shrink-0"><Video className="h-5 w-5 text-blue-300" /></span>
+                      <span className="rounded-lg bg-primary/40 p-2 shrink-0"><Video className="h-5 w-5 text-royal" /></span>
                       <div className="min-w-0">
-                        <p className="font-medium text-white text-sm truncate">{sn.title}</p>
-                        <p className="text-xs text-gray-400 mt-1">
+                        <p className="font-medium text-foreground text-sm truncate">{sn.title}</p>
+                        <p className="text-xs text-muted-foreground mt-1">
                           {sn.preacher || "PCEA"} · {new Date(sn.publishedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
                         </p>
                       </div>
@@ -200,10 +200,10 @@ export default function ServicesPage() {
               ))}
             </div>
           ) : (
-            <Card className="bg-card border-0 shadow-lg">
+            <Card className="bg-card">
               <CardContent className="p-5 text-center">
-                <Video className="h-9 w-9 mx-auto mb-2 text-gray-600" />
-                <p className="text-gray-400 text-sm">Sermons will appear here once published.</p>
+                <Video className="h-9 w-9 mx-auto mb-2 text-muted-foreground" />
+                <p className="text-muted-foreground text-sm">Sermons will appear here once published.</p>
               </CardContent>
             </Card>
           )}

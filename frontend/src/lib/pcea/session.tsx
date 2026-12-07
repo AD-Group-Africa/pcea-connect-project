@@ -9,12 +9,19 @@ import {
   useState,
 } from "react";
 import {
+  ANNOUNCEMENTS,
   CHURCHES,
+  EVENTS,
   MEMBER,
+  NOTIFICATIONS,
+  type Announcement,
   type Church,
+  type ChurchEvent,
   type MemberProfile,
   type PceaRole,
 } from "./data";
+import api from "@/lib/api";
+import { loadLiveData, type LiveData, type LiveNotification } from "./live";
 
 /**
  * Demonstration session.
@@ -47,6 +54,12 @@ export interface GivingRecord {
 }
 
 const STORAGE_KEY = "pcea.demo.session.v1";
+const AUTH_EVENT = "pcea:auth-changed";
+
+/** Call after storing or removing the login token so the session reloads. */
+export function notifyAuthChanged() {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(AUTH_EVENT));
+}
 
 /** A stored JWT only counts while it is still valid. */
 function readValidToken(): string | null {
@@ -73,6 +86,14 @@ interface SessionValue {
   ready: boolean;
   /** True when a real backend JWT is present. Demo mode is then disabled. */
   authenticated: boolean;
+  /** True once the signed-in member's real data has loaded from the API. */
+  live: boolean;
+  /** Raw office codes from the server (MEMBER, ELDER, SUPER_ADMIN...). Empty in demo mode. */
+  offices: string[];
+  announcements: Announcement[];
+  events: ChurchEvent[];
+  notifications: LiveNotification[];
+  credential: LiveData["credential"];
   member: MemberProfile;
   role: PceaRole;
   setRole: (role: PceaRole) => void;
@@ -129,6 +150,34 @@ export function PceaSessionProvider({ children }: { children: React.ReactNode })
   const [state, setState] = useState<Persisted>(initial);
   const [ready, setReady] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
+  const [liveData, setLiveData] = useState<LiveData | null>(null);
+
+  const syncAuth = useCallback(() => {
+    const token = readValidToken();
+    setAuthenticated(Boolean(token));
+    if (!token) {
+      setLiveData(null);
+      return;
+    }
+    let sub = "";
+    let name = "";
+    try {
+      sub = (JSON.parse(atob(token.split(".")[1] ?? "")) as { sub?: string }).sub ?? "";
+      name = (JSON.parse(localStorage.getItem("user") ?? "{}") as { name?: string }).name ?? "";
+    } catch {
+      /* malformed token or cached user */
+    }
+    if (sub) loadLiveData(sub, name).then(setLiveData).catch(() => setLiveData(null));
+  }, []);
+
+  useEffect(() => {
+    window.addEventListener(AUTH_EVENT, syncAuth);
+    window.addEventListener("storage", syncAuth);
+    return () => {
+      window.removeEventListener(AUTH_EVENT, syncAuth);
+      window.removeEventListener("storage", syncAuth);
+    };
+  }, [syncAuth]);
 
   useEffect(() => {
     try {
@@ -149,12 +198,12 @@ export function PceaSessionProvider({ children }: { children: React.ReactNode })
       }
       // Only a currently-valid token counts as a real session. An expired token
       // left in storage must not lock the demonstration role switcher.
-      setAuthenticated(Boolean(readValidToken()));
+      syncAuth();
     } catch {
       /* first run, storage blocked, or malformed state — use demo defaults */
     }
     setReady(true);
-  }, []);
+  }, [syncAuth]);
 
   const persist = useCallback((next: Persisted) => {
     setState(next);
@@ -187,24 +236,42 @@ export function PceaSessionProvider({ children }: { children: React.ReactNode })
         ...record,
         id: `give-${Date.now()}`,
         createdAt: new Date().toISOString(),
-        demonstration: true,
+        demonstration: !liveData,
       };
-      persist({ ...state, giving: [created, ...state.giving] });
+      if (liveData) {
+        // Signed in: the server already recorded it; show it at the top of the real history.
+        setLiveData({ ...liveData, giving: [created, ...liveData.giving] });
+      } else {
+        persist({ ...state, giving: [created, ...state.giving] });
+      }
       return created;
     },
-    [persist, state]
+    [liveData, persist, state]
   );
 
   const markNotificationRead = useCallback(
     (id: string) => {
+      if (liveData) {
+        api.post(`/api/notifications/me/${id}/read`).catch(() => {});
+        setLiveData({
+          ...liveData,
+          notifications: liveData.notifications.map((n) => (n.id === id ? { ...n, unread: false } : n)),
+        });
+        return;
+      }
       if (state.readNotifications.includes(id)) return;
       persist({ ...state, readNotifications: [...state.readNotifications, id] });
     },
-    [persist, state]
+    [liveData, persist, state]
   );
 
   const markAllNotificationsRead = useCallback(
     (ids: string[]) => {
+      if (liveData) {
+        api.post("/api/notifications/me/read-all").catch(() => {});
+        setLiveData({ ...liveData, notifications: liveData.notifications.map((n) => ({ ...n, unread: false })) });
+        return;
+      }
       persist({
         ...state,
         readNotifications: Array.from(new Set([...state.readNotifications, ...ids])),
@@ -234,15 +301,22 @@ export function PceaSessionProvider({ children }: { children: React.ReactNode })
   const value = useMemo<SessionValue>(() => {
     const homeChurch =
       CHURCHES.find((c) => c.slug === state.homeChurchSlug) ?? CHURCHES[0];
+    const live = Boolean(authenticated && liveData);
     return {
       ready,
       authenticated,
-      member: MEMBER,
-      role: authenticated ? "MEMBER" : state.role,
+      live,
+      offices: liveData?.offices ?? [],
+      announcements: live ? liveData!.announcements : ANNOUNCEMENTS,
+      events: live ? liveData!.events : EVENTS,
+      notifications: live ? liveData!.notifications : NOTIFICATIONS,
+      credential: liveData?.credential ?? null,
+      member: live ? liveData!.member : MEMBER,
+      role: live ? liveData!.role : authenticated ? "MEMBER" : state.role,
       setRole,
       homeChurch,
       setHomeChurch,
-      giving: state.giving,
+      giving: live ? liveData!.giving : state.giving,
       addGiving,
       readNotifications: state.readNotifications,
       markNotificationRead,
@@ -253,6 +327,7 @@ export function PceaSessionProvider({ children }: { children: React.ReactNode })
     };
   }, [
     authenticated,
+    liveData,
     ready,
     state,
     setRole,

@@ -52,7 +52,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             <div className="mb-8 flex items-center gap-3 lg:hidden">
               <PceaCrest className="h-10 w-auto" />
               <div>
-                <p className="font-display text-lg font-semibold leading-none text-navy">PCEA</p>
+                <p className="font-display text-lg font-semibold leading-none text-foreground">PCEA</p>
                 <p className="mt-1 text-[0.55rem] uppercase tracking-[0.16em] text-muted-foreground">
                   Digital Church
                 </p>

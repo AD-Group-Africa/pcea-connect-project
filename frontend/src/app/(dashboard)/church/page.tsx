@@ -52,7 +52,7 @@ export default function ChurchStructurePage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold text-white">Church Structure</h1>
+      <h1 className="font-display text-[2rem] font-semibold text-foreground leading-tight tracking-tight">Church Structure</h1>
       <Accordion type="single" collapsible className="w-full space-y-3">
         {regions.map((region) => (
           <AccordionItem key={region.id} value={region.id} className="rounded-lg border bg-card/40">

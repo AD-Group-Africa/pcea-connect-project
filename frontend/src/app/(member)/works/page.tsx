@@ -68,7 +68,7 @@ export default function WorksPage() {
                 <span className="flex size-10 items-center justify-center rounded-lg bg-royal-soft text-royal">
                   <Icon className="size-[1.15rem]" aria-hidden="true" />
                 </span>
-                <p className="mt-3 font-display text-base font-semibold text-navy">{w.title}</p>
+                <p className="mt-3 font-display text-base font-semibold text-foreground">{w.title}</p>
                 <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{w.description}</p>
                 <Pill className="mt-3" tone="gold">Planned</Pill>
               </li>
@@ -78,7 +78,7 @@ export default function WorksPage() {
 
         <div className="mt-9 grid gap-6 lg:grid-cols-[1.3fr_1fr]">
           <section className="surface p-5 sm:p-6">
-            <h2 className="font-display text-xl font-semibold text-navy">Integration boundary</h2>
+            <h2 className="font-display text-xl font-semibold text-foreground">Integration boundary</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               Works is architected as a separate capability that consumes PCEA identity and
               profile, rather than a second product with its own accounts.
@@ -109,7 +109,7 @@ export default function WorksPage() {
                 <li key={item.title} className="flex gap-3">
                   <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
                   <span>
-                    <span className="block text-sm font-medium text-navy">{item.title}</span>
+                    <span className="block text-sm font-medium text-foreground">{item.title}</span>
                     <span className="block text-sm leading-relaxed text-muted-foreground">
                       {item.body}
                     </span>
@@ -121,7 +121,7 @@ export default function WorksPage() {
 
           <aside className="space-y-4">
             <div className="surface p-5">
-              <h2 className="font-display text-lg font-semibold text-navy">Readiness</h2>
+              <h2 className="font-display text-lg font-semibold text-foreground">Readiness</h2>
               <ul className="mt-3 space-y-2.5">
                 <li>
                   <IntegrationState status="ready">Separate accounts and opportunities</IntegrationState>
@@ -144,7 +144,7 @@ export default function WorksPage() {
             </div>
 
             <div className="surface-ivory p-5">
-              <h2 className="font-display text-lg font-semibold text-navy">Demonstration</h2>
+              <h2 className="font-display text-lg font-semibold text-foreground">Demonstration</h2>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                 The Works demonstration uses its own demo accounts and records nothing in the
                 church database.

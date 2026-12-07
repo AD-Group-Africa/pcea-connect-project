@@ -55,7 +55,7 @@ export default function LocatorPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-white">Find a Church</h1>
+          <h1 className="font-display text-[2rem] font-semibold text-foreground leading-tight tracking-tight">Find a Church</h1>
           <p className="mt-1 text-sm text-muted-foreground">PCEA congregations near you and online</p>
         </div>
         <form
@@ -89,16 +89,16 @@ export default function LocatorPage() {
               {loc.phone && <p className="flex items-center gap-2 text-sm"><Phone className="h-4 w-4 text-muted-foreground" aria-hidden="true" />{loc.phone}</p>}
               {loc.email && <p className="flex items-center gap-2 text-sm"><Mail className="h-4 w-4 text-muted-foreground" aria-hidden="true" />{loc.email}</p>}
                       {loc.livestreamUrl && (
-                <a href={loc.livestreamUrl} target="_blank" rel="noopener noreferrer" className="block text-sm text-blue-400 hover:underline">
+                <a href={loc.livestreamUrl} target="_blank" rel="noopener noreferrer" className="block text-sm text-royal hover:underline">
                   <Video className="mr-1 inline h-4 w-4" aria-hidden="true" />Watch Livestream
                 </a>
               )}
               {loc.website && (
-                <a href={loc.website} target="_blank" rel="noopener noreferrer" className="block text-sm text-blue-400 hover:underline">
+                <a href={loc.website} target="_blank" rel="noopener noreferrer" className="block text-sm text-royal hover:underline">
                   <Globe className="mr-1 inline h-4 w-4" aria-hidden="true" />Website
                 </a>
               )}
-              <Link href={`/churches/${loc.id}`} className="block pt-1 text-sm font-medium text-blue-400 hover:underline">
+              <Link href={`/churches/${loc.id}`} className="block pt-1 text-sm font-medium text-royal hover:underline">
                 View church profile <ArrowRight className="ml-0.5 inline h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </CardContent>

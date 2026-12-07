@@ -122,15 +122,15 @@ export default function VolunteerPage() {
     }
   };
 
-  if (!userId) return <div className="py-20 text-center text-white">Please log in.</div>;
+  if (!userId) return <div className="py-20 text-center text-foreground">Please log in.</div>;
   if (loading) return <Skeleton className="h-96 w-full" />;
 
   return (
     <PageTransition>
-      <div className="space-y-6 text-white">
+      <div className="space-y-6 text-foreground">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-3xl font-bold">Volunteer Hub</h1>
+            <h1 className="font-display text-[2rem] font-semibold leading-tight tracking-tight">Volunteer Hub</h1>
             <p className="mt-1 text-sm text-muted-foreground">Serve your church family</p>
           </div>
           <Dialog open={teamOpen} onOpenChange={setTeamOpen}>
@@ -163,9 +163,9 @@ export default function VolunteerPage() {
               />
             ) : (
               teams.map((t) => (
-                <Card key={t.id} className="border-0 bg-card shadow-lg">
+                <Card key={t.id} className="bg-card">
                   <CardHeader>
-                    <CardTitle className="text-white">{t.name}</CardTitle>
+                    <CardTitle className="text-foreground">{t.name}</CardTitle>
                   </CardHeader>
                   <CardContent className="flex flex-wrap gap-2">
                     <Button size="sm" variant="outline" onClick={() => setSchedTeam(t)}>
@@ -188,9 +188,9 @@ export default function VolunteerPage() {
             ) : (
               hours.map((h) => (
                 <Card key={h.id} className="border-0 bg-card p-4 shadow-lg">
-                  <Clock className="mr-2 inline h-4 w-4 text-blue-500" aria-hidden="true" />
-                  <span className="text-white">{h.hours} {h.hours === 1 ? "hour" : "hours"}</span>
-                  <span className="text-muted-foreground"> — {new Date(h.date).toLocaleDateString()}</span>
+                  <Clock className="mr-2 inline h-4 w-4 text-royal" aria-hidden="true" />
+                  <span className="text-foreground">{h.hours} {h.hours === 1 ? "hour" : "hours"}</span>
+                  <span className="text-muted-foreground"> — {new Date(h.date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span>
                 </Card>
               ))
             )}
@@ -227,9 +227,9 @@ export default function VolunteerPage() {
           ) : (
             <div className="max-h-80 space-y-2 overflow-y-auto pr-1">
               {schedules.map((s) => (
-                <div key={s.id} className="flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-muted/40 p-3">
+                <div key={s.id} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/40 p-3">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-white">{s.eventName || "Volunteer service"}</p>
+                    <p className="truncate text-sm font-medium text-foreground">{s.eventName || "Volunteer service"}</p>
                     <p className="text-xs text-muted-foreground">
                       {new Date(s.scheduledAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
                     </p>

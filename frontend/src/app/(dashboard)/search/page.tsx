@@ -48,7 +48,7 @@ export default function SearchPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-white">Search</h1>
+        <h1 className="font-display text-[2rem] font-semibold text-foreground leading-tight tracking-tight">Search</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Find members, sermons, events, Bible verses and more
         </p>
@@ -69,14 +69,14 @@ export default function SearchPage() {
       </form>
 
       {error && (
-        <p className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-red-300">
+        <p className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
           Search is unavailable right now. Please try again.
         </p>
       )}
 
       {searched && !loading && !error && !hasResults && (
         <div className="py-14 text-center">
-          <p className="text-lg font-medium text-white">No results for “{query.trim()}”</p>
+          <p className="text-lg font-medium text-foreground">No results for “{query.trim()}”</p>
           <p className="mt-1 text-sm text-muted-foreground">
             Check the spelling, or try a broader term.
           </p>
@@ -88,14 +88,14 @@ export default function SearchPage() {
           {Object.entries(results).map(([category, items]) =>
             items.length === 0 ? null : (
               <div key={category}>
-                <h2 className="mb-2 text-xl font-semibold capitalize text-white">
+                <h2 className="font-display mb-2 text-xl font-semibold capitalize text-foreground">
                   {category.replace(/_/g, " ")}
                 </h2>
                 <div className="space-y-2">
                   {items.map((item) => (
                     <Card key={item.id} className="bg-card">
                       <CardContent className="p-4">
-                        <p className="font-medium text-white">
+                        <p className="font-medium text-foreground">
                           {item.name || item.title || item.fullName || (item.text || "").slice(0, 140) || "—"}
                         </p>
                         {(item.description || item.location || item.email || item.type) && (

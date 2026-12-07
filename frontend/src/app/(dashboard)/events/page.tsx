@@ -82,13 +82,13 @@ export default function EventsPage() {
     }
   }
 
-  if (!userId) return <div className="py-20 text-center text-white">Please log in.</div>
+  if (!userId) return <div className="py-20 text-center text-foreground">Please log in.</div>
   if (loading) return <Skeleton className="h-96 w-full" />
 
   return (
-    <div className="space-y-6 text-white">
+    <div className="space-y-6 text-foreground">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold">Events</h1>
+        <h1 className="font-display text-[2rem] font-semibold leading-tight tracking-tight">Events</h1>
         {isStaff && (
           <Dialog open={createOpen} onOpenChange={setCreateOpen}>
             <DialogTrigger asChild>
@@ -126,12 +126,12 @@ export default function EventsPage() {
       ) : (
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {events.map(event => (
-          <Card key={event.id} className="bg-card border-0 shadow-lg">
+          <Card key={event.id} className="bg-card">
             <CardHeader>
-              <CardTitle className="text-lg text-white">{event.title}</CardTitle>
-              <Badge variant={event.status === "PUBLISHED" ? "default" : "secondary"}>{event.status}</Badge>
-              <div className="text-sm text-gray-400">
-                <span className="flex items-center gap-1"><Calendar className="h-3 w-3" /> {new Date(event.startTime).toLocaleString()}</span>
+              <CardTitle className="text-lg text-foreground">{event.title}</CardTitle>
+              {isStaff && event.status !== "PUBLISHED" ? <Badge variant="secondary">Draft</Badge> : null}
+              <div className="text-sm text-muted-foreground">
+                <span className="flex items-center gap-1"><Calendar className="h-3 w-3" /> {new Date(event.startTime).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" })}</span>
                 {event.location && <span className="flex items-center gap-1"><MapPin className="h-3 w-3" /> {event.location}</span>}
               </div>
             </CardHeader>

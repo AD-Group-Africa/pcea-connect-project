@@ -189,7 +189,7 @@ export default function GivingPage() {
         <form onSubmit={submit} className="space-y-6" noValidate>
           <section className="surface p-5 sm:p-6">
             <div className="flex items-baseline justify-between gap-3">
-              <h2 className="font-display text-lg font-semibold text-navy">Amount</h2>
+              <h2 className="font-display text-lg font-semibold text-foreground">Amount</h2>
               <span className="text-xs text-muted-foreground">Kenyan Shillings</span>
             </div>
 
@@ -203,7 +203,7 @@ export default function GivingPage() {
                   className={`rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors ${
                     amount === String(p)
                       ? "border-royal bg-royal text-white"
-                      : "border-border bg-white text-navy hover:border-royal/40"
+                      : "border-border bg-card text-foreground hover:border-royal/40"
                   }`}
                 >
                   {formatKes(p)}
@@ -212,7 +212,7 @@ export default function GivingPage() {
             </div>
 
             <div className="mt-4">
-              <label htmlFor="amount" className="mb-1 block text-xs font-medium text-navy">
+              <label htmlFor="amount" className="mb-1 block text-xs font-medium text-foreground">
                 Custom amount
               </label>
               <div className="relative">
@@ -225,7 +225,7 @@ export default function GivingPage() {
                   value={amount}
                   onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ""))}
                   aria-invalid={Boolean(errors.amount)}
-                  className="h-11 w-full rounded-lg border border-input bg-white pl-12 pr-3 text-base font-semibold text-navy focus:border-royal focus:outline-none focus:ring-3 focus:ring-royal/15"
+                  className="h-11 w-full rounded-lg border border-input bg-card pl-12 pr-3 text-base font-semibold text-foreground focus:border-royal focus:outline-none focus:ring-3 focus:ring-royal/15"
                 />
               </div>
               {errors.amount ? (
@@ -237,18 +237,18 @@ export default function GivingPage() {
           </section>
 
           <section className="surface p-5 sm:p-6">
-            <h2 className="font-display text-lg font-semibold text-navy">Giving details</h2>
+            <h2 className="font-display text-lg font-semibold text-foreground">Giving details</h2>
 
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="category" className="mb-1 block text-xs font-medium text-navy">
+                <label htmlFor="category" className="mb-1 block text-xs font-medium text-foreground">
                   Category
                 </label>
                 <select
                   id="category"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-input bg-white px-3 text-sm text-foreground focus:border-royal focus:outline-none focus:ring-3 focus:ring-royal/15"
+                  className="h-10 w-full rounded-lg border border-input bg-card px-3 text-sm text-foreground focus:border-royal focus:outline-none focus:ring-3 focus:ring-royal/15"
                 >
                   {GIVING_CATEGORIES.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -262,14 +262,14 @@ export default function GivingPage() {
               </div>
 
               <div>
-                <label htmlFor="church" className="mb-1 block text-xs font-medium text-navy">
+                <label htmlFor="church" className="mb-1 block text-xs font-medium text-foreground">
                   Church
                 </label>
                 <select
                   id="church"
                   value={churchSlug}
                   onChange={(e) => setChurchSlug(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-input bg-white px-3 text-sm text-foreground focus:border-royal focus:outline-none focus:ring-3 focus:ring-royal/15"
+                  className="h-10 w-full rounded-lg border border-input bg-card px-3 text-sm text-foreground focus:border-royal focus:outline-none focus:ring-3 focus:ring-royal/15"
                 >
                   {CHURCHES.map((c) => (
                     <option key={c.slug} value={c.slug}>
@@ -285,7 +285,7 @@ export default function GivingPage() {
 
             {category === "appeal" ? (
               <div className="mt-4">
-                <label htmlFor="appeal" className="mb-1 block text-xs font-medium text-navy">
+                <label htmlFor="appeal" className="mb-1 block text-xs font-medium text-foreground">
                   Approved appeal reference
                 </label>
                 <input
@@ -294,7 +294,7 @@ export default function GivingPage() {
                   onChange={(e) => setAppealCode(e.target.value)}
                   placeholder="e.g. IKOBI-2026-11"
                   aria-invalid={Boolean(errors.appeal)}
-                  className="h-10 w-full rounded-lg border border-input bg-white px-3 text-sm focus:border-royal focus:outline-none focus:ring-3 focus:ring-royal/15"
+                  className="h-10 w-full rounded-lg border border-input bg-card px-3 text-sm focus:border-royal focus:outline-none focus:ring-3 focus:ring-royal/15"
                 />
                 {errors.appeal ? (
                   <p role="alert" className="mt-1 text-xs text-destructive">
@@ -317,7 +317,7 @@ export default function GivingPage() {
           </section>
 
           <section className="surface p-5 sm:p-6">
-            <h2 className="font-display text-lg font-semibold text-navy">Payment method</h2>
+            <h2 className="font-display text-lg font-semibold text-foreground">Payment method</h2>
             <div className="mt-3 space-y-2">
               {GIVING_METHODS.map((m) => {
                 const disabled = m.status === "unavailable";
@@ -327,7 +327,7 @@ export default function GivingPage() {
                     className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-colors ${
                       method === m.id
                         ? "border-royal bg-royal-soft/40"
-                        : "border-border bg-white hover:border-royal/30"
+                        : "border-border bg-card hover:border-royal/30"
                     } ${disabled ? "cursor-not-allowed opacity-60" : ""}`}
                   >
                     <input
@@ -341,7 +341,7 @@ export default function GivingPage() {
                     />
                     <span className="min-w-0">
                       <span className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-semibold text-navy">{m.label}</span>
+                        <span className="text-sm font-semibold text-foreground">{m.label}</span>
                         {m.status === "ready" ? (
                           <Pill tone="success">Integration prepared</Pill>
                         ) : m.status === "unavailable" ? (
@@ -362,7 +362,7 @@ export default function GivingPage() {
 
             {method === "mpesa" ? (
               <div className="mt-4">
-                <label htmlFor="phone" className="mb-1 block text-xs font-medium text-navy">
+                <label htmlFor="phone" className="mb-1 block text-xs font-medium text-foreground">
                   M-Pesa phone number
                 </label>
                 <div className="relative">
@@ -378,7 +378,7 @@ export default function GivingPage() {
                     autoComplete="tel"
                     placeholder="0712 345 678"
                     aria-invalid={Boolean(errors.phone)}
-                    className="h-10 w-full rounded-lg border border-input bg-white pl-9 pr-3 text-sm focus:border-royal focus:outline-none focus:ring-3 focus:ring-royal/15"
+                    className="h-10 w-full rounded-lg border border-input bg-card pl-9 pr-3 text-sm focus:border-royal focus:outline-none focus:ring-3 focus:ring-royal/15"
                   />
                 </div>
                 {errors.phone ? (
@@ -402,7 +402,7 @@ export default function GivingPage() {
                 <p className="text-xs uppercase tracking-[0.12em] text-muted-foreground">
                   You are giving
                 </p>
-                <p className="mt-1 font-display text-2xl font-semibold text-navy">
+                <p className="mt-1 font-display text-2xl font-semibold text-foreground">
                   {Number.isFinite(numericAmount) ? formatKes(numericAmount) : "—"}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
@@ -441,7 +441,7 @@ export default function GivingPage() {
               <div className="flex items-start gap-3">
                 <Clock className="mt-0.5 size-5 shrink-0 text-[#8a6a08]" aria-hidden="true" />
                 <div>
-                  <p className="font-display text-lg font-semibold text-navy">
+                  <p className="font-display text-lg font-semibold text-foreground">
                     {lastRecord.status === "confirmed"
                       ? "Simulation completed"
                       : lastRecord.status === "failed"
@@ -466,11 +466,11 @@ export default function GivingPage() {
               <dl className="mt-4 space-y-2 border-t border-border pt-3 text-sm">
                 <div className="flex justify-between gap-3">
                   <dt className="text-muted-foreground">Reference</dt>
-                  <dd className="font-mono text-xs font-medium text-navy">{lastRecord.reference}</dd>
+                  <dd className="font-mono text-xs font-medium text-foreground">{lastRecord.reference}</dd>
                 </div>
                 <div className="flex justify-between gap-3">
                   <dt className="text-muted-foreground">Amount</dt>
-                  <dd className="font-medium text-navy">{formatKes(lastRecord.amount)}</dd>
+                  <dd className="font-medium text-foreground">{formatKes(lastRecord.amount)}</dd>
                 </div>
                 <div className="flex justify-between gap-3">
                   <dt className="text-muted-foreground">Status</dt>
@@ -487,7 +487,7 @@ export default function GivingPage() {
             </div>
           ) : (
             <div className="surface p-5">
-              <p className="font-display text-lg font-semibold text-navy">How confirmation works</p>
+              <p className="font-display text-lg font-semibold text-foreground">How confirmation works</p>
               <ol className="mt-3 space-y-2.5 text-sm text-muted-foreground">
                 <li className="flex gap-2">
                   <span className="font-semibold text-royal">1.</span> You submit a giving request.
@@ -529,20 +529,20 @@ export default function GivingPage() {
 
           <div className="surface p-5">
             <div className="flex items-center justify-between">
-              <p className="font-display text-lg font-semibold text-navy">Recent giving</p>
+              <p className="font-display text-lg font-semibold text-foreground">Recent giving</p>
               <Pill>{giving.length}</Pill>
             </div>
             <ul className="mt-3 divide-y divide-border">
               {giving.slice(0, 4).map((g) => (
                 <li key={g.id} className="flex items-center justify-between gap-3 py-2.5">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-navy">{g.categoryLabel}</p>
+                    <p className="truncate text-sm font-medium text-foreground">{g.categoryLabel}</p>
                     <p className="text-[0.7rem] text-muted-foreground">
                       {formatDate(g.createdAt.slice(0, 10))} · {g.methodLabel}
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className="text-sm font-semibold text-navy">{formatKes(g.amount)}</p>
+                    <p className="text-sm font-semibold text-foreground">{formatKes(g.amount)}</p>
                     <p className="text-[0.65rem] text-muted-foreground">
                       {g.status === "pending" ? "Pending" : g.status === "confirmed" ? "Confirmed" : "Failed"}
                     </p>
@@ -567,12 +567,12 @@ export default function GivingPage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="receipt-title"
-            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+            className="w-full max-w-md rounded-2xl bg-card p-6 shadow-2xl"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="eyebrow mb-1">Acknowledgement</p>
-                <h2 id="receipt-title" className="font-display text-xl font-semibold text-navy">
+                <h2 id="receipt-title" className="font-display text-xl font-semibold text-foreground">
                   {receipt.status === "confirmed" ? "Receipt" : "Pending acknowledgement"}
                 </h2>
               </div>
@@ -590,23 +590,23 @@ export default function GivingPage() {
               <dl className="space-y-2 text-sm">
                 <div className="flex justify-between gap-3">
                   <dt className="text-muted-foreground">Reference</dt>
-                  <dd className="font-mono text-xs font-medium text-navy">{receipt.reference}</dd>
+                  <dd className="font-mono text-xs font-medium text-foreground">{receipt.reference}</dd>
                 </div>
                 <div className="flex justify-between gap-3">
                   <dt className="text-muted-foreground">Church</dt>
-                  <dd className="text-right font-medium text-navy">{receipt.churchName}</dd>
+                  <dd className="text-right font-medium text-foreground">{receipt.churchName}</dd>
                 </div>
                 <div className="flex justify-between gap-3">
                   <dt className="text-muted-foreground">Category</dt>
-                  <dd className="font-medium text-navy">{receipt.categoryLabel}</dd>
+                  <dd className="font-medium text-foreground">{receipt.categoryLabel}</dd>
                 </div>
                 <div className="flex justify-between gap-3">
                   <dt className="text-muted-foreground">Method</dt>
-                  <dd className="font-medium text-navy">{receipt.methodLabel}</dd>
+                  <dd className="font-medium text-foreground">{receipt.methodLabel}</dd>
                 </div>
                 <div className="flex justify-between gap-3">
                   <dt className="text-muted-foreground">Amount</dt>
-                  <dd className="font-semibold text-navy">{formatKes(receipt.amount)}</dd>
+                  <dd className="font-semibold text-foreground">{formatKes(receipt.amount)}</dd>
                 </div>
                 <div className="flex justify-between gap-3">
                   <dt className="text-muted-foreground">Status</dt>
@@ -632,7 +632,7 @@ export default function GivingPage() {
               <button
                 type="button"
                 onClick={() => setReceipt(null)}
-                className="flex-1 rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-navy hover:bg-muted"
+                className="flex-1 rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-foreground hover:bg-muted"
               >
                 Close
               </button>

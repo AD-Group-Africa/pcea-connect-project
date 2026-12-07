@@ -230,7 +230,7 @@ export function PceaWordmark({
         <span
           className={cn(
             "font-display text-[1.35rem] font-semibold tracking-tight",
-            tone === "light" ? "text-white" : "text-navy"
+            tone === "light" ? "text-white" : "text-foreground"
           )}
         >
           PCEA

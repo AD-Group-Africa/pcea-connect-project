@@ -122,7 +122,7 @@ export default function MediaPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold text-white">Media</h1>
+        <h1 className="font-display text-[2rem] font-semibold text-foreground leading-tight tracking-tight">Media</h1>
         <div className="flex gap-2">
           <Dialog open={createOpen} onOpenChange={setCreateOpen}>
             <DialogTrigger asChild>

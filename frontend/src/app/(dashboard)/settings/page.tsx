@@ -1,5 +1,6 @@
 "use client";
 
+import { notifyAuthChanged } from "@/lib/pcea/session";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
@@ -98,6 +99,7 @@ function SettingsInner() {
     }
     localStorage.removeItem("token");
     localStorage.removeItem("user");
+    notifyAuthChanged();
     router.push("/login");
   };
 
@@ -139,7 +141,7 @@ function SettingsInner() {
     <PageTransition>
       <div className="space-y-6 text-foreground">
         <div>
-          <h1 className="text-3xl font-bold text-white">Settings</h1>
+          <h1 className="font-display text-[2rem] font-semibold text-foreground leading-tight tracking-tight">Settings</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Manage your profile, security and church information
           </p>
@@ -149,7 +151,7 @@ function SettingsInner() {
         <div
           role="tablist"
           aria-label="Settings sections"
-          className="flex gap-1 overflow-x-auto border-b border-white/10 pb-0"
+          className="flex gap-1 overflow-x-auto border-b border-border pb-0"
         >
           {TABS.map((tab) => {
             const Icon = tab.icon;
@@ -162,8 +164,8 @@ function SettingsInner() {
                 onClick={() => selectTab(tab.key)}
                 className={`flex shrink-0 items-center gap-1.5 rounded-t-lg border-b-2 px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 ${
                   active
-                    ? "border-accent bg-card text-white"
-                    : "border-transparent text-muted-foreground hover:bg-white/5 hover:text-white"
+                    ? "border-accent bg-card text-foreground"
+                    : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}
               >
                 <Icon className="size-4" aria-hidden="true" />
@@ -231,14 +233,14 @@ function ProfileTab({
   return (
     <div className="space-y-6">
       {/* Identity */}
-      <Card className="border-0 bg-card shadow-lg">
+      <Card className="bg-card">
         <CardContent className="p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
             <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary text-xl font-bold text-primary-foreground">
               {initials || "U"}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-xl font-semibold text-white">{user?.fullName || "PCEA Member"}</p>
+              <p className="truncate text-xl font-semibold text-foreground">{user?.fullName || "PCEA Member"}</p>
               <p className="truncate text-sm text-muted-foreground">{user?.email || ""}</p>
               {user?.phone && <p className="truncate text-sm text-muted-foreground">{user.phone}</p>}
               <div className="mt-2 flex flex-wrap gap-1.5">
@@ -259,10 +261,10 @@ function ProfileTab({
 
       <div className="grid gap-4 md:grid-cols-2">
         {/* Membership */}
-        <Card className="border-0 bg-card shadow-lg">
+        <Card className="bg-card">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
-              <Church className="size-5 text-blue-400" aria-hidden="true" /> My Church
+              <Church className="size-5 text-royal" aria-hidden="true" /> My Church
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
@@ -294,10 +296,10 @@ function ProfileTab({
         </Card>
 
         {/* Security */}
-        <Card className="border-0 bg-card shadow-lg">
+        <Card className="bg-card">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
-              <Shield className="size-5 text-blue-400" aria-hidden="true" /> Security
+              <Shield className="size-5 text-royal" aria-hidden="true" /> Security
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-1">
@@ -336,10 +338,10 @@ function ProfileTab({
         </Card>
 
         {/* Ministries */}
-        <Card className="border-0 bg-card shadow-lg">
+        <Card className="bg-card">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
-              <Users className="size-5 text-blue-400" aria-hidden="true" /> My Ministries
+              <Users className="size-5 text-royal" aria-hidden="true" /> My Ministries
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -359,7 +361,7 @@ function ProfileTab({
             )}
             <Link
               href="/ministries"
-              className="mt-2 inline-block text-sm font-medium text-blue-400 transition-colors hover:text-blue-300 hover:underline"
+              className="mt-2 inline-block text-sm font-medium text-royal transition-colors hover:text-royal hover:underline"
             >
               Explore ministries →
             </Link>
@@ -367,10 +369,10 @@ function ProfileTab({
         </Card>
 
         {/* Notifications & help */}
-        <Card className="border-0 bg-card shadow-lg">
+        <Card className="bg-card">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
-              <Bell className="size-5 text-blue-400" aria-hidden="true" /> Stay Updated
+              <Bell className="size-5 text-royal" aria-hidden="true" /> Stay Updated
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
@@ -409,7 +411,7 @@ function ProfileTab({
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h3 className="mb-2 text-lg font-semibold text-white">{title}</h3>
+      <h3 className="mb-2 text-lg font-semibold text-foreground">{title}</h3>
       <div className="text-sm leading-relaxed text-muted-foreground">{children}</div>
     </div>
   );
@@ -429,7 +431,7 @@ function PrivacyTab() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-white">Privacy Policy</h2>
+        <h2 className="font-display text-2xl font-semibold text-foreground">Privacy Policy</h2>
         <p className="mt-1 text-sm text-muted-foreground">PCEA Church App — One Connected Church</p>
       </div>
       <Section title="Information We Collect">
@@ -511,7 +513,7 @@ function TermsTab() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-white">Terms of Service</h2>
+        <h2 className="font-display text-2xl font-semibold text-foreground">Terms of Service</h2>
         <p className="mt-1 text-sm text-muted-foreground">PCEA Church App — One Connected Church</p>
       </div>
       <Section title="Acceptance of Terms">
@@ -562,7 +564,7 @@ function ChildPrivacyTab() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-white">Child Privacy Policy</h2>
+        <h2 className="font-display text-2xl font-semibold text-foreground">Child Privacy Policy</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           PCEA Church App — Sunday School &amp; Children&apos;s Data
         </p>
@@ -634,7 +636,7 @@ function SupportTab({ onSelectTab }: { onSelectTab: (tab: TabKey) => void }) {
   const legalLink = (label: string, tab: TabKey) => (
     <button
       onClick={() => onSelectTab(tab)}
-      className="text-left text-sm text-blue-400 transition-colors hover:text-blue-300 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+      className="text-left text-sm text-royal transition-colors hover:text-royal hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
     >
       → {label}
     </button>
@@ -642,7 +644,7 @@ function SupportTab({ onSelectTab }: { onSelectTab: (tab: TabKey) => void }) {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-white">Support</h2>
+        <h2 className="font-display text-2xl font-semibold text-foreground">Support</h2>
         <p className="mt-1 text-sm text-muted-foreground">PCEA Church App — One Connected Church</p>
       </div>
       <Section title="Need Help?">
@@ -671,7 +673,7 @@ function SupportTab({ onSelectTab }: { onSelectTab: (tab: TabKey) => void }) {
           If you believe your account has been compromised, use the{" "}
           <button
             onClick={() => onSelectTab("profile")}
-            className="font-medium text-blue-400 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+            className="font-medium text-royal underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
           >
             Security
           </button>{" "}

@@ -41,11 +41,11 @@ export default function MembersPage() {
     else setLoading(false)
   }, [])
 
-  if (!userId) return <div className="py-20 text-center text-white">Please log in.</div>
+  if (!userId) return <div className="py-20 text-center text-foreground">Please log in.</div>
   if (loading) return <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-32" />)}</div>
   if (error) return (
     <div className="py-16 text-center">
-      <p className="text-white">We couldn&apos;t load the member directory.</p>
+      <p className="text-foreground">We couldn&apos;t load the member directory.</p>
       <Button className="mt-4" onClick={() => loadMembers(query)}>Try again</Button>
     </div>
   )
@@ -54,7 +54,7 @@ export default function MembersPage() {
     <PageTransition>
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row justify-between gap-4">
-          <h1 className="text-3xl font-bold text-white">Members</h1>
+          <h1 className="font-display text-[2rem] font-semibold text-foreground leading-tight tracking-tight">Members</h1>
           <div className="flex gap-2">
             <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search members…"
               className="w-full sm:w-64" aria-label="Search members"
@@ -70,10 +70,10 @@ export default function MembersPage() {
         ) : (
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {members.map(m => (
-              <Card key={m.userId} className="bg-card border-0 shadow-lg">
+              <Card key={m.userId} className="bg-card">
                 <CardHeader>
-                  <CardTitle className="text-lg text-white flex items-center gap-2">
-                    <User className="h-6 w-6 text-blue-500" /> {m.fullName}
+                  <CardTitle className="text-lg text-foreground flex items-center gap-2">
+                    <User className="h-6 w-6 text-royal" /> {m.fullName}
                   </CardTitle>
                   <Badge variant={m.memberStatus === "ACTIVE" ? "default" : "secondary"} className="w-fit">
                     {m.memberStatus}

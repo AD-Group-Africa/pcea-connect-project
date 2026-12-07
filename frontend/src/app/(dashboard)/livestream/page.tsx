@@ -116,7 +116,7 @@ export default function LivestreamPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold text-white">Livestream</h1>
+        <h1 className="font-display text-[2rem] font-semibold text-foreground leading-tight tracking-tight">Livestream</h1>
         <Dialog open={scheduleOpen} onOpenChange={setScheduleOpen}>
           <DialogTrigger asChild>
             <Button className="gap-2"><Plus className="h-4 w-4" /> Schedule</Button>
@@ -171,7 +171,7 @@ export default function LivestreamPage() {
                   </CardHeader>
                   <CardContent className="space-y-2">
                     {s.preacher && <p className="text-sm">Preacher: {s.preacher}</p>}
-                    <p className="text-sm text-muted-foreground">{new Date(s.scheduledAt).toLocaleString()}</p>
+                    <p className="text-sm text-muted-foreground">{new Date(s.scheduledAt).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" })}</p>
                     {s.embedUrl && s.status === "LIVE" && (
                       <iframe src={s.embedUrl} title={s.title} className="aspect-video w-full rounded-lg" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
                     )}

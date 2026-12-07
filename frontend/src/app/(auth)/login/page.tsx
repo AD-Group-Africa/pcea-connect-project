@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AlertCircle, ArrowRight, Eye, EyeOff, Lock, Mail, Smartphone } from "lucide-react";
+import { notifyAuthChanged } from "@/lib/pcea/session";
 import api from "@/lib/api";
 
 export default function LoginPage() {
@@ -37,6 +38,7 @@ export default function LoginPage() {
           "user",
           JSON.stringify({ id: data.userId, name: data.fullName || email.split("@")[0] })
         );
+        notifyAuthChanged();
         router.push("/");
       } else {
         setError("Sign-in failed. Please try again.");
@@ -57,7 +59,7 @@ export default function LoginPage() {
   return (
     <div>
       <p className="eyebrow mb-2">Welcome back</p>
-      <h1 className="font-display text-[2rem] font-semibold leading-tight text-navy">
+      <h1 className="font-display text-[2rem] font-semibold leading-tight text-foreground">
         Sign in to PCEA
       </h1>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -87,7 +89,7 @@ export default function LoginPage() {
 
       <form onSubmit={handleLogin} className="mt-6 space-y-4" noValidate>
         <div>
-          <label htmlFor="email" className="mb-1.5 block text-xs font-medium text-navy">
+          <label htmlFor="email" className="mb-1.5 block text-xs font-medium text-foreground">
             Email address
           </label>
           <div className="relative">
@@ -99,14 +101,14 @@ export default function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="h-11 w-full rounded-lg border border-input bg-white pl-10 pr-3 text-sm focus:border-royal focus:outline-none focus:ring-3 focus:ring-royal/15"
+              className="h-11 w-full rounded-lg border border-input bg-card pl-10 pr-3 text-sm focus:border-royal focus:outline-none focus:ring-3 focus:ring-royal/15"
             />
           </div>
         </div>
 
         <div>
           <div className="mb-1.5 flex items-center justify-between">
-            <label htmlFor="password" className="text-xs font-medium text-navy">
+            <label htmlFor="password" className="text-xs font-medium text-foreground">
               Password
             </label>
             <Link href="/forgot-password" className="text-xs font-medium text-royal hover:underline">
@@ -122,13 +124,13 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Your password"
-              className="h-11 w-full rounded-lg border border-input bg-white pl-10 pr-10 text-sm focus:border-royal focus:outline-none focus:ring-3 focus:ring-royal/15"
+              className="h-11 w-full rounded-lg border border-input bg-card pl-10 pr-10 text-sm focus:border-royal focus:outline-none focus:ring-3 focus:ring-royal/15"
             />
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
               aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1.5 text-muted-foreground hover:text-navy"
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1.5 text-muted-foreground hover:text-foreground"
             >
               {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
             </button>
@@ -155,7 +157,7 @@ export default function LoginPage() {
           type="button"
           disabled
           title="Google sign-in is configured-ready; credentials are not enabled in this release."
-          className="flex w-full cursor-not-allowed items-center justify-center gap-2.5 rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-medium text-navy opacity-70"
+          className="flex w-full cursor-not-allowed items-center justify-center gap-2.5 rounded-lg border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground opacity-70"
         >
           <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true">
             <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.4a5.5 5.5 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.6-5.2 3.6-8.8z" />
@@ -164,7 +166,7 @@ export default function LoginPage() {
             <path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.4 6.8l4 3.1A7 7 0 0 1 12 4.8z" />
           </svg>
           Continue with Google
-          <span className="rounded-full border border-gold/40 bg-gold-soft px-1.5 py-0.5 text-[0.55rem] font-semibold uppercase tracking-[0.06em] text-[#6b4e07]">
+          <span className="rounded-full border border-gold/40 bg-gold-soft px-1.5 py-0.5 text-[0.55rem] font-semibold uppercase tracking-[0.06em] text-gold-ink">
             Prepared
           </span>
         </button>
@@ -173,11 +175,11 @@ export default function LoginPage() {
           type="button"
           disabled
           title="Phone OTP is configured-ready; SMS credentials are not enabled in this release."
-          className="flex w-full cursor-not-allowed items-center justify-center gap-2.5 rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-medium text-navy opacity-70"
+          className="flex w-full cursor-not-allowed items-center justify-center gap-2.5 rounded-lg border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground opacity-70"
         >
           <Smartphone className="size-4 text-muted-foreground" aria-hidden="true" />
           Continue with phone OTP
-          <span className="rounded-full border border-gold/40 bg-gold-soft px-1.5 py-0.5 text-[0.55rem] font-semibold uppercase tracking-[0.06em] text-[#6b4e07]">
+          <span className="rounded-full border border-gold/40 bg-gold-soft px-1.5 py-0.5 text-[0.55rem] font-semibold uppercase tracking-[0.06em] text-gold-ink">
             Prepared
           </span>
         </button>
@@ -191,7 +193,7 @@ export default function LoginPage() {
       </p>
 
       <div className="mt-6 rounded-lg border border-border bg-ivory-deep p-3.5">
-        <p className="text-xs font-medium text-navy">Reviewing this build without a backend?</p>
+        <p className="text-xs font-medium text-foreground">Reviewing this build without a backend?</p>
         <p className="mt-1 text-[0.7rem] leading-relaxed text-muted-foreground">
           The application runs a labelled demonstration session with sample member data. No
           credentials are required.

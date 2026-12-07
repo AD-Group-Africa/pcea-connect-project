@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* Dark mode is class-based (next-themes puts .dark on <html>). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /*
  * PCEA — official institutional design system.
  *
@@ -65,6 +68,51 @@
   --pcea-ivory: #fbf8f1;
   --pcea-ivory-deep: #f4eee1;
   --pcea-gold-soft: #f6ecd0;
+  --pcea-gold-ink: #6b4e07;
+}
+
+/*
+ * Dark theme ("vespers"): the same crest palette at night. Deep navy
+ * paper, ivory ink, a lifted royal blue that keeps contrast with white
+ * text, and the same restrained gold and flame accents.
+ */
+.dark {
+  --background: 224 47% 8%;
+  --foreground: 40 38% 93%;
+  --card: 224 40% 12%;
+  --card-foreground: 40 38% 93%;
+  --popover: 224 40% 13%;
+  --popover-foreground: 40 38% 93%;
+
+  --primary: 229 62% 62%;
+  --primary-foreground: 0 0% 100%;
+  --accent: 44 80% 55%;
+  --accent-foreground: 224 47% 8%;
+  --flame: 357 74% 56%;
+
+  --secondary: 224 32% 18%;
+  --secondary-foreground: 40 38% 93%;
+  --muted: 224 30% 16%;
+  --muted-foreground: 222 16% 68%;
+
+  --destructive: 357 72% 58%;
+  --success: 152 42% 50%;
+  --warning: 38 90% 58%;
+
+  --border: 224 26% 22%;
+  --input: 224 26% 26%;
+  --ring: 229 62% 66%;
+
+  --pcea-navy: #050b1c;
+  --pcea-navy-soft: #111c38;
+  --pcea-blue: #4b63d6;
+  --pcea-blue-deep: #2d42a8;
+  --pcea-blue-soft: #18244d;
+  --pcea-ivory: #0b1220;
+  --pcea-ivory-deep: #121b31;
+  --pcea-gold: #f0c440;
+  --pcea-gold-soft: #2e2611;
+  --pcea-gold-ink: #f3d682;
 }
 
 @theme inline {
@@ -92,15 +140,19 @@
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
 
-  --color-navy: #0b1733;
-  --color-navy-soft: #15264d;
-  --color-royal: #1b2e8c;
-  --color-royal-deep: #14236e;
-  --color-royal-soft: #e8ecfa;
+  /* Brand colours read the theme variables, so they follow light/dark. */
+  --color-navy: var(--pcea-navy);
+  --color-navy-soft: var(--pcea-navy-soft);
+  --color-royal: var(--pcea-blue);
+  --color-royal-deep: var(--pcea-blue-deep);
+  --color-royal-soft: var(--pcea-blue-soft);
   --color-flame-red: #d0202a;
-  --color-crest-gold: #e8b71b;
-  --color-ivory: #fbf8f1;
-  --color-ivory-deep: #f4eee1;
+  --color-crest-gold: var(--pcea-gold);
+  --color-gold: var(--pcea-gold);
+  --color-gold-soft: var(--pcea-gold-soft);
+  --color-gold-ink: var(--pcea-gold-ink);
+  --color-ivory: var(--pcea-ivory);
+  --color-ivory-deep: var(--pcea-ivory-deep);
 
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-serif), Georgia, "Times New Roman", serif;
@@ -121,6 +173,9 @@
 html {
   color-scheme: light;
   scroll-behavior: smooth;
+}
+html.dark {
+  color-scheme: dark;
 }
 
 body {
@@ -273,4 +328,44 @@ body {
 .prose-pcea p {
   margin-bottom: 0.9rem;
   color: hsl(var(--muted-foreground));
+}
+
+/* Physical objects (the printed membership card, QR codes) stay light
+ * in dark mode so they read and scan like the real thing. */
+.force-light {
+  --foreground: 222 53% 12%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 53% 12%;
+  --muted: 40 28% 94%;
+  --muted-foreground: 220 13% 40%;
+  --border: 40 22% 86%;
+  --success: 152 45% 31%;
+  --pcea-navy: #0b1733;
+  --pcea-blue: #1b2e8c;
+  --pcea-blue-soft: #e8ecfa;
+  --pcea-gold-ink: #6b4e07;
+  color: hsl(var(--foreground));
+}
+
+/* ── Theme switch: "colour bleed" reveal ─────────────────────────
+ * The new theme floods out from the toggle button in an expanding
+ * circle (View Transitions API). Browsers without it, and people who
+ * prefer reduced motion, get an instant switch.
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  z-index: 2;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+.dark .paper-texture {
+  background-image:
+    radial-gradient(rgba(251, 248, 241, 0.05) 1px, transparent 1px),
+    radial-gradient(rgba(251, 248, 241, 0.03) 1px, transparent 1px);
 }

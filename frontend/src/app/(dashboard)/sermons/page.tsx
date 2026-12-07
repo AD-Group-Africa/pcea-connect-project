@@ -94,7 +94,7 @@ export default function SermonsPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold text-white">Sermons & Livestream</h1>
+        <h1 className="font-display text-[2rem] font-semibold text-foreground leading-tight tracking-tight">Sermons & Livestream</h1>
         <Dialog open={createOpen} onOpenChange={setCreateOpen}>
           <DialogTrigger asChild><Button className="gap-2"><Radio className="h-4 w-4" /> Add Sermon/Stream</Button></DialogTrigger>
           <DialogContent className="sm:max-w-md">
@@ -123,7 +123,7 @@ export default function SermonsPage() {
 
       {liveSermons.length > 0 && (
         <section className="mb-6">
-          <h2 className="text-xl font-semibold flex items-center gap-2 mb-3"><Radio className="h-5 w-5 text-red-600 animate-pulse" /> Live Now</h2>
+          <h2 className="font-display text-xl font-semibold flex items-center gap-2 mb-3"><Radio className="h-5 w-5 text-red-600 animate-pulse" /> Live Now</h2>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {liveSermons.map(s => (
               <Card key={s.id} className="border-red-500/50 bg-card">
@@ -134,7 +134,7 @@ export default function SermonsPage() {
                 <CardContent className="space-y-2">
                   <p className="text-sm">Preacher: {s.preacher}</p>
                   <p className="text-sm">Scripture: {s.scriptureRef}</p>
-                  <a href={s.videoUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-blue-400 hover:underline">
+                  <a href={s.videoUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-royal hover:underline">
                     <Play className="h-4 w-4" aria-hidden="true" /> Watch Now
                   </a>
                   <Button size="sm" variant="outline" onClick={() => handleEndLive(s.id)} className="w-full mt-2">End Livestream</Button>
@@ -145,7 +145,7 @@ export default function SermonsPage() {
         </section>
       )}
 
-      <h2 className="text-xl font-semibold text-white">Recent Sermons</h2>
+      <h2 className="font-display text-xl font-semibold text-foreground">Recent Sermons</h2>
       {sermons.length === 0 ? (
         <EmptyState
           icon={<Play className="h-16 w-16" />}
@@ -163,8 +163,8 @@ export default function SermonsPage() {
               <CardContent className="space-y-1 text-sm">
                 <p>Preacher: {s.preacher}</p>
                 <p>Scripture: {s.scriptureRef}</p>
-                <p>Published: {new Date(s.publishedAt).toLocaleDateString()}</p>
-                <a href={s.videoUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-blue-400 hover:underline">
+                <p>Published: {new Date(s.publishedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</p>
+                <a href={s.videoUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-royal hover:underline">
                   <ExternalLink className="h-3 w-3" aria-hidden="true" /> Watch
                 </a>
               </CardContent>

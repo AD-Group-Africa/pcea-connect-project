@@ -1,4 +1,8 @@
 import {
+  BarChart3,
+  ClipboardCheck,
+  ScanLine,
+  ShieldCheck,
   Bell,
   BookMarked,
   BriefcaseBusiness,
@@ -99,6 +103,52 @@ export const EXPLORE_SECTIONS: { title: string; items: NavItem[] }[] = [
     ],
   },
 ];
+
+/**
+ * Office codes that may open each leadership tool. These mirror the
+ * backend @PreAuthorize rules (Roles.kt STAFF_SPEL, FINANCE_SPEL, ...);
+ * the server still enforces access, this only hides dead ends.
+ */
+const STAFF = ["ADMIN", "SUPER_ADMIN", "ELDER", "CLERK", "PASTOR", "MINISTER", "SECRETARY"];
+const PASTORAL = ["ADMIN", "SUPER_ADMIN", "PASTOR", "MINISTER", "ELDER", "CLERK"];
+
+export interface LeadershipItem extends NavItem {
+  offices: string[];
+}
+
+export const LEADERSHIP_ITEMS: LeadershipItem[] = [
+  { label: "Member directory", path: "/members", icon: Users, offices: STAFF },
+  { label: "Attendance", path: "/attendance", icon: ClipboardCheck, offices: STAFF },
+  { label: "Analytics", path: "/analytics", icon: BarChart3, offices: STAFF },
+  { label: "Communion register", path: "/communion/admin", icon: ShieldCheck, offices: PASTORAL },
+  { label: "Communion scanner", path: "/communion/scanner", icon: ScanLine, offices: PASTORAL },
+  {
+    label: "Sunday School teaching",
+    path: "/sunday-school/teacher",
+    icon: GraduationCap,
+    offices: [...STAFF, "SUNDAY_SCHOOL_TEACHER", "SUNDAY_SCHOOL_SUPERINTENDENT"],
+  },
+];
+
+/** Demo-mode roles (presentation only) mapped to the offices they stand for. */
+const DEMO_ROLE_OFFICES: Record<string, string[]> = {
+  ELDER: ["ELDER"],
+  DEACON: [],
+  MINISTER: ["MINISTER"],
+  CHURCH_ADMIN: ["ADMIN"],
+  FINANCE_OFFICER: ["FINANCE_OFFICER"],
+  MINISTRY_LEADER: [],
+};
+
+/** Leadership tools this person can actually use. */
+export function leadershipItemsFor(offices: string[], demoRole?: string): LeadershipItem[] {
+  const held = new Set(
+    (offices.length ? offices : DEMO_ROLE_OFFICES[demoRole ?? ""] ?? []).map((o) =>
+      o.replace(/^ROLE_/, "").toUpperCase()
+    )
+  );
+  return LEADERSHIP_ITEMS.filter((item) => item.offices.some((o) => held.has(o)));
+}
 
 /** Flat, ordered list of every navigable dashboard route (for the ⌘K palette). */
 export const ALL_NAV_ITEMS: NavItem[] = [

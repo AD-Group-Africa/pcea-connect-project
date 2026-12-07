@@ -70,24 +70,24 @@ export default function SundaySchoolParentPage() {
 
   return (
     <PageTransition>
-      <div className="space-y-6 text-white">
+      <div className="space-y-6 text-foreground">
         {/* Parent header */}
         <div className="rounded-lg p-6" style={{ background: `linear-gradient(135deg, ${theme.accent}, ${theme.accentLight})` }}>
           <div className="flex items-center gap-3">
             <Users className="h-8 w-8 text-white" />
             <div>
-              <h1 className="text-3xl font-bold text-white">My Children</h1>
+              <h1 className="font-display text-[2rem] font-semibold text-white leading-tight tracking-tight">My Children</h1>
               <p className="text-white/80 text-sm">Attendance, lessons &amp; progress</p>
             </div>
           </div>
         </div>
 
         {children.length === 0 ? (
-          <Card className="bg-card border-0 shadow-lg">
+          <Card className="bg-card">
             <CardContent className="p-8 text-center">
-              <Sun className="h-12 w-12 mx-auto mb-2 text-gray-600" />
-              <p className="text-gray-400">No children linked to your account.</p>
-              <p className="text-sm text-gray-500 mt-1">Contact your church administrator to link your child.</p>
+              <Sun className="h-12 w-12 mx-auto mb-2 text-muted-foreground" />
+              <p className="text-muted-foreground">No children linked to your account.</p>
+              <p className="text-sm text-muted-foreground mt-1">Contact your church administrator to link your child.</p>
             </CardContent>
           </Card>
         ) : (
@@ -112,37 +112,37 @@ export default function SundaySchoolParentPage() {
                 {/* Child summary card */}
                 <Card style={{ background: theme.accentBg, borderColor: theme.accentLight }} className="border">
                   <CardContent className="p-5">
-                    <h2 className="text-xl font-bold text-white">{selectedChild.childName}</h2>
-                    <p className="text-sm text-gray-400">{selectedChild.className}</p>
+                    <h2 className="font-display text-xl font-semibold text-foreground">{selectedChild.childName}</h2>
+                    <p className="text-sm text-muted-foreground">{selectedChild.className}</p>
                   </CardContent>
                 </Card>
 
                 {/* Stats grid */}
                 <div className="grid gap-4 md:grid-cols-3">
-                  <Card className="bg-card border-0 shadow-lg">
+                  <Card className="bg-card">
                     <CardContent className="p-4 flex items-center gap-3">
                       <Calendar className="h-8 w-8" style={{ color: theme.accent }} />
                       <div>
-                        <p className="font-semibold text-white">{attendancePct}%</p>
-                        <p className="text-sm text-gray-400">Attendance</p>
+                        <p className="font-semibold text-foreground">{attendancePct}%</p>
+                        <p className="text-sm text-muted-foreground">Attendance</p>
                       </div>
                     </CardContent>
                   </Card>
-                  <Card className="bg-card border-0 shadow-lg">
+                  <Card className="bg-card">
                     <CardContent className="p-4 flex items-center gap-3">
                       <BookOpen className="h-8 w-8" style={{ color: theme.accent }} />
                       <div>
-                        <p className="font-semibold text-white">{latestLesson?.title || "—"}</p>
-                        <p className="text-sm text-gray-400">Latest Lesson</p>
+                        <p className="font-semibold text-foreground">{latestLesson?.title || "—"}</p>
+                        <p className="text-sm text-muted-foreground">Latest Lesson</p>
                       </div>
                     </CardContent>
                   </Card>
-                  <Card className="bg-card border-0 shadow-lg">
+                  <Card className="bg-card">
                     <CardContent className="p-4 flex items-center gap-3">
                       <TrendingUp className="h-8 w-8" style={{ color: theme.accent }} />
                       <div>
-                        <p className="font-semibold text-white">{onTrack ? "On track" : "Needs help"}</p>
-                        <p className="text-sm text-gray-400">Progress</p>
+                        <p className="font-semibold text-foreground">{onTrack ? "On track" : "Needs help"}</p>
+                        <p className="text-sm text-muted-foreground">Progress</p>
                       </div>
                     </CardContent>
                   </Card>
@@ -150,13 +150,13 @@ export default function SundaySchoolParentPage() {
 
                 {/* Teacher Note */}
                 {latestProgress?.note && (
-                  <Card className="bg-card border-0 shadow-lg">
+                  <Card className="bg-card">
                     <CardContent className="p-4">
                       <div className="flex items-center gap-2 mb-1">
                         <FileText className="h-4 w-4" style={{ color: theme.accent }} />
-                        <p className="text-sm font-medium text-white">Teacher Note</p>
+                        <p className="text-sm font-medium text-foreground">Teacher Note</p>
                       </div>
-                      <p className="text-sm text-gray-400">{latestProgress.note}</p>
+                      <p className="text-sm text-muted-foreground">{latestProgress.note}</p>
                     </CardContent>
                   </Card>
                 )}
@@ -164,12 +164,12 @@ export default function SundaySchoolParentPage() {
                 {/* Attendance history */}
                 {attendance.length > 0 && (
                   <div>
-                    <h3 className="text-lg font-semibold text-white mb-3">Attendance History</h3>
+                    <h3 className="text-lg font-semibold text-foreground mb-3">Attendance History</h3>
                     <div className="space-y-2">
                       {attendance.map(a => (
-                        <Card key={a.id} className="bg-card border-0 shadow-lg">
+                        <Card key={a.id} className="bg-card">
                           <CardContent className="p-3 flex items-center justify-between">
-                            <span className="text-sm text-gray-300">{new Date(a.attendanceDate).toLocaleDateString()}</span>
+                            <span className="text-sm text-foreground/80">{new Date(a.attendanceDate).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span>
                             <Badge style={{ background: a.present ? theme.accent : "#555", color: "white" }}>
                               {a.present ? "Present" : "Absent"}
                             </Badge>
@@ -183,16 +183,16 @@ export default function SundaySchoolParentPage() {
                 {/* Lessons */}
                 {lessons.length > 0 && (
                   <div>
-                    <h3 className="text-lg font-semibold text-white mb-3">Lessons</h3>
+                    <h3 className="text-lg font-semibold text-foreground mb-3">Lessons</h3>
                     <div className="space-y-2">
                       {lessons.map(l => (
-                        <Card key={l.id} className="bg-card border-0 shadow-lg">
+                        <Card key={l.id} className="bg-card">
                           <CardContent className="p-3 flex items-center justify-between">
                             <div>
-                              <p className="text-sm font-medium text-white">{l.title}</p>
-                              {l.bibleReference && <p className="text-xs text-gray-500">{l.bibleReference}</p>}
+                              <p className="text-sm font-medium text-foreground">{l.title}</p>
+                              {l.bibleReference && <p className="text-xs text-muted-foreground">{l.bibleReference}</p>}
                             </div>
-                            <span className="text-xs text-gray-500">{new Date(l.lessonDate).toLocaleDateString()}</span>
+                            <span className="text-xs text-muted-foreground">{new Date(l.lessonDate).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span>
                           </CardContent>
                         </Card>
                       ))}

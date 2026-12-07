@@ -115,7 +115,7 @@ export default function MinistryPage() {
                 joined ? "Membership already recorded." : "Join request recorded (demonstration)."
               );
             }}
-            className="mt-6 inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold"
+            className="mt-6 inline-flex items-center gap-2 rounded-lg bg-card px-4 py-2.5 text-sm font-semibold"
             style={{ color: ministry.colourDeep }}
           >
             {joined ? (
@@ -155,12 +155,15 @@ export default function MinistryPage() {
               className="overflow-hidden rounded-2xl border"
               style={{ borderColor: `${ministry.colour}33` }}
             >
-              <div className="p-5 sm:p-6" style={{ backgroundColor: ministry.accentSoft }}>
+              <div className="p-5 sm:p-6" style={{
+                  // Tint the card with the ministry colour so it reads in both themes.
+                  backgroundColor: `color-mix(in srgb, ${ministry.colour} 12%, hsl(var(--card)))`,
+                }}>
                 <div className="flex flex-wrap items-center gap-2">
                   <Pill tone="gold">Community initiative</Pill>
                   <DemoTag label="Sample pledges" />
                 </div>
-                <h2 className="mt-2.5 font-display text-xl font-semibold text-navy">
+                <h2 className="mt-2.5 font-display text-xl font-semibold text-foreground">
                   {ministry.initiatives.name}
                   {ministry.initiatives.localName ? (
                     <span className="ml-2 font-sans text-sm font-normal text-muted-foreground">
@@ -174,10 +177,10 @@ export default function MinistryPage() {
 
                 <div className="mt-5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-navy">{ministry.initiatives.goal}</span>
+                    <span className="font-medium text-foreground">{ministry.initiatives.goal}</span>
                     <span className="text-muted-foreground">{ministry.initiatives.raised}</span>
                   </div>
-                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white">
+                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-card">
                     <div
                       className="h-full rounded-full"
                       style={{
@@ -189,7 +192,7 @@ export default function MinistryPage() {
                 </div>
               </div>
 
-              <div className="bg-white p-5 sm:p-6">
+              <div className="bg-card p-5 sm:p-6">
                 <p className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
                   Items needed
                 </p>
@@ -197,7 +200,7 @@ export default function MinistryPage() {
                   {ministry.initiatives.needs.map((n) => (
                     <li key={n.item} className="text-sm">
                       <div className="flex items-center justify-between gap-3">
-                        <span className="text-navy">{n.item}</span>
+                        <span className="text-foreground">{n.item}</span>
                         <span className="text-xs text-muted-foreground">
                           {n.pledged} / {n.target} pledged
                         </span>
@@ -220,7 +223,7 @@ export default function MinistryPage() {
 
                 {pledges.length > 0 ? (
                   <div className="mt-4 rounded-lg bg-ivory-deep p-3">
-                    <p className="text-xs font-semibold text-navy">Your pledges (this session)</p>
+                    <p className="text-xs font-semibold text-foreground">Your pledges (this session)</p>
                     <ul className="mt-1 space-y-1 text-xs text-muted-foreground">
                       {pledges.map((p, i) => (
                         <li key={`${p.item}-${i}`}>
@@ -262,7 +265,7 @@ export default function MinistryPage() {
                       aria-hidden="true"
                     />
                     <div>
-                      <p className="text-sm font-semibold text-navy">{e.title}</p>
+                      <p className="text-sm font-semibold text-foreground">{e.title}</p>
                       <p className="mt-0.5 text-xs text-muted-foreground">
                         {e.date} · {e.time} · {e.venue}
                       </p>
@@ -281,13 +284,13 @@ export default function MinistryPage() {
           <div className="surface p-5">
             <div className="flex items-center gap-2">
               <Megaphone className="size-4" style={{ color: ministry.colour }} aria-hidden="true" />
-              <h2 className="font-display text-lg font-semibold text-navy">Announcements</h2>
+              <h2 className="font-display text-lg font-semibold text-foreground">Announcements</h2>
             </div>
             {relatedNews.length > 0 ? (
               <ul className="mt-3 space-y-3">
                 {relatedNews.map((a) => (
                   <li key={a.id} className="border-b border-border pb-3 last:border-0 last:pb-0">
-                    <p className="text-sm font-medium text-navy">{a.title}</p>
+                    <p className="text-sm font-medium text-foreground">{a.title}</p>
                     <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{a.body}</p>
                   </li>
                 ))}
@@ -301,12 +304,12 @@ export default function MinistryPage() {
           </div>
 
           <div className="surface p-5">
-            <h2 className="font-display text-lg font-semibold text-navy">Leadership</h2>
+            <h2 className="font-display text-lg font-semibold text-foreground">Leadership</h2>
             <ul className="mt-3 space-y-2">
               {ministry.leaderRoles.length > 0 ? (
                 ministry.leaderRoles.map((l) => (
                   <li key={l.role} className="flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-2">
-                    <span className="text-sm text-navy">{l.role}</span>
+                    <span className="text-sm text-foreground">{l.role}</span>
                     <span className="text-[0.65rem] text-muted-foreground">{l.scope}</span>
                   </li>
                 ))
@@ -321,7 +324,7 @@ export default function MinistryPage() {
           </div>
 
           <div className="surface p-5">
-            <h2 className="font-display text-lg font-semibold text-navy">Contact</h2>
+            <h2 className="font-display text-lg font-semibold text-foreground">Contact</h2>
             <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
               <Mail className="size-4 text-royal" aria-hidden="true" />
               <a href={`mailto:${ministry.slug}@example.pcea.or.ke`} className="break-all hover:text-royal">
@@ -338,11 +341,11 @@ export default function MinistryPage() {
       {/* ── Pledge dialog ─────────────────────────────────────── */}
       {pledgeOpen && ministry.initiatives ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-navy/50 p-4">
-          <div role="dialog" aria-modal="true" aria-labelledby="pledge-title" className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+          <div role="dialog" aria-modal="true" aria-labelledby="pledge-title" className="w-full max-w-md rounded-2xl bg-card p-6 shadow-2xl">
             <div className="flex items-start justify-between">
               <div>
                 <p className="eyebrow mb-1">{ministry.shortName}</p>
-                <h2 id="pledge-title" className="font-display text-xl font-semibold text-navy">
+                <h2 id="pledge-title" className="font-display text-xl font-semibold text-foreground">
                   Pledge to {ministry.initiatives.name}
                 </h2>
               </div>
@@ -357,14 +360,14 @@ export default function MinistryPage() {
             </div>
             <form onSubmit={submitPledge} className="mt-4 space-y-4">
               <div>
-                <label htmlFor="pledge-item" className="mb-1 block text-xs font-medium text-navy">
+                <label htmlFor="pledge-item" className="mb-1 block text-xs font-medium text-foreground">
                   Item
                 </label>
                 <select
                   id="pledge-item"
                   value={selectedItem}
                   onChange={(e) => setSelectedItem(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-input bg-white px-3 text-sm"
+                  className="h-10 w-full rounded-lg border border-input bg-card px-3 text-sm"
                 >
                   {ministry.initiatives.needs.map((n) => (
                     <option key={n.item} value={n.item}>
@@ -374,7 +377,7 @@ export default function MinistryPage() {
                 </select>
               </div>
               <div>
-                <label htmlFor="pledge-qty" className="mb-1 block text-xs font-medium text-navy">
+                <label htmlFor="pledge-qty" className="mb-1 block text-xs font-medium text-foreground">
                   Quantity
                 </label>
                 <input

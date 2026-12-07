@@ -26,8 +26,10 @@ import { usePceaSession } from "@/lib/pcea/session";
 const CARD_TOKEN = "PCEA-CARD-V1:DEMO-004821:7F3A9C1D";
 
 export default function SmartCardPage() {
-  const { member, homeChurch, role } = usePceaSession();
-  const [qr, setQr] = useState<string | null>(null);
+  const { member, homeChurch, role, live, credential } = usePceaSession();
+  const [demoQr, setQr] = useState<string | null>(null);
+  // Signed in: show the server-signed membership credential (verifiable by stewards).
+  const qr = live && credential?.qrCode ? credential.qrCode : demoQr;
   const [flipped, setFlipped] = useState(false);
   const [checkIns, setCheckIns] = useState<{ id: string; label: string; time: string }[]>([]);
 
@@ -75,7 +77,7 @@ export default function SmartCardPage() {
       <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="eyebrow mb-2">Membership identity</p>
-          <h1 className="font-display text-[1.9rem] font-semibold leading-tight text-navy sm:text-[2.4rem]">
+          <h1 className="font-display text-[1.9rem] font-semibold leading-tight text-foreground sm:text-[2.4rem]">
             PCEA Smart Card
           </h1>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
@@ -84,7 +86,7 @@ export default function SmartCardPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <DemoTag label="Demo card" />
+          {live ? <Pill tone="success">Signed credential</Pill> : <DemoTag label="Demo card" />}
           <Pill tone="gold">
             <Nfc className="size-3" aria-hidden="true" /> NFC reserved
           </Pill>
@@ -166,7 +168,7 @@ export default function SmartCardPage() {
 
               {/* Back */}
               <div
-                className="absolute inset-0 flex flex-col justify-between overflow-hidden rounded-2xl bg-white p-6 shadow-[0_28px_60px_-30px_rgba(11,23,51,0.8)]"
+                className="force-light absolute inset-0 flex flex-col justify-between overflow-hidden rounded-2xl bg-white p-6 shadow-[0_28px_60px_-30px_rgba(11,23,51,0.8)]"
                 style={{
                   backfaceVisibility: "hidden",
                   transform: "rotateY(180deg)",
@@ -178,7 +180,7 @@ export default function SmartCardPage() {
                     <p className="text-[0.55rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
                       Membership verification
                     </p>
-                    <p className="mt-1 font-display text-lg font-semibold leading-tight text-navy">
+                    <p className="mt-1 font-display text-lg font-semibold leading-tight text-foreground">
                       {member.fullName}
                     </p>
                     <p className="text-xs text-muted-foreground">
@@ -205,7 +207,7 @@ export default function SmartCardPage() {
                     <p className="text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                       Verification reference
                     </p>
-                    <p className="mt-0.5 break-all font-mono text-[0.65rem] text-navy">{CARD_TOKEN}</p>
+                    <p className="mt-0.5 break-all font-mono text-[0.65rem] text-foreground">{CARD_TOKEN}</p>
                   </div>
                   <div className="mt-3 flex items-center justify-between gap-2">
                     <p className="text-[0.6rem] leading-relaxed text-muted-foreground">
@@ -214,7 +216,7 @@ export default function SmartCardPage() {
                     <button
                       type="button"
                       onClick={() => setFlipped(false)}
-                      className="shrink-0 rounded-full border border-border px-2.5 py-1 text-[0.6rem] font-medium text-navy hover:bg-muted"
+                      className="shrink-0 rounded-full border border-border px-2.5 py-1 text-[0.6rem] font-medium text-foreground hover:bg-muted"
                     >
                       Front
                     </button>
@@ -238,7 +240,7 @@ export default function SmartCardPage() {
                 setFlipped((v) => !v);
                 toast.info("This is the face a steward scans for verification.");
               }}
-              className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-navy hover:border-royal/40 hover:text-royal"
+              className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-foreground hover:border-royal/40 hover:text-royal"
             >
               <QrCode className="size-4" aria-hidden="true" /> Show verification face
             </button>
@@ -252,7 +254,7 @@ export default function SmartCardPage() {
               <ul className="mt-2 space-y-1.5">
                 {checkIns.map((c) => (
                   <li key={c.id} className="flex items-center justify-between text-sm">
-                    <span className="text-navy">{c.label}</span>
+                    <span className="text-foreground">{c.label}</span>
                     <span className="text-muted-foreground">{c.time}</span>
                   </li>
                 ))}
@@ -267,7 +269,7 @@ export default function SmartCardPage() {
         {/* ── Readiness ────────────────────────────────────────── */}
         <div className="space-y-5">
           <section className="surface p-5">
-            <h2 className="font-display text-lg font-semibold text-navy">Card readiness</h2>
+            <h2 className="font-display text-lg font-semibold text-foreground">Card readiness</h2>
             <ul className="mt-3 space-y-2.5">
               <li>
                 <IntegrationState status="ready">Digital membership card</IntegrationState>
@@ -292,11 +294,11 @@ export default function SmartCardPage() {
           </section>
 
           <section className="surface p-5">
-            <h2 className="font-display text-lg font-semibold text-navy">Affiliations</h2>
+            <h2 className="font-display text-lg font-semibold text-foreground">Affiliations</h2>
             <ul className="mt-3 space-y-2">
               {["Women's Guild", "Christian Education", homeChurch.parish].map((a) => (
                 <li key={a} className="flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-2">
-                  <span className="text-sm text-navy">{a}</span>
+                  <span className="text-sm text-foreground">{a}</span>
                   <DemoTag label="Sample" />
                 </li>
               ))}
@@ -328,10 +330,10 @@ export default function SmartCardPage() {
           <section className="surface p-5">
             <div className="flex items-center gap-2">
               <CreditCard className="size-4 text-royal" aria-hidden="true" />
-              <h2 className="font-display text-base font-semibold text-navy">Current role</h2>
+              <h2 className="font-display text-base font-semibold text-foreground">Current role</h2>
             </div>
             <p className="mt-1 text-sm text-muted-foreground">
-              Viewing as <span className="font-medium text-navy">{role.replace(/_/g, " ").toLowerCase()}</span>.
+              Viewing as <span className="font-medium text-foreground">{role.replace(/_/g, " ").toLowerCase()}</span>.
               Card privileges follow the signed-in member, not the device.
             </p>
           </section>

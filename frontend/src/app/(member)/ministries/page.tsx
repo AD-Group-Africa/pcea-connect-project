@@ -27,7 +27,7 @@ export default function MinistriesPage() {
             <li key={m.id}>
               <Link
                 href={`/ministries/${m.slug}`}
-                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-white transition-all hover:-translate-y-0.5 hover:shadow-[0_22px_45px_-30px_rgba(11,23,51,0.55)]"
+                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all hover:-translate-y-0.5 hover:shadow-[0_22px_45px_-30px_rgba(11,23,51,0.55)]"
               >
                 <div
                   className="relative h-32 overflow-hidden p-5"
@@ -78,7 +78,7 @@ export default function MinistriesPage() {
         </ul>
 
         <div className="surface-ivory mt-8 p-6">
-          <h2 className="font-display text-lg font-semibold text-navy">
+          <h2 className="font-display text-lg font-semibold text-foreground">
             Built once, configured per organisation
           </h2>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">

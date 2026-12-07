@@ -46,19 +46,19 @@ export default function PastoralCarePage() {
   }
 
   if (!mounted) return null
-  if (!userId) return <div className="py-20 text-center text-white">Please log in.</div>
+  if (!userId) return <div className="py-20 text-center text-foreground">Please log in.</div>
   if (loading) return <Skeleton className="h-96 w-full" />
 
   return (
-    <div className="space-y-8 text-white">
+    <div className="space-y-8 text-foreground">
       <div>
-        <h1 className="text-3xl font-bold">Pastoral Care</h1>
-        <p className="text-gray-400 mt-1">Submit prayer requests and pastoral care needs confidentially.</p>
+        <h1 className="font-display text-[2rem] font-semibold leading-tight tracking-tight">Pastoral Care</h1>
+        <p className="text-muted-foreground mt-1">Submit prayer requests and pastoral care needs confidentially.</p>
       </div>
       <section>
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-xl font-semibold flex items-center gap-2">
-            <Hand className="h-5 w-5 text-blue-500" /> My Prayer Requests
+          <h2 className="font-display text-xl font-semibold flex items-center gap-2">
+            <Hand className="h-5 w-5 text-royal" /> My Prayer Requests
           </h2>
           <Dialog open={prayerOpen} onOpenChange={setPrayerOpen}>
             <DialogTrigger asChild>
@@ -88,21 +88,21 @@ export default function PastoralCarePage() {
           </Dialog>
         </div>
         {prayers.length === 0 ? (
-          <Card className="bg-card border-0 shadow-lg">
+          <Card className="bg-card">
             <CardContent className="p-6 text-center">
-              <Hand className="h-10 w-10 mx-auto mb-2 text-gray-600" />
-              <p className="text-gray-400">No prayer requests submitted yet.</p>
+              <Hand className="h-10 w-10 mx-auto mb-2 text-muted-foreground" />
+              <p className="text-muted-foreground">No prayer requests submitted yet.</p>
             </CardContent>
           </Card>
         ) : (
           <div className="space-y-2">
             {prayers.map(p => (
-              <Card key={p.id} className="bg-card border-0 shadow-lg">
+              <Card key={p.id} className="bg-card">
                 <CardContent className="p-4">
-                  <p className="text-white">{p.request}</p>
+                  <p className="text-foreground">{p.request}</p>
                   <div className="flex items-center gap-2 mt-2">
                     {p.isAnonymous && <Badge variant="secondary">Anonymous</Badge>}
-                    <span className="text-xs text-gray-500">{new Date(p.createdAt).toLocaleString()}</span>
+                    <span className="text-xs text-muted-foreground">{new Date(p.createdAt).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" })}</span>
                     {p.status && <Badge variant="outline">{p.status}</Badge>}
                   </div>
                 </CardContent>
@@ -111,13 +111,13 @@ export default function PastoralCarePage() {
           </div>
         )}
       </section>
-      <Card className="bg-card border-0 shadow-lg">
+      <Card className="bg-card">
         <CardContent className="p-6">
           <div className="flex items-center gap-2 mb-2">
-            <Stethoscope className="h-5 w-5 text-blue-500" />
-            <h2 className="text-lg font-semibold">Need Pastoral Care?</h2>
+            <Stethoscope className="h-5 w-5 text-royal" />
+            <h2 className="font-display text-lg font-semibold">Need Pastoral Care?</h2>
           </div>
-          <p className="text-gray-400 text-sm">
+          <p className="text-muted-foreground text-sm">
             For pastoral visits, hospital visits, counselling, bereavement support, or family support,
             please contact your church office directly or submit a prayer request above.
             All pastoral care information is kept strictly confidential and is only accessible to

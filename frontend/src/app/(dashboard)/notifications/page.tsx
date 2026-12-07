@@ -70,9 +70,9 @@ export default function NotificationsPage() {
   const unreadCount = items.filter(n => !n.isRead).length
 
   return (
-    <div className="space-y-6 text-white">
+    <div className="space-y-6 text-foreground">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold">Notifications</h1>
+        <h1 className="font-display text-[2rem] font-semibold leading-tight tracking-tight">Notifications</h1>
         <div className="flex items-center gap-3">
           <div className="flex gap-1 bg-card rounded-lg p-1">
             <button
@@ -93,10 +93,10 @@ export default function NotificationsPage() {
       </div>
 
       {items.length === 0 ? (
-        <Card className="border-0 bg-card shadow-lg">
+        <Card className="bg-card">
           <CardContent className="p-10 text-center">
             <Inbox className="mx-auto mb-3 h-12 w-12 text-muted-foreground/50" aria-hidden="true" />
-            <p className="font-medium text-white">
+            <p className="font-medium text-foreground">
               {filter === "unread" ? "No unread notifications" : "No notifications yet"}
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -112,17 +112,17 @@ export default function NotificationsPage() {
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
                     {!n.isRead && <span className="bg-blue-500 h-2 w-2 rounded-full flex-shrink-0" />}
-                    <p className={`font-medium ${n.isRead ? "text-gray-300" : "text-white"}`}>{n.title}</p>
+                    <p className={`font-medium ${n.isRead ? "text-foreground/80" : "text-foreground"}`}>{n.title}</p>
                     {n.category && <Badge variant="secondary" className="text-xs">{n.category}</Badge>}
                   </div>
-                  {n.body && <p className="text-sm text-gray-400">{n.body}</p>}
-                  <p className="text-xs text-gray-500 mt-1">{new Date(n.createdAt).toLocaleString()}</p>
+                  {n.body && <p className="text-sm text-muted-foreground">{n.body}</p>}
+                  <p className="text-xs text-muted-foreground mt-1">{new Date(n.createdAt).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" })}</p>
                 </div>
                 {!n.isRead && (
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="text-blue-400 hover:text-blue-300 flex items-center gap-1"
+                    className="text-royal hover:text-royal flex items-center gap-1"
                     onClick={() => markRead(n.id)}
                   >
                     <MailOpen className="h-4 w-4" />

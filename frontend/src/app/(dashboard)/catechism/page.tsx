@@ -89,13 +89,13 @@ export default function CatechismPage() {
 
   return (
     <PageTransition>
-      <div className="space-y-6 text-white">
+      <div className="space-y-6 text-foreground">
         {/* Catechism header — calm, educational, blue/green */}
         <div className="rounded-lg p-6" style={{ background: `linear-gradient(135deg, ${accent}, ${accentLight})` }}>
           <div className="flex items-center gap-3">
             <GraduationCap className="h-8 w-8 text-white" />
             <div>
-              <h1 className="text-3xl font-bold text-white">Catechism</h1>
+              <h1 className="font-display text-[2rem] font-semibold text-white leading-tight tracking-tight">Catechism</h1>
               <p className="text-white/80 text-sm">My Journey</p>
             </div>
           </div>
@@ -104,23 +104,23 @@ export default function CatechismPage() {
         {enrollments.length === 0 ? (
           <>
             {/* No enrollment — show available courses */}
-            <p className="text-gray-400">Available courses:</p>
+            <p className="text-muted-foreground">Available courses:</p>
             {courses.length === 0 ? (
-              <Card className="bg-card border-0 shadow-lg">
+              <Card className="bg-card">
                 <CardContent className="p-8 text-center">
-                  <BookOpen className="h-12 w-12 mx-auto mb-2 text-gray-600" />
-                  <p className="text-gray-400">No catechism courses available yet.</p>
-                  <p className="text-sm text-gray-500 mt-1">Contact your church administrator.</p>
+                  <BookOpen className="h-12 w-12 mx-auto mb-2 text-muted-foreground" />
+                  <p className="text-muted-foreground">No catechism courses available yet.</p>
+                  <p className="text-sm text-muted-foreground mt-1">Contact your church administrator.</p>
                 </CardContent>
               </Card>
             ) : (
               <div className="space-y-2">
                 {courses.map(c => (
-                  <Card key={c.id} className="bg-card border-0 shadow-lg">
+                  <Card key={c.id} className="bg-card">
                     <CardContent className="p-4 flex items-center justify-between">
                       <div>
-                        <p className="font-medium text-white">{c.name}</p>
-                        {c.description && <p className="text-sm text-gray-400">{c.description}</p>}
+                        <p className="font-medium text-foreground">{c.name}</p>
+                        {c.description && <p className="text-sm text-muted-foreground">{c.description}</p>}
                       </div>
                       <Button onClick={() => handleEnroll(c)} style={{ background: accent, color: "white" }}>
                         Enroll <ArrowRight className="h-4 w-4 ml-1" />
@@ -134,19 +134,19 @@ export default function CatechismPage() {
         ) : journey ? (
           <>
             {/* Progress overview */}
-            <Card className="bg-card border-0 shadow-lg">
+            <Card className="bg-card">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between mb-3">
                   <div>
-                    <p className="text-sm text-gray-400">Course</p>
-                    <p className="font-semibold text-white">{journey.courseName}</p>
+                    <p className="text-sm text-muted-foreground">Course</p>
+                    <p className="font-semibold text-foreground">{journey.courseName}</p>
                   </div>
                   <Badge style={{ background: accent, color: "white" }}>{journey.percentage}%</Badge>
                 </div>
-                <div className="w-full bg-gray-700 rounded-full h-3">
+                <div className="w-full bg-muted rounded-full h-3">
                   <div className="rounded-full h-3 transition-all" style={{ width: `${journey.percentage}%`, background: successColor }} />
                 </div>
-                <p className="text-xs text-gray-500 mt-2">{journey.completedLessons}/{journey.totalLessons} lessons completed</p>
+                <p className="text-xs text-muted-foreground mt-2">{journey.completedLessons}/{journey.totalLessons} lessons completed</p>
               </CardContent>
             </Card>
 
@@ -163,7 +163,7 @@ export default function CatechismPage() {
                 })
 
                 return (
-                  <Card key={m.id} className="bg-card border-0 shadow-lg">
+                  <Card key={m.id} className="bg-card">
                     <CardHeader>
                       <CardTitle className="text-lg flex items-center gap-2">
                         {moduleCompleted ? (
@@ -177,7 +177,7 @@ export default function CatechismPage() {
                         {moduleCompleted && <Badge style={{ background: successColor, color: "white" }}>✓</Badge>}
                         {isCurrent && <Badge style={{ background: accent, color: "white" }}>CURRENT</Badge>}
                       </CardTitle>
-                      {m.description && <p className="text-sm text-gray-400">{m.description}</p>}
+                      {m.description && <p className="text-sm text-muted-foreground">{m.description}</p>}
                     </CardHeader>
                     <CardContent>
                       <div className="space-y-2">
@@ -185,17 +185,17 @@ export default function CatechismPage() {
                           const lessonProgress = progress.find(p => p.lessonId === l.id)
                           const status = lessonProgress?.status || "NOT_STARTED"
                           return (
-                            <div key={l.id} className="flex items-center gap-2 p-2 rounded bg-[#0F172A]">
+                            <div key={l.id} className="flex items-center gap-2 p-2 rounded bg-card">
                               {status === "COMPLETED" ? (
                                 <CheckCircle2 className="h-4 w-4" style={{ color: successColor }} />
                               ) : status === "IN_PROGRESS" ? (
                                 <PlayCircle className="h-4 w-4" style={{ color: accent }} />
                               ) : (
-                                <Circle className="h-4 w-4 text-gray-600" />
+                                <Circle className="h-4 w-4 text-muted-foreground" />
                               )}
                               <div className="flex-1">
-                                <p className="text-sm text-white">{l.title}</p>
-                                {l.bibleReference && <p className="text-xs text-gray-500">{l.bibleReference}</p>}
+                                <p className="text-sm text-foreground">{l.title}</p>
+                                {l.bibleReference && <p className="text-xs text-muted-foreground">{l.bibleReference}</p>}
                               </div>
                               <Button
                                 size="sm"
@@ -220,7 +220,7 @@ export default function CatechismPage() {
                           )
                         })}
                         {moduleLessons.length === 0 && (
-                          <p className="text-sm text-gray-500">No lessons in this module yet.</p>
+                          <p className="text-sm text-muted-foreground">No lessons in this module yet.</p>
                         )}
                       </div>
                     </CardContent>

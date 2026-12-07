@@ -50,14 +50,14 @@ export default function AttendancePage() {
   }
 
   if (!mounted) return null
-  if (!userId) return <div className="py-20 text-center text-white">Please log in.</div>
+  if (!userId) return <div className="py-20 text-center text-foreground">Please log in.</div>
   if (loading) return <Skeleton className="h-96 w-full" />
 
   return (
     <PageTransition>
-      <div className="space-y-6 text-white">
+      <div className="space-y-6 text-foreground">
         <div className="flex items-center justify-between">
-          <h1 className="text-3xl font-bold">Attendance</h1>
+          <h1 className="font-display text-[2rem] font-semibold leading-tight tracking-tight">Attendance</h1>
           <Dialog open={markOpen} onOpenChange={setMarkOpen}>
             <DialogTrigger asChild><Button className="gap-2"><ClipboardCheck className="h-4 w-4" /> Mark Attendance</Button></DialogTrigger>
             <DialogContent className="sm:max-w-md">
@@ -74,23 +74,23 @@ export default function AttendancePage() {
         </div>
 
         {records.length === 0 ? (
-          <div className="text-center py-16 text-gray-400"><ClipboardCheck className="h-16 w-16 mx-auto mb-4 opacity-20" /><p>No attendance records yet.</p></div>
+          <div className="text-center py-16 text-muted-foreground"><ClipboardCheck className="h-16 w-16 mx-auto mb-4 opacity-20" /><p>No attendance records yet.</p></div>
         ) : (
-          <Card className="bg-card border-0 shadow-lg overflow-hidden">
+          <Card className="bg-card overflow-hidden">
             <Table>
-              <TableHeader><TableRow><TableHead className="text-gray-400">Date</TableHead><TableHead className="text-gray-400">Type</TableHead><TableHead className="text-gray-400">Status</TableHead><TableHead className="text-gray-400">Check-In</TableHead><TableHead className="text-gray-400">Actions</TableHead></TableRow></TableHeader>
+              <TableHeader><TableRow><TableHead className="text-muted-foreground">Date</TableHead><TableHead className="text-muted-foreground">Type</TableHead><TableHead className="text-muted-foreground">Status</TableHead><TableHead className="text-muted-foreground">Check-In</TableHead><TableHead className="text-muted-foreground">Actions</TableHead></TableRow></TableHeader>
               <TableBody>
                 {records.map(r => (
                   <TableRow key={r.id}>
-                    <TableCell className="text-white">{new Date(r.date).toLocaleDateString()}</TableCell>
-                    <TableCell className="text-white capitalize">{r.type.replace("_"," ").toLowerCase()}</TableCell>
+                    <TableCell className="text-foreground">{new Date(r.date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</TableCell>
+                    <TableCell className="text-foreground capitalize">{r.type.replace("_"," ").toLowerCase()}</TableCell>
                     <TableCell><Badge variant={r.status==="PRESENT"?"default":"secondary"}>{r.status.replace(/_/g, " ").toLowerCase()}</Badge></TableCell>
-                    <TableCell className="text-gray-300">{r.checkInTime ? new Date(r.checkInTime).toLocaleTimeString() : "—"}</TableCell>
+                    <TableCell className="text-foreground/80">{r.checkInTime ? new Date(r.checkInTime).toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit" }) : "—"}</TableCell>
                     <TableCell>
                       <div className="flex gap-2">
                         {!r.checkInTime && <Button size="sm" variant="outline" className="text-[hsl(var(--success))] border-[hsl(var(--success))]/60" onClick={() => handleCheckIn(r.id)}><UserCheck className="h-4 w-4" /> Check In</Button>}
                         {r.checkInTime && !r.checkOutTime && <Button size="sm" variant="outline" className="text-orange-400 border-orange-400" onClick={() => handleCheckOut(r.id)}><UserX className="h-4 w-4" /> Check Out</Button>}
-                        {r.checkOutTime && <span className="text-sm text-gray-400"><Clock className="inline h-3 w-3 mr-1" />{new Date(r.checkOutTime).toLocaleTimeString()}</span>}
+                        {r.checkOutTime && <span className="text-sm text-muted-foreground"><Clock className="inline h-3 w-3 mr-1" />{new Date(r.checkOutTime).toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit" })}</span>}
                       </div>
                     </TableCell>
                   </TableRow>

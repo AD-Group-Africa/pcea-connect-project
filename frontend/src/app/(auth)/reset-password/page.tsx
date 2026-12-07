@@ -54,7 +54,7 @@ function ResetPasswordForm() {
 
   return (
     <div className="w-full max-w-md">
-      <div className="rounded-2xl border border-white/10 bg-popover/90 p-8 shadow-2xl shadow-black/40 backdrop-blur">
+      <div className="rounded-2xl border border-border bg-popover/90 p-8 shadow-2xl shadow-navy/20 backdrop-blur">
         <div className="mb-8 flex flex-col items-center text-center">
           <PceaLogoMark size={48} />
           <h1 className="mt-4 text-2xl font-bold text-foreground">Set a new password</h1>
@@ -64,7 +64,7 @@ function ResetPasswordForm() {
         {!token && (
           <div
             role="alert"
-            className="mb-4 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-center text-sm text-red-300"
+            className="mb-4 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-center text-sm text-destructive"
           >
             This reset link is missing its token. Please use the link from your email.
           </div>
@@ -73,7 +73,7 @@ function ResetPasswordForm() {
         {error && (
           <p
             role="alert"
-            className="mb-4 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-center text-sm text-red-300"
+            className="mb-4 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-center text-sm text-destructive"
           >
             {error}
           </p>

@@ -95,14 +95,14 @@ export default function ExplorePage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search church, parish, town or fellowship…"
-              className="h-11 w-full rounded-lg border border-input bg-white pl-10 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-royal focus:outline-none focus:ring-3 focus:ring-royal/15"
+              className="h-11 w-full rounded-lg border border-input bg-card pl-10 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-royal focus:outline-none focus:ring-3 focus:ring-royal/15"
             />
           </div>
           <button
             type="button"
             onClick={findNearMe}
             disabled={locating}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-border bg-white px-4 text-sm font-medium text-navy transition-colors hover:border-royal/40 hover:text-royal disabled:opacity-60"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:border-royal/40 hover:text-royal disabled:opacity-60"
           >
             <Navigation className="size-4" aria-hidden="true" />
             {locating ? "Locating…" : "Near me"}
@@ -122,7 +122,7 @@ export default function ExplorePage() {
               className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
                 county === c
                   ? "border-royal bg-royal text-white"
-                  : "border-border bg-white text-muted-foreground hover:border-royal/40 hover:text-royal"
+                  : "border-border bg-card text-muted-foreground hover:border-royal/40 hover:text-royal"
               }`}
             >
               {c}
@@ -135,7 +135,7 @@ export default function ExplorePage() {
             className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
               liveOnly
                 ? "border-flame-red bg-flame-red text-white"
-                : "border-border bg-white text-muted-foreground hover:border-flame-red/40 hover:text-flame-red"
+                : "border-border bg-card text-muted-foreground hover:border-flame-red/40 hover:text-flame-red"
             }`}
           >
             Livestream available
@@ -159,7 +159,7 @@ export default function ExplorePage() {
       <div className="pcea-container py-8">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground">
-            <span className="font-semibold text-navy">{results.length}</span>{" "}
+            <span className="font-semibold text-foreground">{results.length}</span>{" "}
             {results.length === 1 ? "church" : "churches"}
             {county !== "All" ? ` in ${county}` : " across Kenya"}
             {coords ? " · sorted by distance" : ""}
@@ -171,7 +171,7 @@ export default function ExplorePage() {
 
         {results.length === 0 ? (
           <div className="surface px-6 py-14 text-center">
-            <p className="font-display text-xl font-semibold text-navy">No churches match that search</p>
+            <p className="font-display text-xl font-semibold text-foreground">No churches match that search</p>
             <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
               Try a different town, parish or fellowship name, or clear the filters.
             </p>
@@ -193,7 +193,7 @@ export default function ExplorePage() {
               <li key={church.id}>
                 <Link
                   href={`/explore/${church.slug}`}
-                  className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-white transition-all hover:border-royal/30 hover:shadow-[0_20px_45px_-30px_rgba(11,23,51,0.55)]"
+                  className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all hover:border-royal/30 hover:shadow-[0_20px_45px_-30px_rgba(11,23,51,0.55)]"
                 >
                   <div
                     className="relative h-28 overflow-hidden px-5 py-4"
@@ -261,7 +261,7 @@ export default function ExplorePage() {
 
         <div className="surface-ivory mt-8 flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="font-display text-base font-semibold text-navy">
+            <p className="font-display text-base font-semibold text-foreground">
               Looking for a church that is not listed?
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -271,7 +271,7 @@ export default function ExplorePage() {
           </div>
           <Link
             href="/support"
-            className="shrink-0 rounded-lg border border-border bg-white px-4 py-2 text-sm font-medium text-navy hover:border-royal/40 hover:text-royal"
+            className="shrink-0 rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:border-royal/40 hover:text-royal"
           >
             Request a church
           </Link>
