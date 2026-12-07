@@ -52,7 +52,7 @@ class MembershipController(
     private fun requireSelfOrStaff(auth: Authentication, userId: String) {
         val roles = auth.authorities.map { it.authority.removePrefix("ROLE_") }
         if (userId != auth.name && !Roles.isStaff(roles))
-            throw BusinessRuleException("Not authorized to access this member profile")
+            throw org.springframework.security.access.AccessDeniedException("Not authorized to access this member profile")
     }
 
     @GetMapping("/{userId}/profile")

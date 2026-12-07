@@ -11,20 +11,34 @@ import org.springframework.transaction.annotation.Transactional
 class MediaService(
     private val sermonRepo: SermonRepository,
     private val playlistRepo: MediaPlaylistRepository,
-    private val itemRepo: MediaPlaylistItemRepository
+    private val itemRepo: MediaPlaylistItemRepository,
+    private val users: ke.pcea.connect.modules.identity.infrastructure.UserRepository
 ) {
+    /** The member's own church's recordings plus national ones (no church). */
+    fun visibleTo(userId: String, sermons: List<Sermon>): List<Sermon> {
+        val own = users.findById(userId).map { it.congregation?.id }.orElse(null)
+        return sermons.filter { it.congregationId.isBlank() || it.congregationId == own }
+    }
+
     fun getAll() = sermonRepo.findByOrderByPublishedAtDesc()
     fun getByCategory(category: String) = sermonRepo.findByCategoryOrderByPublishedAtDesc(category)
     fun getLive() = sermonRepo.findByIsLiveTrue()
     fun getSermon(id: String) = sermonRepo.findById(id).orElseThrow { BusinessRuleException("Not found") }
 
     @Transactional
-    fun createSermon(title: String, description: String, preacher: String, scriptureRef: String,
+    fun createSermon(userId: String, title: String, description: String, preacher: String, scriptureRef: String,
                      type: MediaType, videoUrl: String, audioUrl: String, thumbnailUrl: String,
-                     category: String): Sermon {
+                     category: String, language: String = "", national: Boolean = false): Sermon {
+        // The recording belongs to the publisher's church. Only the platform
+        // administrator can publish a national recording.
+        val user = users.findById(userId).orElseThrow { BusinessRuleException("User not found") }
+        val platformAdmin = "SUPER_ADMIN" in user.roles
+        val congregationId = if (national && platformAdmin) "" else user.congregation?.id
+            ?: if (platformAdmin) "" else throw BusinessRuleException("Join a congregation before publishing recordings")
         val sermon = Sermon(title = title, description = description, preacher = preacher,
             scriptureRef = scriptureRef, type = type, videoUrl = videoUrl, audioUrl = audioUrl,
-            thumbnailUrl = thumbnailUrl, category = category)
+            thumbnailUrl = thumbnailUrl, category = category, congregationId = congregationId,
+            language = language.trim().take(40))
         return sermonRepo.save(sermon)
     }
 

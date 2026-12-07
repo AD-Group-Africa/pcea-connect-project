@@ -92,7 +92,7 @@ class GivingController(
         // OBJECT-LEVEL AUTHORIZATION: a member may only view their own giving records.
         // Finance/staff roles may view any member's records for reconciliation.
         if (userId != auth.name && !Roles.isFinance(auth.authorities.map { it.authority.removePrefix("ROLE_") })) {
-            throw BusinessRuleException("You are not authorized to view another member's giving records")
+            throw org.springframework.security.access.AccessDeniedException("You are not authorized to view another member's giving records")
         }
         return ResponseEntity.ok(ApiResponse.success(
             service.getUserContributions(userId).map { ContributionResponse.from(it) }
@@ -103,7 +103,7 @@ class GivingController(
     fun getStatement(auth: Authentication, @PathVariable userId: String, @RequestParam(required = false) year: Int?): ResponseEntity<ApiResponse<StatementResponse>> {
         // OBJECT-LEVEL AUTHORIZATION: giving statements contain sensitive financial data.
         if (userId != auth.name && !Roles.isFinance(auth.authorities.map { it.authority.removePrefix("ROLE_") })) {
-            throw BusinessRuleException("You are not authorized to view another member's giving statement")
+            throw org.springframework.security.access.AccessDeniedException("You are not authorized to view another member's giving statement")
         }
         return ResponseEntity.ok(ApiResponse.success(
             service.getStatement(userId, year).let { StatementResponse(it.userId, it.statementYear, it.totalAmount, it.titheAmount, it.offeringAmount, it.donationAmount) }

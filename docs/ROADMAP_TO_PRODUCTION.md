@@ -68,10 +68,10 @@ Details are in `docs/UI_UX_CHANGE_LOG.md`, sections 18 to 26.
 | 3.4 | Run `.github/workflows/ci-cd.yml` on the branch and fix anything it reports | 0.5 |
 | 3.5 ✓ | Church isolation: a member only sees their own church's announcements, prayer requests, events, streams and ministry content, plus national notices and public information. Search no longer exposes contact details. Change log section 27. | 1 |
 | 3.6 ✓ | Tests: `ChurchScopingIntegrationTest`, 8 tests covering church isolation and the Phase 2 endpoints | 0.5 |
-| 3.7 | Refusals of another member's records (attendance, giving, profile) return 400. They should return 403 so the app can tell "not allowed" from "bad input" | 0.25 |
-| 3.8 | Sermons have no church of their own, so the sermon library is shared by every church. Decide whether recordings stay a national library or get a church like streams | 0.25 |
+| 3.7 ✓ | Refusals of another member's records (attendance, giving, profile, a child account) now return 403 instead of 400, so the app can tell "not allowed" from "bad input". Change log section 28. | 0.25 |
+| 3.8 ✓ | Recordings belong to a church, like streams, and every stream and recording can carry its service language (for example English or Kikuyu). Only a platform administrator publishes national recordings. Change log section 28. | 0.25 |
 
-Progress: 3.1, 3.5 and 3.6 done. Backend 67 of 70 (the 3 Bible tests need network, fixed by 3.2). All 40 migrations up to V059 verified on PostgreSQL 16.
+Progress: 3.1, 3.5, 3.6, 3.7 and 3.8 done. Backend 69 of 72 (the 3 Bible tests need network, fixed by 3.2). All 41 migrations up to V060 verified on PostgreSQL 16.
 
 **Exit check:** backend all green, Playwright suite green, CI green.
 

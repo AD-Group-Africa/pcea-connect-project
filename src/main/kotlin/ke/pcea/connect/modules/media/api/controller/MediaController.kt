@@ -12,31 +12,38 @@ import org.springframework.web.bind.annotation.*
 @RequestMapping("/api/media")
 class MediaController(private val mediaService: MediaService) {
 
+    private fun ke.pcea.connect.modules.media.domain.Sermon.toResponse() = SermonResponse(id, title, description,
+        preacher, scriptureRef, type.name, videoUrl, audioUrl, thumbnailUrl, category,
+        publishedAt.toString(), isLive, views, congregationId, language)
+
+    /**
+     * Recordings are public, so the library can list every church's. With
+     * mine=true only the member's own church plus national recordings are
+     * returned: the Live page uses this.
+     */
     @GetMapping("/sermons")
-    fun getAll(@RequestParam(required = false) category: String?) = ResponseEntity.ok(ApiResponse.success(
-        (if (category != null) mediaService.getByCategory(category) else mediaService.getAll()).map {
-            SermonResponse(it.id, it.title, it.description, it.preacher, it.scriptureRef,
-                it.type.name, it.videoUrl, it.audioUrl, it.thumbnailUrl, it.category,
-                it.publishedAt.toString(), it.isLive, it.views)
-        }))
+    fun getAll(
+        auth: Authentication,
+        @RequestParam(required = false) category: String?,
+        @RequestParam(required = false, defaultValue = "false") mine: Boolean,
+    ) = ResponseEntity.ok(ApiResponse.success(
+        (if (category != null) mediaService.getByCategory(category) else mediaService.getAll())
+            .let { if (mine) mediaService.visibleTo(auth.name, it) else it }
+            .map { it.toResponse() }))
 
     @GetMapping("/sermons/live")
     fun getLive() = ResponseEntity.ok(ApiResponse.success(
         mediaService.getLive().map {
-            SermonResponse(it.id, it.title, it.description, it.preacher, it.scriptureRef,
-                it.type.name, it.videoUrl, it.audioUrl, it.thumbnailUrl, it.category,
-                it.publishedAt.toString(), it.isLive, it.views)
+            it.toResponse()
         }))
 
     /** Publishing sermons/media is a staff action — members consume, staff curate. */
     @PreAuthorize(Roles.MEDIA_SPEL)
     @PostMapping("/sermons")
-    fun create(@RequestBody req: CreateSermonRequest) = ResponseEntity.ok(ApiResponse.success(
-        mediaService.createSermon(req.title, req.description, req.preacher, req.scriptureRef,
-            req.type, req.videoUrl, req.audioUrl, req.thumbnailUrl, req.category)
-            .let { SermonResponse(it.id, it.title, it.description, it.preacher, it.scriptureRef,
-                it.type.name, it.videoUrl, it.audioUrl, it.thumbnailUrl, it.category,
-                it.publishedAt.toString(), it.isLive, it.views) }))
+    fun create(auth: Authentication, @RequestBody req: CreateSermonRequest) = ResponseEntity.ok(ApiResponse.success(
+        mediaService.createSermon(auth.name, req.title, req.description, req.preacher, req.scriptureRef,
+            req.type, req.videoUrl, req.audioUrl, req.thumbnailUrl, req.category, req.language, req.national)
+            .toResponse()))
 
     // Playlists
     @GetMapping("/playlists")
@@ -55,9 +62,7 @@ class MediaController(private val mediaService: MediaService) {
     @GetMapping("/playlists/{playlistId}/items")
     fun getPlaylistItems(auth: Authentication, @PathVariable playlistId: String) = ResponseEntity.ok(ApiResponse.success(
         mediaService.getPlaylistItems(playlistId, auth.name).map {
-            SermonResponse(it.id, it.title, it.description, it.preacher, it.scriptureRef,
-                it.type.name, it.videoUrl, it.audioUrl, it.thumbnailUrl, it.category,
-                it.publishedAt.toString(), it.isLive, it.views)
+            it.toResponse()
         }))
 
     @PreAuthorize(Roles.MEDIA_SPEL)

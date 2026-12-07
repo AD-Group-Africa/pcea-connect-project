@@ -350,6 +350,8 @@ export interface Broadcast {
   thumbnailUrl: string;
   scheduledAt: string;
   status: "LIVE" | "SCHEDULED" | "ENDED" | string;
+  /** Service language, such as English or Kikuyu. Empty when not set. */
+  language: string;
 }
 
 export interface ServicesData {
@@ -371,6 +373,7 @@ function toSermonFromMedia(s: Json): Sermon {
     summary: str(s.description),
     provider: "youtube",
     videoUrl: str(s.videoUrl),
+    language: str(s.language),
     accent: "#1B2E8C",
   };
 }
@@ -389,6 +392,7 @@ function toSermonFromBroadcast(b: Broadcast): Sermon {
     summary: b.description,
     provider: "youtube",
     videoUrl: b.embedUrl,
+    language: b.language,
     accent: "#1B2E8C",
   };
 }
@@ -405,7 +409,8 @@ export function useServices(): Loadable<ServicesData> {
       const [streams, media] = await Promise.all([
         // The member's own church only, so another church's service never shows as theirs.
         getListOrEmpty("/api/livestream?mine=true"),
-        getListOrEmpty("/api/media/sermons"),
+        // Recordings from the member's church plus national ones.
+        getListOrEmpty("/api/media/sermons?mine=true"),
       ]);
       const broadcasts: Broadcast[] = streams.map((s) => ({
         id: str(s.id),
@@ -417,9 +422,15 @@ export function useServices(): Loadable<ServicesData> {
         thumbnailUrl: str(s.thumbnailUrl),
         scheduledAt: str(s.scheduledAt),
         status: str(s.status),
+        language: str(s.language),
       }));
-      const recorded = broadcasts.filter((b) => b.status === "ENDED" && b.embedUrl).map(toSermonFromBroadcast);
-      const sermons = [...media.map(toSermonFromMedia), ...recorded].sort((a, b) =>
+      const library = media.map(toSermonFromMedia);
+      // Ending a stream already adds it to the library, so skip those to avoid a duplicate card.
+      const inLibrary = new Set(library.map((s) => `${s.title}|${s.videoUrl}`));
+      const recorded = broadcasts
+        .filter((b) => b.status === "ENDED" && b.embedUrl && !inLibrary.has(`${b.title}|${b.embedUrl}`))
+        .map(toSermonFromBroadcast);
+      const sermons = [...library, ...recorded].sort((a, b) =>
         b.date.localeCompare(a.date)
       );
       return { broadcasts, sermons };

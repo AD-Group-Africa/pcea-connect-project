@@ -19,7 +19,11 @@ data class Sermon(
     var isLive: Boolean = false,
     val views: Long = 0,
     val duration: String = "",
-    val category: String = "SERMON"   // SERMON, PODCAST, WORSHIP, TESTIMONY
+    val category: String = "SERMON",  // SERMON, PODCAST, WORSHIP, TESTIMONY
+    /** Church that published it. Empty = national recording, visible to every member. */
+    val congregationId: String = "",
+    /** Service language, for example English, Kikuyu or Swahili. Empty if not given. */
+    val language: String = ""
 )
 
 @Entity @Table(name = "media_playlists")

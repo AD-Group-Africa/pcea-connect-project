@@ -184,7 +184,7 @@ class MemberLifecycleIntegrationTest : AbstractIntegrationTest() {
             """{"email":"child2${System.nanoTime()}@test.pcea","password":"ChildPass123!","fullName":"Other Kid"}""", other.token)
         assertOk(secondChild)
         val hijack = postRaw("/api/auth/children/$childId/approve", "", other.token)
-        check(hijack.statusCode == HttpStatus.BAD_REQUEST) { "expected 400 for foreign child, got ${hijack.statusCode}" }
+        check(hijack.statusCode == HttpStatus.FORBIDDEN) { "expected 403 for foreign child, got ${hijack.statusCode}" }
     }
 
     // ── Communion participation ────────────────────────────────────────────
@@ -245,6 +245,12 @@ class MemberLifecycleIntegrationTest : AbstractIntegrationTest() {
         val created = post("/api/media/playlists", """{"name":"Sunday Services"}""", mediaToken)
         assertOk(created)
         val playlistId = created.path("data").path("id").asText()
+
+        // A recording belongs to a church, so the media team member joins one first.
+        val body = """{"title":"Hope","description":"","preacher":"Rev. Maina","type":"YOUTUBE","videoUrl":"https://youtube.com/watch?v=x"}"""
+        val noChurch = postRaw("/api/media/sermons", body, mediaToken)
+        check(noChurch.statusCode == HttpStatus.BAD_REQUEST) { "recording without a church should be refused, got ${noChurch.statusCode}" }
+        joinCongregation(mediaUser.copy(token = mediaToken), createCongregation("Media Church ${System.nanoTime()}"))
 
         // MEDIA_TEAM can also create sermons (media capability, not just staff)
         val sermon = postRaw("/api/media/sermons",

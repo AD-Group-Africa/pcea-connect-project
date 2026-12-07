@@ -56,7 +56,7 @@ export default function LivePage() {
         title: b.title,
         date: b.scheduledAt.slice(0, 10),
         time: to12h(b.scheduledAt),
-        note: b.preacher,
+        note: [b.preacher, b.language].filter(Boolean).join(" · "),
       }))
     : UPCOMING;
   const nextLabel = realData
@@ -122,7 +122,9 @@ export default function LivePage() {
                       </p>
                     )}
                     <p className="mt-3 max-w-md font-display text-xl font-semibold text-white sm:text-2xl">
-                      {realData && liveNow ? liveNow.title : "No live broadcast is running"}
+                      {realData && liveNow
+                        ? [liveNow.title, liveNow.language].filter(Boolean).join(" · ")
+                        : "No live broadcast is running"}
                     </p>
                     <p className="mt-2 max-w-sm text-sm leading-relaxed text-white/60">
                       {realData
@@ -294,7 +296,7 @@ export default function LivePage() {
                   </div>
                   <div className="flex flex-1 flex-col p-4">
                     <p className="text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-royal">
-                      {s.series}
+                      {[s.series, s.language].filter(Boolean).join(" · ")}
                     </p>
                     <h3 className="mt-1.5 font-display text-base font-semibold leading-snug text-foreground">
                       {s.title}

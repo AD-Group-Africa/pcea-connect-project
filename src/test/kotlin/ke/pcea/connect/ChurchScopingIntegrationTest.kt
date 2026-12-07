@@ -145,6 +145,48 @@ class ChurchScopingIntegrationTest : AbstractIntegrationTest() {
         check(putRaw("/api/livestream/$streamId/go-live", "", b.staff.token).statusCode == HttpStatus.OK) { "own media team refused" }
     }
 
+    // ── Recordings and service language ──────────────────────────────
+
+    @Test
+    fun `recordings belong to a church, national ones reach everyone, and the language is kept`() {
+        val a = Church("Rec A"); val b = Church("Rec B")
+        val fromB = unique("B Kikuyu service")
+        val sermon = post("/api/media/sermons", """{"title":"$fromB","videoUrl":"https://youtu.be/abc","language":"Kikuyu",
+            "national":true}""", b.staff.token)
+        assertOk(sermon)
+        // A pastor cannot publish nationally; the recording stays with their church.
+        check(sermon.path("data").path("congregationId").asText() == b.id) { "recording not tied to its church: $sermon" }
+        check(sermon.path("data").path("language").asText() == "Kikuyu") { "language lost: $sermon" }
+
+        val national = unique("National service")
+        val nat = post("/api/media/sermons", """{"title":"$national","videoUrl":"https://youtu.be/xyz","national":true}""", admin().token)
+        assertOk(nat)
+        check(nat.path("data").path("congregationId").asText().isEmpty()) { "admin recording should be national: $nat" }
+
+        val seenByA = titles(get("/api/media/sermons?mine=true", a.member.token))
+        check(fromB !in seenByA && national in seenByA) { "church A saw: $seenByA" }
+        val seenByB = titles(get("/api/media/sermons?mine=true", b.member.token))
+        check(fromB in seenByB && national in seenByB) { "church B saw: $seenByB" }
+
+        // An ended stream becomes a recording of the same church, in the same language.
+        val streamTitle = unique("B English service")
+        val stream = post("/api/livestream", """{"title":"$streamTitle","scheduledAt":"2027-03-01T10:00:00",
+            "embedUrl":"https://www.youtube.com/embed/abc","language":"English"}""", b.staff.token)
+        assertOk(stream)
+        check(stream.path("data").path("language").asText() == "English") { "stream language lost: $stream" }
+        val streamId = stream.path("data").path("id").asText()
+        check(putRaw("/api/livestream/$streamId/go-live", "", b.staff.token).statusCode == HttpStatus.OK)
+        check(putRaw("/api/livestream/$streamId/end", "", b.staff.token).statusCode == HttpStatus.OK)
+
+        val recorded = get("/api/media/sermons?mine=true", b.member.token).path("data")
+            .firstOrNull { it.path("title").asText() == streamTitle }
+        checkNotNull(recorded) { "ended stream did not become a recording for church B" }
+        check(recorded.path("congregationId").asText() == b.id && recorded.path("language").asText() == "English") {
+            "recording lost its church or language: $recorded"
+        }
+        check(streamTitle !in titles(get("/api/media/sermons?mine=true", a.member.token))) { "church A saw church B's recording" }
+    }
+
     // ── Search ───────────────────────────────────────────────────────
 
     @Test
@@ -173,6 +215,19 @@ class ChurchScopingIntegrationTest : AbstractIntegrationTest() {
         check(!raw.contains("@test.pcea") && !raw.contains("0712345678")) { "search response contains email or phone" }
 
         check(getRaw("/api/search?q=a", a.member.token).statusCode == HttpStatus.BAD_REQUEST) { "one-letter search should be refused" }
+    }
+
+    // ── Another member's records ─────────────────────────────────────
+
+    @Test
+    fun `another member's records are refused with 403, not 400`() {
+        val a = registerUser(); val b = registerUser()
+        for (path in listOf("/api/members/${b.id}/profile", "/api/giving/contributions/${b.id}",
+                "/api/giving/statement/${b.id}", "/api/attendance/user/${b.id}")) {
+            val r = getRaw(path, a.token)
+            check(r.statusCode == HttpStatus.FORBIDDEN) { "$path: expected 403, got ${r.statusCode}" }
+            check(getRaw(path, b.token).statusCode == HttpStatus.OK) { "$path: owner refused" }
+        }
     }
 
     // ── Phase 2 endpoints ────────────────────────────────────────────

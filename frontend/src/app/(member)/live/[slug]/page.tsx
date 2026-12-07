@@ -98,6 +98,7 @@ export default function SermonPage() {
           <div className="mt-6">
             <div className="flex flex-wrap items-center gap-2">
               {sermon.series ? <Pill tone="royal">{sermon.series}</Pill> : null}
+              {sermon.language ? <Pill tone="royal">{sermon.language}</Pill> : null}
               {!realData ? <DemoTag label="Sample sermon" /> : null}
             </div>
             <h1 className="mt-3 font-display text-[1.9rem] font-semibold leading-[1.1] text-foreground sm:text-[2.4rem]">

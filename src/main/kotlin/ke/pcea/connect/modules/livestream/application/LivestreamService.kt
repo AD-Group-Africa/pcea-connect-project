@@ -41,7 +41,8 @@ class LivestreamService(
     private val youTube = YouTubeProvider()
 
     fun schedule(userId: String, title: String, description: String, preacher: String, scriptureRef: String,
-                 platform: StreamPlatform, embedUrl: String, thumbnailUrl: String, scheduledAt: LocalDateTime): Livestream {
+                 platform: StreamPlatform, embedUrl: String, thumbnailUrl: String, scheduledAt: LocalDateTime,
+                 language: String = ""): Livestream {
         val congregationId = congregationOf(userId)
             ?: if (isPlatformAdmin(userId)) "" else throw BusinessRuleException("Join a congregation before scheduling a stream")
         // If the user provides a YouTube watch URL, auto-convert to embed + extract thumbnail
@@ -53,7 +54,8 @@ class LivestreamService(
 
         val stream = Livestream(title = title, description = description, preacher = preacher,
             scriptureRef = scriptureRef, platform = platform, embedUrl = finalEmbed,
-            thumbnailUrl = finalThumb, scheduledAt = scheduledAt, congregationId = congregationId)
+            thumbnailUrl = finalThumb, scheduledAt = scheduledAt, congregationId = congregationId,
+            language = language.trim().take(40))
         return repo.save(stream)
     }
 
@@ -81,7 +83,10 @@ class LivestreamService(
             thumbnailUrl = stream.thumbnailUrl,
             publishedAt = stream.endedAt ?: LocalDateTime.now(),
             isLive = false,
-            category = "SERMON"
+            category = "SERMON",
+            // The recording belongs to the same church and keeps the service language.
+            congregationId = stream.congregationId,
+            language = stream.language
         )
         sermonRepo.save(sermon)
         return saved

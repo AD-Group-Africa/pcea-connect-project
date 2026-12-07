@@ -31,7 +31,7 @@ class AttendanceController(
         val record = service.getRecord(recordId)
         if (record.userId != auth.name) {
             if (!Roles.isStaff(auth.authorities.map { it.authority.removePrefix("ROLE_") }))
-                throw BusinessRuleException("Not authorized")
+                throw org.springframework.security.access.AccessDeniedException("Not authorized")
             tenant.requireStaffOf(auth.name, record.congregationId)
         }
     }
@@ -58,7 +58,7 @@ class AttendanceController(
     @GetMapping("/user/{userId}")
     fun getUserAttendance(auth: Authentication, @PathVariable userId: String): ResponseEntity<ApiResponse<List<AttendanceResponse>>> {
         if (userId != auth.name && !Roles.isStaff(auth.authorities.map { it.authority.removePrefix("ROLE_") })) {
-            throw BusinessRuleException("You are not authorized to view another member's attendance")
+            throw org.springframework.security.access.AccessDeniedException("You are not authorized to view another member's attendance")
         }
         return ResponseEntity.ok(ApiResponse.success(
             service.getAttendanceByUser(userId).map {

@@ -265,6 +265,8 @@ export interface Sermon {
   videoId?: string;
   /** Full embed or watch URL for sermons read from the API. */
   videoUrl?: string;
+  /** Service language, such as English or Kikuyu, when the church set one. */
+  language?: string;
   accent: string;
 }
 

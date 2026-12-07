@@ -20,5 +20,7 @@ data class Livestream(
     var endedAt: LocalDateTime? = null,
     /** Congregation that broadcasts the stream, derived from the person who scheduled it. */
     val congregationId: String = "",
+    /** Service language, for example English, Kikuyu or Swahili. */
+    val language: String = "",
     val createdAt: LocalDateTime = LocalDateTime.now()
 )

@@ -72,7 +72,7 @@ class AuthService(
     /** Guardian approval of their own child's account. */
     fun approveChild(guardianId: String, childId: String): User {
         val child = userRepo.findById(childId).orElseThrow { BusinessRuleException("Child account not found") }
-        if (child.guardianId != guardianId) throw BusinessRuleException("This child account belongs to another guardian")
+        if (child.guardianId != guardianId) throw org.springframework.security.access.AccessDeniedException("This child account belongs to another guardian")
         val approved = child.copy(guardianApproved = true)
         return userRepo.save(approved)
     }

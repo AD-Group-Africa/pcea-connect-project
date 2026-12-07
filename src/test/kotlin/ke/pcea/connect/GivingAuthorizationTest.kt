@@ -25,7 +25,7 @@ class GivingAuthorizationTest : AbstractIntegrationTest() {
 
         // B cannot see A's contributions
         val cross = getRaw("/api/giving/contributions/${memberA.id}", memberB.token)
-        check(cross.statusCode == HttpStatus.BAD_REQUEST || cross.statusCode == HttpStatus.FORBIDDEN) {
+        check(cross.statusCode == HttpStatus.FORBIDDEN) {
             "Expected denial, got ${cross.statusCode}: ${cross.body}"
         }
 

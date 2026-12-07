@@ -15,7 +15,7 @@ import java.time.LocalDateTime
 class LivestreamController(private val service: LivestreamService) {
 
     private fun Livestream.toResponse() = LivestreamResponse(id, title, description, preacher, scriptureRef,
-        platform.name, embedUrl, thumbnailUrl, scheduledAt.toString(), status.name, endedAt?.toString(), congregationId)
+        platform.name, embedUrl, thumbnailUrl, scheduledAt.toString(), status.name, endedAt?.toString(), congregationId, language)
 
     /**
      * Streams are public broadcasts, so the directory may list every church's
@@ -42,7 +42,7 @@ class LivestreamController(private val service: LivestreamService) {
     @PostMapping
     fun schedule(auth: Authentication, @RequestBody req: ScheduleRequest) = ResponseEntity.ok(ApiResponse.success(
         service.schedule(auth.name, req.title, req.description, req.preacher, req.scriptureRef,
-            req.platform, req.embedUrl, req.thumbnailUrl, LocalDateTime.parse(req.scheduledAt)).toResponse()))
+            req.platform, req.embedUrl, req.thumbnailUrl, LocalDateTime.parse(req.scheduledAt), req.language).toResponse()))
 
     @PreAuthorize(Roles.MEDIA_SPEL)
     @PutMapping("/{id}/go-live")

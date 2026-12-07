@@ -10,7 +10,8 @@ data class ScheduleRequest(
     val platform: StreamPlatform = StreamPlatform.YOUTUBE,
     val embedUrl: String = "",
     val thumbnailUrl: String = "",
-    val scheduledAt: String
+    val scheduledAt: String,
+    val language: String = ""
 )
 data class LivestreamResponse(
     val id: String, val title: String, val description: String,
@@ -18,5 +19,6 @@ data class LivestreamResponse(
     val embedUrl: String, val thumbnailUrl: String, val scheduledAt: String,
     val status: String, val endedAt: String?,
     /** Owning congregation, so the app can match a stream to its church. */
-    val congregationId: String = ""
+    val congregationId: String = "",
+    val language: String = ""
 )

@@ -334,14 +334,34 @@ Sections 18 to 26 cover roadmap tasks 2.1 to 2.7. The goal was that a newly regi
 
 **Files.** `SearchController.kt`, `CommunicationService.kt`, `CommunicationController.kt`, `Communication.kt`, `LivestreamService.kt`, `LivestreamController.kt`, `Livestream.kt`, `LivestreamDtos.kt`, `MinistryAuthorizationService.kt`, `MinistryController.kt`, `MinistryFeedController.kt`, `MembershipService.kt`, migration `V059__scope_content_to_congregation.sql`, `frontend/src/lib/pcea/directory.ts`, `frontend/scripts/seed-demo.mjs`, new test `ChurchScopingIntegrationTest.kt`
 
+## 28. Clear refusals, and recordings that belong to a church
+
+**Before.**
+
+- Asking for another member's attendance, giving, statement or profile, or another guardian's child account, was refused with 400 ("bad input"). The app could not tell a refusal from a typing mistake.
+- Sermons and recordings had no church. Every church's recordings appeared in every member's Live page as if they were their own church's.
+- There was no way to say which language a service was in. Churches such as PCEA Kikuyu Township stream an English service and a Kikuyu service, often on YouTube, and members could not tell them apart.
+
+**After.**
+
+- Those refusals return 403 ("not allowed"). Bad input still returns 400.
+- A recording belongs to the church of the person who publishes it. `GET /api/media/sermons?mine=true` returns the member's own church's recordings plus national ones, and the Live page uses it. Only a platform administrator can publish a national recording (`"national": true`). A media team member who has not joined a church cannot publish, because the recording would belong to no one.
+- Streams and recordings have an optional `language` field (up to 40 characters, free text so any language can be used). When a stream ends, the recording it creates keeps the stream's church and language.
+- The Live page shows the language next to the live service, the upcoming services and each recording, and on the recording's own page.
+- An ended stream no longer appears twice in the recordings list (once as the stream and once as the recording made from it).
+
+**Why.** A member should know whether they were refused or made a mistake, and should see their own church's services in the language they want.
+
+**Files.** `AttendanceController.kt`, `MembershipController.kt`, `GivingController.kt`, `AuthService.kt`, `Sermon.kt`, `Livestream.kt`, `MediaDtos.kt`, `LivestreamDtos.kt`, `MediaService.kt`, `MediaController.kt`, `LivestreamService.kt`, `LivestreamController.kt`, migration `V060__media_congregation_and_language.sql`, `frontend/src/lib/pcea/directory.ts`, `frontend/src/lib/pcea/data.ts`, `frontend/src/app/(member)/live/page.tsx`, `frontend/src/app/(member)/live/[slug]/page.tsx`. Tests: `ChurchScopingIntegrationTest.kt` (2 new tests), `MemberLifecycleIntegrationTest.kt`, `GivingAuthorizationTest.kt`
+
 ## Phase 3 verification so far
 
 | Check | Result |
 |---|---|
-| New tests (`ChurchScopingIntegrationTest`, 8 tests) | Pass |
-| Whole backend suite | 67 of 70. The 3 failures are the Bible tests that need network access |
+| New tests (`ChurchScopingIntegrationTest`, 10 tests) | Pass |
+| Whole backend suite | 69 of 72. The 3 failures are the Bible tests that need network access |
 | Live check with two churches on the running backend (30 checks) | 30 of 30 pass |
-| Migrations on PostgreSQL 16 | All 40 applied up to V059, schema validated, app started |
+| Migrations on PostgreSQL 16 | All 41 applied up to V060, schema validated, app started |
 | Frontend type check, lint, production build | Pass |
 | Grace's Live, Explore and Home pages | Her church only. Church B's live stream does not mark her church "Live" |
 
