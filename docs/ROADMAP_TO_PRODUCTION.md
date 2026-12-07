@@ -64,14 +64,14 @@ Details are in `docs/UI_UX_CHANGE_LOG.md`, sections 18 to 26.
 |---|---|---|
 | 3.1 ✓ | Return 400, not 500, for missing or invalid request parameters (`GlobalExceptionHandler`). Done in Phase 2. | 0.25 |
 | 3.2 ✓ | The Bible tests use a local stand-in for the Bible provider, so the suite passes offline and in CI. Change log section 29. | 0.5 |
-| 3.3 | Add a Playwright test for the signed-in journey (login, home, profile, giving simulation, sign out) next to the existing auth smoke test | 0.5 |
+| 3.3 ✓ | Playwright test of a new member's journey (register with a church, sign in, Home, profile edit, simulated gift, sign out), run in CI. It found and fixed four bugs. Change log section 31. | 0.5 |
 | 3.4 ✓ | `.github/workflows/ci-cd.yml` rewritten: runs the backend tests (including PostgreSQL migrations), frontend checks and Docker image builds on `main` and `Iyann`. Rehearsed locally; confirm the first run on GitHub. Change log section 30. | 0.5 |
 | 3.5 ✓ | Church isolation: a member only sees their own church's announcements, prayer requests, events, streams and ministry content, plus national notices and public information. Search no longer exposes contact details. Change log section 27. | 1 |
 | 3.6 ✓ | Tests: `ChurchScopingIntegrationTest`, 8 tests covering church isolation and the Phase 2 endpoints | 0.5 |
 | 3.7 ✓ | Refusals of another member's records (attendance, giving, profile, a child account) now return 403 instead of 400, so the app can tell "not allowed" from "bad input". Change log section 28. | 0.25 |
 | 3.8 ✓ | Recordings belong to a church, like streams, and every stream and recording can carry its service language (for example English or Kikuyu). Only a platform administrator publishes national recordings. Change log section 28. | 0.25 |
 
-Progress: everything except 3.3 done. Backend 72 of 72 with no internet access, plus the PostgreSQL migration test (73 in CI). All 41 migrations up to V060 verified on PostgreSQL 16.
+Progress: Phase 3 done. Backend 72 of 72 with no internet access, plus the PostgreSQL migration test (73 in CI). All 41 migrations up to V060 verified on PostgreSQL 16.
 
 **Exit check:** backend all green, Playwright suite green, CI green.
 

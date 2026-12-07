@@ -372,13 +372,14 @@ Sections 18 to 26 cover roadmap tasks 2.1 to 2.7. The goal was that a newly regi
 
 **Before.** The GitHub workflow last ran in September 2026 and failed in 9 seconds, because `gradlew` was missing from `main` (restored on this branch in section 26). It also skipped every test (`build -x test`), never checked the frontend, and only ran for `main`.
 
-**After.** The workflow runs on every push to `main` and `Iyann`, on pull requests into `main`, and by hand from the Actions tab. It has three jobs:
+**After.** The workflow runs on every push to `main` and `Iyann`, on pull requests into `main`, and by hand from the Actions tab. It has four jobs:
 
 | Job | What it does |
 |---|---|
 | Backend tests | All backend tests, plus `PostgresMigrationTest`, which applies every migration to a real PostgreSQL 16 in Docker and validates the schema. Test reports are uploaded when something fails. |
 | Frontend checks | `npm ci`, lint, type check, and the production build with demo mode off |
-| Docker images | Builds the backend and frontend images, after the two jobs above pass. Nothing is pushed or deployed. |
+| Browser test | Starts a throwaway backend (in-memory database), loads the demo churches, builds and starts the production frontend, and runs the Playwright member journey (section 31) |
+| Docker images | Builds the backend and frontend images, after the jobs above pass. Nothing is pushed or deployed. |
 
 Also:
 
@@ -390,6 +391,25 @@ Also:
 
 **Files.** `.github/workflows/ci-cd.yml`, `build.gradle.kts`
 
+## 31. Browser test of a member's journey, and what it found (3.3)
+
+**The test.** `frontend/e2e/member-journey.spec.ts` runs in a real browser against the production build and a real backend. A new member registers and picks a church, signs in, sees their own name and church on Home, opens their profile, edits their phone number (and checks it is still there after a reload), makes a simulated gift and opens its acknowledgement, then signs out and is sent back to sign in. It runs in CI (section 30) and passed 4 runs out of 4 here.
+
+The old smoke test (`auth-smoke.spec.ts`) was removed. It tested the dashboard and menus from before the redesign, so it failed on the first screen.
+
+**What it found, now fixed.**
+
+- **Registration showed sample churches.** The church list on the registration page came from the built-in sample data (8 churches, the first one already selected), even in the production build, and the choice was thrown away. It now lists the real churches, starts at "I will choose later", and the chosen church becomes the member's home church on their first sign-in.
+- **Pop-up windows ignored the Escape key** (edit details, gift acknowledgement, church join, ministry pledge). They now close with Escape, which keyboard and screen reader users rely on.
+- **Home could read "Welcome back, ."** for a moment while the member's name loaded. It now reads "Welcome back." until the name arrives.
+- **Visitors' browsers logged a 403 error** on Explore and registration, because the page asked for church details that need sign-in. Visitors now only request the public directory.
+
+**Running it yourself.** Backend on port 8090, `npm run seed`, the production frontend on port 3000, `npx playwright install chromium` once, then `npm run test:e2e`. The steps are at the top of `frontend/playwright.config.ts`.
+
+**Noticed, not changed yet.** The profile Settings tab still uses demonstration wording in the production build ("Session: Demo session", "Download a copy of what this demonstration holds"), and the header shows a disabled "Change demonstration role" button for signed-in members.
+
+**Files.** `frontend/e2e/member-journey.spec.ts` (new), `frontend/e2e/auth-smoke.spec.ts` (removed), `frontend/playwright.config.ts`, `frontend/src/app/(auth)/register/page.tsx`, `frontend/src/app/(auth)/login/page.tsx`, new `frontend/src/lib/pcea/pending-church.ts`, new `frontend/src/lib/pcea/use-escape.ts`, `frontend/src/app/(member)/page.tsx`, `profile/page.tsx`, `giving/page.tsx`, `explore/[slug]/page.tsx`, `ministries/[slug]/page.tsx`, `frontend/src/lib/pcea/directory.ts`, `.github/workflows/ci-cd.yml`
+
 ## Phase 3 verification so far
 
 | Check | Result |
@@ -399,6 +419,7 @@ Also:
 | Live check with two churches on the running backend (30 checks) | 30 of 30 pass |
 | Migrations on PostgreSQL 16 | All 41 applied up to V060, schema validated, app started |
 | Frontend type check, lint, production build | Pass |
+| Browser test of the member journey (production build) | Pass, 4 runs out of 4, and the CI job's steps rehearsed on a clean copy |
 | Grace's Live, Explore and Home pages | Her church only. Church B's live stream does not mark her church "Live" |
 
 ---

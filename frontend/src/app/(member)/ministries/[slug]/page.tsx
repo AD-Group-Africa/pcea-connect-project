@@ -21,6 +21,7 @@ import { apiErrorMessage } from "@/lib/api";
 import { ANNOUNCEMENTS, EVENTS, formatDate } from "@/lib/pcea/data";
 import { requestToJoinMinistry, useMinistry, useMinistryDetail } from "@/lib/pcea/directory";
 import { usePceaSession } from "@/lib/pcea/session";
+import { useEscapeToClose } from "@/lib/pcea/use-escape";
 
 export default function MinistryPage() {
   const params = useParams<{ slug: string }>();
@@ -31,6 +32,7 @@ export default function MinistryPage() {
   const [sending, setSending] = useState(false);
   const { data: detail } = useMinistryDetail(realData ? ministry?.apiId : undefined, version);
   const [pledgeOpen, setPledgeOpen] = useState(false);
+  useEscapeToClose(pledgeOpen, () => setPledgeOpen(false));
   const [pledges, setPledges] = useState<{ item: string; quantity: number }[]>([]);
   const [selectedItem, setSelectedItem] = useState("");
   const [quantity, setQuantity] = useState("1");

@@ -22,6 +22,7 @@ import api, { apiErrorMessage } from "@/lib/api";
 import { EVENTS, MINISTRIES, formatDate } from "@/lib/pcea/data";
 import { invalidateDirectory, useChurch, useMinistries } from "@/lib/pcea/directory";
 import { notifyAuthChanged, usePceaSession } from "@/lib/pcea/session";
+import { useEscapeToClose } from "@/lib/pcea/use-escape";
 
 export default function ChurchProfilePage() {
   const params = useParams<{ slug: string }>();
@@ -39,6 +40,7 @@ export default function ChurchProfilePage() {
   } = usePceaSession();
   const [joining, setJoining] = useState(false);
   const [open, setOpen] = useState(false);
+  useEscapeToClose(open, () => setOpen(false));
   const [sent, setSent] = useState(false);
   const [form, setForm] = useState({ name: "", phone: "", email: "", note: "" });
   const [error, setError] = useState("");

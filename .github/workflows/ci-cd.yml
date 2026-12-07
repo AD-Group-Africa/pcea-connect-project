@@ -69,11 +69,78 @@ jobs:
           NEXT_PUBLIC_DEMO_MODE: "false"
           NEXT_TELEMETRY_DISABLED: "1"
 
+  e2e:
+    name: Browser test (member journey)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          java-version: "21"
+          distribution: "temurin"
+          cache: gradle
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Build backend
+        run: ./gradlew bootJar -x test --no-daemon
+      # Throwaway backend: in-memory database, a random signing key, no rate limit
+      # (the seed script and the test sign in many times from one address).
+      - name: Start backend
+        run: |
+          export JWT_SECRET="$(openssl rand -hex 32)"
+          export APP_BOOTSTRAP_ADMIN_EMAIL=pcea-admin@demo.local
+          nohup java -jar build/libs/PCEA-Connect-0.0.1-SNAPSHOT.jar --server.port=8090 \
+            "--spring.datasource.url=jdbc:h2:mem:pceaconnect;DB_CLOSE_DELAY=-1" \
+            --spring.datasource.driver-class-name=org.h2.Driver --spring.datasource.username=sa \
+            --spring.jpa.hibernate.ddl-auto=update --spring.flyway.enabled=false \
+            --security.rate-limit.enabled=false > backend.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:8090/api/health > /dev/null && exit 0; sleep 2; done
+          cat backend.log; exit 1
+      - name: Install frontend
+        working-directory: frontend
+        run: npm ci
+      - name: Load demo churches
+        working-directory: frontend
+        run: npm run seed
+      - name: Build and start frontend (production build)
+        working-directory: frontend
+        env:
+          NEXT_PUBLIC_DEMO_MODE: "false"
+          NEXT_PUBLIC_API_URL: http://localhost:8090
+        run: |
+          npm run build
+          nohup npx next start -p 3000 > ../frontend.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:3000/login > /dev/null && exit 0; sleep 2; done
+          cat ../frontend.log; exit 1
+      - name: Install browser
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+      - name: Run browser test
+        working-directory: frontend
+        run: npx playwright test
+      - name: Upload report and logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-report
+          path: |
+            frontend/playwright-report
+            frontend/test-results
+            backend.log
+            frontend.log
+          retention-days: 7
+
   docker:
     name: Docker images
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    needs: [backend, frontend]
+    needs: [backend, frontend, e2e]
     steps:
       - uses: actions/checkout@v7
       - name: Build backend image

@@ -122,7 +122,8 @@ function toChurch(loc: Json, congregation: Json | undefined, organisations: stri
 async function loadChurches(signedIn: boolean): Promise<Church[]> {
   const [locations, congregations, ministries, streams] = await Promise.all([
     getList("/api/locator"),
-    getListOrEmpty("/api/church/congregations"),
+    // The congregation details need sign-in; visitors get the public directory only.
+    signedIn ? getListOrEmpty("/api/church/congregations") : Promise.resolve([]),
     signedIn ? getListOrEmpty("/api/ministries") : Promise.resolve([]),
     signedIn ? getListOrEmpty("/api/livestream") : Promise.resolve([]),
   ]);

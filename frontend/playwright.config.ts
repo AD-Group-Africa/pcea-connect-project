@@ -1,35 +1,32 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * E2E smoke tests for PCEA Connect.
+ * Browser tests for PCEA Connect (e2e/).
  *
- * Prerequisites (see ../.freebuff/run.md):
- *  1. Backend running with the in-memory dev profile:
- *     .freebuff/start-backend.ps1 — boots ./gradlew.bat bootRun with
- *     --spring.profiles.active=local --spring.flyway.enabled=false and
- *     --server.port=8090 (this machine's WSL portproxy holds 0.0.0.0:8080;
- *     Apache httpd holds 8081). Flyway is disabled because its Postgres-only
- *     migrations do not run on H2 — Hibernate ddl-auto builds the schema.
- *  2. Frontend dev server running on :3000 pointed at that backend:
- *     .freebuff/start-dev.ps1 -ApiUrl http://localhost:8090
+ * They need the backend and the frontend running, with demo churches loaded:
+ *  1. Backend on http://localhost:8090 (see the README or docs/ROADMAP_TO_PRODUCTION.md).
+ *  2. `npm run seed` once per fresh backend.
+ *  3. The frontend on http://localhost:3000, ideally the production build:
+ *     NEXT_PUBLIC_DEMO_MODE=false npm run build && npm start
+ *  4. `npx playwright install chromium` once, then `npm run test:e2e`.
  *
- * Uses the system-installed Google Chrome via channel: "chrome", so no
- * `npx playwright install` browser download is required.
+ * E2E_BASE_URL changes the frontend address. PW_CHROMIUM_PATH points at an
+ * already installed Chromium instead of Playwright's own download.
  */
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: false,
-  workers: 1, // the smoke test registers a fresh user; keep runs serial
-  retries: 0,
-  timeout: 90_000, // dev-mode on-demand compilation of first routes can be slow
+  workers: 1, // each test registers a fresh user; keep runs serial
+  retries: process.env.CI ? 1 : 0,
+  timeout: 90_000,
   expect: { timeout: 15_000 },
-  reporter: [["list"]],
+  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : [["list"]],
   use: {
     baseURL: process.env.E2E_BASE_URL || "http://localhost:3000",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
-    channel: "chrome",
     viewport: { width: 1280, height: 800 },
+    launchOptions: process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {},
   },
-  projects: [{ name: "auth-smoke", use: { ...devices["Desktop Chrome"] } }],
+  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
 });

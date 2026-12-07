@@ -6,13 +6,17 @@ import { useRouter } from "next/navigation";
 import { AlertCircle, CheckCircle2, Eye, EyeOff } from "lucide-react";
 import api from "@/lib/api";
 import { DEMO_MODE } from "@/lib/pcea/demo-mode";
-import { CHURCHES } from "@/lib/pcea/data";
+import { useChurches } from "@/lib/pcea/directory";
+import { savePendingChurch } from "@/lib/pcea/pending-church";
 
 const FIELD =
   "h-11 w-full rounded-lg border border-input bg-card px-3 text-sm focus:border-royal focus:outline-none focus:ring-3 focus:ring-royal/15";
 
 export default function RegisterPage() {
   const router = useRouter();
+  // The real church directory (sample churches only in demo mode).
+  const { data: churches } = useChurches();
+  const joinable = churches.filter((c) => c.congregationId);
   const [form, setForm] = useState({
     firstName: "",
     lastName: "",
@@ -20,7 +24,7 @@ export default function RegisterPage() {
     phone: "",
     password: "",
     confirm: "",
-    church: CHURCHES[0].slug,
+    church: "",
     terms: false,
   });
   const [showPassword, setShowPassword] = useState(false);
@@ -69,6 +73,7 @@ export default function RegisterPage() {
         fullName: `${form.firstName} ${form.lastName}`.trim(),
       });
       if (res.data?.success) {
+        savePendingChurch(form.email, form.church);
         setSuccess("Account created. Check your email to verify, then sign in.");
         setTimeout(() => router.push("/login"), 2200);
       } else {
@@ -185,14 +190,16 @@ export default function RegisterPage() {
               onChange={(e) => set("church", e.target.value)}
               className={FIELD}
             >
-              {CHURCHES.map((c) => (
-                <option key={c.slug} value={c.slug}>
-                  {c.name} — {c.town}
+              <option value="">I will choose later</option>
+              {joinable.map((c) => (
+                <option key={c.slug} value={c.congregationId}>
+                  {c.town ? `${c.name}, ${c.town}` : c.name}
                 </option>
               ))}
             </select>
             <p className="mt-1 text-[0.65rem] text-muted-foreground">
-              Used to route your membership request. It does not grant membership.
+              Becomes your home church when you first sign in. Full membership is confirmed by the parish. You can
+              also choose later from Explore.
             </p>
           </div>
 

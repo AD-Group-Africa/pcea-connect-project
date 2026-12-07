@@ -179,7 +179,7 @@ export default function HomePage() {
             {homeChurch ? `Your home parish${homeChurch.town ? ` · ${homeChurch.town}` : ""}` : "Welcome"}
           </p>
           <h1 className="font-display text-[1.9rem] font-semibold leading-[1.08] text-foreground sm:text-[2.6rem]">
-            Welcome back, {member.fullName.split(" ")[0]}.
+            {member.fullName.trim() ? `Welcome back, ${member.fullName.trim().split(" ")[0]}.` : "Welcome back."}
           </h1>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-[0.95rem]">
             {homeChurch

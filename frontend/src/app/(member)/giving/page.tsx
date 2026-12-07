@@ -27,6 +27,7 @@ import {
 import { useChurches } from "@/lib/pcea/directory";
 import { usePceaSession, type GivingRecord } from "@/lib/pcea/session";
 import api, { apiErrorMessage } from "@/lib/api";
+import { useEscapeToClose } from "@/lib/pcea/use-escape";
 
 const PRESETS = [500, 1000, 2500, 5000, 10000];
 
@@ -61,6 +62,7 @@ export default function GivingPage() {
   const [appealCode, setAppealCode] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [receipt, setReceipt] = useState<GivingRecord | null>(null);
+  useEscapeToClose(receipt !== null, () => setReceipt(null));
   const [lastRecord, setLastRecord] = useState<GivingRecord | null>(null);
   const [submitting, setSubmitting] = useState(false);
 

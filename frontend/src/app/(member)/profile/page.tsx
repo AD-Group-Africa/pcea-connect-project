@@ -25,6 +25,7 @@ import api, { apiErrorMessage } from "@/lib/api";
 import { ROLES, formatDate, formatKes } from "@/lib/pcea/data";
 import { usePceaSession } from "@/lib/pcea/session";
 import { useHomeChurch } from "@/lib/pcea/directory";
+import { useEscapeToClose } from "@/lib/pcea/use-escape";
 
 type Tab = "overview" | "membership" | "giving" | "settings";
 
@@ -91,6 +92,7 @@ export default function ProfilePage() {
   const roleDef = ROLES.find((r) => r.id === role) ?? ROLES[1];
   const [tab, setTab] = useState<Tab>("overview");
   const [editing, setEditing] = useState(false);
+  useEscapeToClose(editing, () => setEditing(false));
   const [profile, setProfile] = useState({
     name: member.fullName,
     email: member.email,

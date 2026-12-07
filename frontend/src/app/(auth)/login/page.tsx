@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AlertCircle, ArrowRight, Eye, EyeOff, Lock, Mail, Smartphone } from "lucide-react";
 import { notifyAuthChanged } from "@/lib/pcea/session";
+import { applyPendingChurch } from "@/lib/pcea/pending-church";
 import api from "@/lib/api";
 import { DEMO_MODE } from "@/lib/pcea/demo-mode";
 
@@ -39,6 +40,8 @@ export default function LoginPage() {
           "user",
           JSON.stringify({ id: data.userId, name: data.fullName || email.split("@")[0] })
         );
+        // A church chosen while registering becomes the home church on first sign-in.
+        await applyPendingChurch(email);
         notifyAuthChanged();
         // Return to the page that asked for sign-in; only same-site paths are accepted.
         const next = new URLSearchParams(window.location.search).get("next") ?? "";
