@@ -21,6 +21,7 @@ import {
   type PceaRole,
 } from "./data";
 import api from "@/lib/api";
+import { DEMO_MODE } from "./demo-mode";
 import { loadLiveData, type LiveData, type LiveNotification } from "./live";
 
 /**
@@ -88,6 +89,12 @@ interface SessionValue {
   authenticated: boolean;
   /** True once the signed-in member's real data has loaded from the API. */
   live: boolean;
+  /**
+   * True when screens must read the API instead of the built-in sample content:
+   * always in production builds (NEXT_PUBLIC_DEMO_MODE=false), and for any
+   * signed-in member in demo builds.
+   */
+  realData: boolean;
   /** Raw office codes from the server (MEMBER, ELDER, SUPER_ADMIN...). Empty in demo mode. */
   offices: string[];
   announcements: Announcement[];
@@ -110,6 +117,21 @@ interface SessionValue {
 }
 
 const SessionContext = createContext<SessionValue | null>(null);
+
+/** Placeholder while a production session has no signed-in member (or is still loading). */
+const EMPTY_MEMBER: MemberProfile = {
+  fullName: "",
+  memberNumber: "",
+  accountStatus: "demo-session",
+  membershipStatus: "pending",
+  homeChurch: "",
+  parish: "",
+  fellowshipGroups: [],
+  ministries: [],
+  email: "",
+  phone: "",
+  joined: "",
+};
 
 const seedGiving: GivingRecord[] = [
   {
@@ -306,17 +328,19 @@ export function PceaSessionProvider({ children }: { children: React.ReactNode })
       ready,
       authenticated,
       live,
+      realData: authenticated || !DEMO_MODE,
       offices: liveData?.offices ?? [],
-      announcements: live ? liveData!.announcements : ANNOUNCEMENTS,
-      events: live ? liveData!.events : EVENTS,
-      notifications: live ? liveData!.notifications : NOTIFICATIONS,
+      // Outside demo mode nothing falls back to sample content.
+      announcements: live ? liveData!.announcements : DEMO_MODE ? ANNOUNCEMENTS : [],
+      events: live ? liveData!.events : DEMO_MODE ? EVENTS : [],
+      notifications: live ? liveData!.notifications : DEMO_MODE ? NOTIFICATIONS : [],
       credential: liveData?.credential ?? null,
-      member: live ? liveData!.member : MEMBER,
+      member: live ? liveData!.member : DEMO_MODE ? MEMBER : EMPTY_MEMBER,
       role: live ? liveData!.role : authenticated ? "MEMBER" : state.role,
       setRole,
       homeChurch,
       setHomeChurch,
-      giving: live ? liveData!.giving : state.giving,
+      giving: live ? liveData!.giving : DEMO_MODE ? state.giving : [],
       addGiving,
       readNotifications: state.readNotifications,
       markNotificationRead,

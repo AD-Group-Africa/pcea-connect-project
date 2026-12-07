@@ -5,7 +5,9 @@ import { useMemo, useState } from "react";
 import { MapPin, Navigation, Radio, Search, SlidersHorizontal, X } from "lucide-react";
 import { toast } from "sonner";
 import { DemoTag, PageHeader, Pill } from "@/components/pcea/kit";
-import { CHURCHES, type Church } from "@/lib/pcea/data";
+import type { Church } from "@/lib/pcea/data";
+import { useChurches } from "@/lib/pcea/directory";
+import { usePceaSession } from "@/lib/pcea/session";
 
 function distanceKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
   const R = 6371;
@@ -24,15 +26,17 @@ export default function ExplorePage() {
   const [liveOnly, setLiveOnly] = useState(false);
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [locating, setLocating] = useState(false);
+  const { data: churches, loading, error } = useChurches();
+  const { realData } = usePceaSession();
 
   const counties = useMemo(
-    () => ["All", ...Array.from(new Set(CHURCHES.map((c) => c.county))).sort()],
-    []
+    () => ["All", ...Array.from(new Set(churches.map((c) => c.county).filter(Boolean))).sort()],
+    [churches]
   );
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    let list: (Church & { distance?: number })[] = CHURCHES.filter((c) => {
+    let list: (Church & { distance?: number })[] = churches.filter((c) => {
       const matchesQuery =
         !q ||
         [c.name, c.parish, c.town, c.county, c.presbytery, ...c.organisations]
@@ -49,7 +53,7 @@ export default function ExplorePage() {
         .sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0));
     }
     return list;
-  }, [query, county, liveOnly, coords]);
+  }, [churches, query, county, liveOnly, coords]);
 
   const findNearMe = () => {
     if (!("geolocation" in navigator)) {
@@ -113,7 +117,7 @@ export default function ExplorePage() {
           <span className="flex items-center gap-1.5 text-[0.7rem] font-medium text-muted-foreground">
             <SlidersHorizontal className="size-3.5" aria-hidden="true" /> Filter
           </span>
-          {counties.map((c) => (
+          {counties.length > 1 && counties.map((c) => (
             <button
               key={c}
               type="button"
@@ -164,12 +168,34 @@ export default function ExplorePage() {
             {county !== "All" ? ` in ${county}` : " across Kenya"}
             {coords ? " · sorted by distance" : ""}
           </p>
-          <div className="flex items-center gap-2">
-            <DemoTag label="Directory is sample data" />
-          </div>
+          {!realData ? (
+            <div className="flex items-center gap-2">
+              <DemoTag label="Directory is sample data" />
+            </div>
+          ) : null}
         </div>
 
-        {results.length === 0 ? (
+        {loading ? (
+          <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-busy="true" aria-label="Loading churches">
+            {[0, 1, 2].map((i) => (
+              <li key={i} className="h-64 animate-pulse rounded-2xl border border-border bg-muted/60" />
+            ))}
+          </ul>
+        ) : error ? (
+          <div className="surface px-6 py-14 text-center">
+            <p className="font-display text-xl font-semibold text-foreground">The directory could not be loaded</p>
+            <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
+              Check your connection and try again in a moment.
+            </p>
+          </div>
+        ) : churches.length === 0 ? (
+          <div className="surface px-6 py-14 text-center">
+            <p className="font-display text-xl font-semibold text-foreground">No churches listed yet</p>
+            <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
+              Churches appear here once the parish office adds them to the directory.
+            </p>
+          </div>
+        ) : results.length === 0 ? (
           <div className="surface px-6 py-14 text-center">
             <p className="font-display text-xl font-semibold text-foreground">No churches match that search</p>
             <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
@@ -204,7 +230,7 @@ export default function ExplorePage() {
                     <p className="font-display text-lg font-semibold leading-snug text-white">
                       {church.name}
                     </p>
-                    <p className="mt-1 text-xs text-white/70">{church.parish}</p>
+                    {church.parish ? <p className="mt-1 text-xs text-white/70">{church.parish}</p> : null}
                     {church.live !== "offline" ? (
                       <span className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[0.6rem] font-bold uppercase tracking-[0.08em] text-flame-red">
                         <Radio className="size-3" aria-hidden="true" />
@@ -215,23 +241,27 @@ export default function ExplorePage() {
 
                   <div className="flex flex-1 flex-col p-5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Pill>{church.presbytery}</Pill>
+                      {church.presbytery ? <Pill>{church.presbytery}</Pill> : null}
                       {coords && church.distance != null ? (
                         <Pill tone="royal">{church.distance.toFixed(1)} km away</Pill>
                       ) : null}
                     </div>
 
-                    <p className="mt-3 flex items-start gap-1.5 text-sm text-muted-foreground">
-                      <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                      {church.address}, {church.town}
-                    </p>
+                    {church.address || church.town ? (
+                      <p className="mt-3 flex items-start gap-1.5 text-sm text-muted-foreground">
+                        <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                        {[church.address, church.town].filter(Boolean).join(", ")}
+                      </p>
+                    ) : null}
 
-                    <p className="mt-2 text-sm text-muted-foreground">
-                      <span className="font-medium text-foreground">
-                        {church.serviceTimes[0]?.day} {church.serviceTimes[0]?.time}
-                      </span>{" "}
-                      · {church.serviceTimes[0]?.label}
-                    </p>
+                    {church.serviceTimes[0] ? (
+                      <p className="mt-2 text-sm text-muted-foreground">
+                        <span className="font-medium text-foreground">
+                          {church.serviceTimes[0].day} {church.serviceTimes[0].time}
+                        </span>
+                        {church.serviceTimes[0].label ? ` · ${church.serviceTimes[0].label}` : ""}
+                      </p>
+                    ) : null}
 
                     <div className="mt-3 flex flex-wrap gap-1.5">
                       {church.organisations.slice(0, 3).map((o) => (

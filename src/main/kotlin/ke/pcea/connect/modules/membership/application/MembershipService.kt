@@ -13,15 +13,31 @@ class MembershipService(
     private val profileRepo: MemberProfileRepository,
     private val userRepo: UserRepository
 ) {
+    /**
+     * A member who has never saved their profile gets an empty one instead of an
+     * error, so the profile screen can open and be filled in. Nothing is written
+     * until the member saves.
+     */
+    @Transactional(readOnly = true)
     fun getProfile(userId: String): MemberProfile {
-        return profileRepo.findById(userId).orElseThrow { BusinessRuleException("Profile not found") }
+        if (!userRepo.existsById(userId)) throw BusinessRuleException("Member not found")
+        return profileRepo.findById(userId).orElseGet { MemberProfile(userId = userId) }
     }
 
-    fun updateProfile(userId: String, updated: MemberProfile): MemberProfile {
+    /**
+     * @param canChangeStatus only church staff may change `active` and `memberStatus`;
+     * a member editing their own profile keeps the values already on record.
+     */
+    fun updateProfile(userId: String, updated: MemberProfile, canChangeStatus: Boolean = true): MemberProfile {
         // Upsert: the directory bootstrap creates the row on first staff listing, but a
         // member may also complete their profile before that ever happens (or in a fresh
         // database). First save creates the row, later saves update it.
-        val existing = profileRepo.findById(userId).orElseGet { MemberProfile(userId = userId) }
+        val existing = profileRepo.findById(userId).orElseGet {
+            // The profile shares its id with the user (@MapsId), so a new row must be
+            // linked to the user entity or Hibernate cannot assign the id.
+            val user = userRepo.findById(userId).orElseThrow { BusinessRuleException("Member not found") }
+            MemberProfile(userId = userId, user = user)
+        }
         // Copy all updatable fields
         existing.gender = updated.gender
         existing.dateOfBirth = updated.dateOfBirth
@@ -43,8 +59,10 @@ class MembershipService(
         existing.city = updated.city
         existing.postalCode = updated.postalCode
         existing.country = updated.country
-        existing.active = updated.active
-        existing.memberStatus = updated.memberStatus
+        if (canChangeStatus) {
+            existing.active = updated.active
+            existing.memberStatus = updated.memberStatus
+        }
         return profileRepo.save(existing)
     }
 

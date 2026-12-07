@@ -3,9 +3,14 @@
 import Link from "next/link";
 import { ArrowRight, Layers, Users } from "lucide-react";
 import { DemoTag, PageHeader, Pill } from "@/components/pcea/kit";
-import { MINISTRIES } from "@/lib/pcea/data";
+import { useMinistries } from "@/lib/pcea/directory";
+import { usePceaSession } from "@/lib/pcea/session";
 
 export default function MinistriesPage() {
+  const { data: ministries, loading, error } = useMinistries();
+  const { realData, authenticated, member } = usePceaSession();
+  const joined = new Set(realData ? member.ministries.map((n) => n.toLowerCase()) : []);
+
   return (
     <>
       <PageHeader
@@ -14,7 +19,7 @@ export default function MinistriesPage() {
         description="PCMF, the Women's Guild, Youth and the other PCEA organisations each keep their own identity, calendar and membership — while remaining unmistakably part of the Church."
       >
         <div className="flex flex-wrap items-center gap-2">
-          <DemoTag label="Sample ministry content" />
+          {!realData ? <DemoTag label="Sample ministry content" /> : null}
           <Pill tone="royal">
             <Layers className="size-3" aria-hidden="true" /> Reusable ministry module
           </Pill>
@@ -22,8 +27,37 @@ export default function MinistriesPage() {
       </PageHeader>
 
       <div className="pcea-container py-8">
+        {loading ? (
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Loading ministries">
+            {[0, 1, 2].map((i) => (
+              <li key={i} className="h-60 animate-pulse rounded-2xl border border-border bg-muted/60" />
+            ))}
+          </ul>
+        ) : error || ministries.length === 0 ? (
+          <div className="surface px-6 py-14 text-center">
+            <p className="font-display text-xl font-semibold text-foreground">
+              {error
+                ? "Ministries could not be loaded"
+                : !authenticated
+                  ? "Sign in to see your church's ministries"
+                  : "No ministries listed yet"}
+            </p>
+            <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
+              {error
+                ? "Check your connection and try again in a moment."
+                : !authenticated
+                  ? "Each congregation lists its own fellowships for its members."
+                  : "Ministries appear here once your church office adds them."}
+            </p>
+            {!error && !authenticated ? (
+              <Link href="/login" className="mt-4 inline-block text-sm font-medium text-royal hover:underline">
+                Sign in
+              </Link>
+            ) : null}
+          </div>
+        ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {MINISTRIES.map((m) => (
+          {ministries.map((m) => (
             <li key={m.id}>
               <Link
                 href={`/ministries/${m.slug}`}
@@ -60,11 +94,16 @@ export default function MinistriesPage() {
                   </div>
                 </div>
                 <div className="flex flex-1 flex-col p-5">
-                  <p className="text-sm leading-relaxed text-muted-foreground">{m.tagline}</p>
-                  <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
-                    <Users className="size-3.5" aria-hidden="true" /> {m.members}
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">{m.meeting}</p>
+                  {joined.has(m.name.toLowerCase()) ? (
+                    <Pill tone="success" className="mb-2 w-fit">You are a member</Pill>
+                  ) : null}
+                  <p className="text-sm leading-relaxed text-muted-foreground">{m.tagline || m.description}</p>
+                  {m.members ? (
+                    <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <Users className="size-3.5" aria-hidden="true" /> {m.members}
+                    </p>
+                  ) : null}
+                  {m.meeting ? <p className="mt-1 text-xs text-muted-foreground">{m.meeting}</p> : null}
                   <span
                     className="mt-auto flex items-center gap-1 pt-4 text-sm font-medium"
                     style={{ color: m.colour }}
@@ -76,6 +115,7 @@ export default function MinistriesPage() {
             </li>
           ))}
         </ul>
+        )}
 
         <div className="surface-ivory mt-8 p-6">
           <h2 className="font-display text-lg font-semibold text-foreground">

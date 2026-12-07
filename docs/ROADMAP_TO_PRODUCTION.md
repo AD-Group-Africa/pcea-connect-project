@@ -13,7 +13,7 @@ Effort is in working days for one developer. "Done" means built, tested and docu
 |---|---|
 | Backend (Kotlin, Spring Boot, 25 modules) | Runs. Migrations verified on PostgreSQL 16. 59 of 62 tests pass (3 need network access). |
 | Frontend design | One ivory design on all pages, dark mode, responsive from 375px to 1440px |
-| Member screens on real data | Home, Profile, Smart Card, notifications and header done. Explore, Ministries, Live and Giving's church list still use built-in sample content. |
+| Member screens on real data | All member screens read the API. Production builds (`NEXT_PUBLIC_DEMO_MODE=false`) show no sample content. |
 | Login | Email and password work end to end. Google, phone OTP and two-factor are shown as "Prepared". |
 | Deployment | Production Docker Compose and nginx config exist. Build script fixed. Never run on a real server. |
 | Payments | Simulation mode works. Live M-Pesa needs Daraja credentials (out of scope here). |
@@ -34,28 +34,40 @@ Details are in `docs/UI_UX_CHANGE_LOG.md`.
 - [x] Docker build blockers fixed (`gradlew`, `.dockerignore`)
 - [x] Migrations verified on PostgreSQL 16 in production mode
 
-## Phase 2: Finish real data on the remaining screens (3 to 4 days)
+## Phase 2: Finish real data on the remaining screens (done)
+
+Details are in `docs/UI_UX_CHANGE_LOG.md`, sections 18 to 26.
 
 | # | Task | Effort | Depends on |
 |---|---|---|---|
-| 2.1 | Fix `GET /api/church/congregations` (500 without `parishId`), add a public list endpoint for the directory | 0.5 | |
-| 2.2 | Explore (church directory and church pages) from the API instead of the built-in list | 1 | 2.1 |
-| 2.3 | Ministries: list, "my ministries", join requests and ministry pages from `/api/ministries/*` | 1 | |
-| 2.4 | Live: streams and sermons from `/api/livestream` and `/api/media/sermons`, empty states when none | 0.5 | |
-| 2.5 | Giving: church picker from the API; history already live | 0.5 | 2.1 |
-| 2.6 | Profile editing saves through `PUT /api/members/{id}/profile`; create the profile on first read (currently returns "Profile not found") | 0.5 | |
-| 2.7 | A build flag `NEXT_PUBLIC_DEMO_MODE` so production builds never show the demo session or role switcher | 0.5 | |
+| 2.1 ✓ | Fix `GET /api/church/congregations` (500 without `parishId`), add a public list endpoint for the directory | 0.5 | |
+| 2.2 ✓ | Explore (church directory and church pages) from the API instead of the built-in list | 1 | 2.1 |
+| 2.3 ✓ | Ministries: list, "my ministries", join requests and ministry pages from `/api/ministries/*` | 1 | |
+| 2.4 ✓ | Live: streams and sermons from `/api/livestream` and `/api/media/sermons`, empty states when none | 0.5 | |
+| 2.5 ✓ | Giving: church picker from the API; history already live | 0.5 | 2.1 |
+| 2.6 ✓ | Profile editing saves through `PUT /api/members/{id}/profile`; create the profile on first read (currently returns "Profile not found") | 0.5 | |
+| 2.7 ✓ | A build flag `NEXT_PUBLIC_DEMO_MODE` so production builds never show the demo session or role switcher | 0.5 | |
 
 **Exit check:** a newly registered member sees no sample content anywhere; the automated sweep passes.
+
+**Result:** met. In a production build a new member and a signed-out visitor were checked on 20 pages (desktop light, phone dark): no sample content, no role switcher, no demo strip, no script errors, no sideways overflow. Personal pages (Profile, Smart Card, Giving) send signed-out visitors to the login page. Backend 59 of 62 (the same 3 Bible tests that need network).
+
+**Open questions for review:**
+
+1. Joining a congregation is instant (`PUT /api/members/me/congregation`). Should it need parish approval, like ministry join requests do?
+2. Announcements are not filtered by congregation for members. Church-wide notices are fine, but parish notices should only reach that parish. See 3.5.
+3. Giving still goes through the payment simulation in real mode. The screens say so. Live M-Pesa is Phase 4 and 7.
 
 ## Phase 3: Backend correctness and tests (1 to 2 days)
 
 | # | Task | Effort |
 |---|---|---|
-| 3.1 | Return 400, not 500, for missing or invalid request parameters (`GlobalExceptionHandler`) | 0.25 |
+| 3.1 ✓ | Return 400, not 500, for missing or invalid request parameters (`GlobalExceptionHandler`). Done in Phase 2. | 0.25 |
 | 3.2 | Mock the Bible provider in `BibleIntegrationTest` so the suite passes offline and in CI | 0.5 |
 | 3.3 | Add a Playwright test for the signed-in journey (login, home, profile, giving simulation, sign out) next to the existing auth smoke test | 0.5 |
 | 3.4 | Run `.github/workflows/ci-cd.yml` on the branch and fix anything it reports | 0.5 |
+| 3.5 | Scope member announcements to their congregation plus church-wide notices (`targetScope`) | 0.25 |
+| 3.6 | Tests for the Phase 2 endpoints: `GET /api/church/congregations` without a parish, `GET /api/events?mine=true`, `PUT /api/auth/me`, a member cannot change their own membership status | 0.5 |
 
 **Exit check:** backend 62 of 62, Playwright suite green, CI green.
 

@@ -9,6 +9,7 @@ enum class AccountType { ADULT, CHILD }
 data class User(
     @Id @GeneratedValue(strategy = GenerationType.UUID) val id: String = "",
     @Column(unique = true) val email: String = "",
+    @get:com.fasterxml.jackson.annotation.JsonIgnore
     var password: String = "",
     val fullName: String = "",
     val phone: String = "",

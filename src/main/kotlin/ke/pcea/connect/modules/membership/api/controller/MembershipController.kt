@@ -88,7 +88,7 @@ class MembershipController(
             country = req.country,
             active = req.active,
             memberStatus = req.memberStatus
-        ))
+        ), canChangeStatus = Roles.isStaff(auth.authorities.map { it.authority.removePrefix("ROLE_") }))
         return ResponseEntity.ok(ApiResponse.success(updated))
     }
 
@@ -133,4 +133,4 @@ class MembershipController(
         }
         return ResponseEntity.ok(ApiResponse.success(response))
     }
-}
+}

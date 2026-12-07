@@ -198,7 +198,116 @@ For a signed-in member, the demonstration strip, the "Demo session" tags, the sa
 
 ---
 
-## Verification
+# Phase 2: real data on every member screen
+
+Sections 18 to 26 cover roadmap tasks 2.1 to 2.7. The goal was that a newly registered member never sees sample content. Screenshots are in the Phase 2 review pack (before and after, same new member).
+
+## 18. Church list endpoint and clear errors (2.1)
+
+**Before.** `GET /api/church/congregations` without `parishId` returned 500. There was no way to list all congregations, so the directory could not use the API. Missing or badly formatted parameters anywhere in the API also returned 500.
+
+**After.** Without `parishId` the endpoint returns every active congregation, sorted by name. With `parishId` it filters as before. A missing parameter, a wrong type or a bad date now returns 400 with a plain message, for example "Missing required parameter: parishId" or "Invalid date, use YYYY-MM-DD".
+
+**Why.** A 500 means "the server is broken" and hides the real cause from the app and from logs. A 400 tells the caller what to fix.
+
+**Files.** `ChurchStructureController.kt`, `ChurchStructureService.kt`, `GlobalExceptionHandler.kt`
+
+## 19. Explore reads the church directory (2.2)
+
+**Before.** Explore and the church pages showed 8 built-in sample churches to everyone, including real members. The header location pill could link to a sample church page that did not exist for real members (404).
+
+**After.** Churches come from `/api/locator`, joined with `/api/church/congregations` for parish and presbytery. Service times, address, livestream status, website and map position come from the record. Empty fields are hidden instead of showing sample text. A church page offers "Make this my home church" to a member without one, "Your home church" on their own, and "Sign in to join" to visitors. Events are shown only on the member's own church page. Loading, error and empty states were added. The header pill now links to the member's real church.
+
+**Why.** A member choosing a church needs the real directory. Sample churches looked real and could not be joined.
+
+**Files.** `explore/page.tsx`, `explore/[slug]/page.tsx`, `lib/pcea/directory.ts` (new), `app-shell.tsx`
+
+## 20. Ministries read the API, colours match the design document, Choir added (2.3)
+
+**Before.** Ministries were built-in samples with leaders and members who do not exist. "Join" only changed local state. Four ministry colours did not match `docs/06-Frontend.md`, and the Choir had no page.
+
+**After.** Ministries come from `/api/ministries` for the member's congregation. The page shows whether the member belongs, has a pending request or was declined. "Join this fellowship" sends a real join request (`POST /api/ministries/{id}/join-requests`), which stays after a reload. Events and announcements come from the ministry's own endpoints. Sample leaders and contacts appear only in demo mode. Colours now follow the design document: YPCMF blue `#1E90D6`, Women's Guild mauve `#A66B9E`, Youth green `#2D8B5F`, Evangelism teal `#2D7A6C`. The Choir has its own page and colour, purple `#6B5BA6`. Any ministry type without a colour uses a neutral grey.
+
+**Why.** A join request must reach the people who approve it. The colours had drifted from the documented palette.
+
+**Files.** `ministries/page.tsx`, `ministries/[slug]/page.tsx`, `lib/pcea/data.ts`, `lib/pcea/directory.ts`
+
+## 21. Live reads streams and recordings (2.4)
+
+**Before.** Live always showed a sample service, a sample sermon library and notes about provider setup.
+
+**After.** The live player, "next service" and the upcoming list come from `/api/livestream` (scheduled, live, ended). Recordings come from `/api/media/sermons` plus ended streams that have a recording. Only https YouTube links are embedded. Any other link opens in a new tab. With nothing scheduled the page says "Nothing scheduled yet", and with no recordings "No recordings yet".
+
+**Why.** Members open Live to watch their church. A sample player that never plays is misleading.
+
+**Files.** `live/page.tsx`, `live/[slug]/page.tsx`
+
+## 22. Giving only offers the member's own church (2.5)
+
+**Before.** The church picker listed the 8 sample churches. The server already ignores the church sent by the app and uses the member's own congregation, so the choice in the picker had no effect.
+
+**After.** Only the member's home church is offered. A member without one sees "Find and join your church" and cannot submit until they join. Notes no longer say "demonstration" in real mode. Payments still go through the simulation until M-Pesa is switched on, and the screen says so.
+
+**Why.** The picker now matches what the server does, so a member cannot believe they gave to a different church.
+
+**Files.** `giving/page.tsx`
+
+## 23. Profile saves, and two security fixes (2.6)
+
+**Before.** "Save changes" on Profile only changed the screen. `GET /api/members/{id}/profile` returned "Profile not found" for a new member, and the first save crashed with a 500. A member could change their own membership status through the profile endpoint. The profile response included the linked user record, which carries the password hash.
+
+**After.** New endpoint `PUT /api/auth/me` saves the member's name and phone, with checks (name 2 to 120 characters, phone 9 to 15 digits). Email cannot be changed here. A new member gets an empty profile instead of an error, and the first save creates the row correctly. Only staff can change membership status. The password hash and the linked user record are never serialised. Profile and Smart Card show the member's real home church, real ministries and real signed credential. Empty fields say "Not set".
+
+**Why.** Saving must save. A member must not be able to verify themselves, and no API response should ever contain a password hash.
+
+**Files.** `AuthController.kt`, `AuthDtos.kt`, `User.kt`, `MemberProfile.kt`, `MembershipService.kt`, `MembershipController.kt`, `profile/page.tsx`, `smart-card/page.tsx`
+
+## 24. Home shows only the member's own church
+
+**Before.** `/api/events` returns events from every congregation, so a new member with no church saw another church's "Sunday Worship Service" as their own next service.
+
+**After.** `GET /api/events?mine=true` returns only the signed-in member's congregation events (none if they have not joined). The member app uses it. Without `mine` the endpoint behaves as before, so the staff dashboard is unchanged. Home says "You have not joined a church yet" and points to Explore.
+
+**Why.** Found during the Phase 2 exit check with a freshly registered account.
+
+**Files.** `EventController.kt`, `EventService.kt`, `lib/pcea/live.ts`, `(member)/page.tsx`
+
+## 25. Demo mode switch (2.7)
+
+**Before.** Every build showed sample content and the demo role switcher to anyone not signed in, and the login page offered "Open the demonstration".
+
+**After.** `NEXT_PUBLIC_DEMO_MODE=false` turns sample content off completely: visitors see real public data or an empty state, the role switcher and demo strip are hidden, the login and register pages no longer mention a demonstration, and Profile, Smart Card and Giving send signed-out visitors to the login page and back after sign in. The production Dockerfile and `docker-compose.prod.yml` set it to `false`. Local development keeps demo mode on by default. `frontend/.env.example` documents both settings.
+
+**Why.** The production site must never show invented members, churches or payments.
+
+**Files.** `lib/pcea/demo-mode.ts` (new), `lib/pcea/session.tsx`, `(member)/layout.tsx`, `login/page.tsx`, `register/page.tsx`, `app-shell.tsx`, `frontend/Dockerfile`, `docker-compose.prod.yml`, `frontend/.env.example`, `frontend/.gitignore`
+
+## 26. Gradle wrapper
+
+**Before.** `./gradlew` failed with "no main manifest attribute", so the backend could not be built or tested from the script.
+
+**After.** The wrapper script was regenerated for Gradle 8.5 (the version the project already used).
+
+**Why.** The build, tests and Docker image all start with `./gradlew`.
+
+**Files.** `gradlew`
+
+## Phase 2 verification
+
+| Check | Result |
+|---|---|
+| TypeScript, ESLint | Pass (one warning that existed before) |
+| Production build with `NEXT_PUBLIC_DEMO_MODE=false` | Pass |
+| Default build (demo mode) | Pass. Signed-out visitors still see the sample content |
+| New member, production build, 20 pages, desktop light and phone dark | No sample content, no role switcher, no demo strip, no script errors, no sideways overflow |
+| Signed-out visitor, production build | Public pages show real data or empty states. Profile, Smart Card and Giving go to login |
+| Seeded member: profile save, ministry join request | Both saved and still there after a reload |
+| API checks | 400 for missing or bad parameters, empty profile for a new member, `PUT /api/auth/me` validation, `events?mine=true` scoped correctly |
+| Backend tests | 59 of 62. The 3 failures are the Bible tests that need network access, as before |
+
+---
+
+## Verification (Phase 1)
 
 | Check | Result |
 |---|---|
@@ -214,7 +323,7 @@ For a signed-in member, the demonstration strip, the "Demo session" tags, the sa
 
 ## Issues found but not fixed (backend, outside the UI scope)
 
-1. `GET /api/church/congregations` without `parishId` returns 500. A missing parameter should return 400 (fix in `GlobalExceptionHandler`), and the directory screen needs a call that lists congregations without a parish.
-2. `GET /api/members/{id}/profile` returns "Profile not found" (400) for a newly registered member. The profile should be created on first read, as the directory already does.
+1. Fixed in Phase 2 (section 18). `GET /api/church/congregations` without `parishId` returned 500. A missing parameter should return 400 (fix in `GlobalExceptionHandler`), and the directory screen needs a call that lists congregations without a parish.
+2. Fixed in Phase 2 (section 23). `GET /api/members/{id}/profile` returned "Profile not found" (400) for a newly registered member. The profile should be created on first read, as the directory already does.
 3. Three Bible integration tests depend on a live external service. They should use a mocked provider so the suite passes offline and in CI.
 4. The `.env` file in the shared zip contains a real looking `JWT_SECRET`. Treat it as exposed and generate a new secret for production.

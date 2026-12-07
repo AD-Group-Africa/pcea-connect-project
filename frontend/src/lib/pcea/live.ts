@@ -105,7 +105,7 @@ export async function loadLiveData(userId: string, fallbackName: string): Promis
     get<Json[]>("/api/ministries/me"),
     get<Json[]>(`/api/giving/contributions/${userId}`),
     get<Json[]>("/api/communication/announcements"),
-    get<Json[]>("/api/events"),
+    get<Json[]>("/api/events?mine=true"),
     get<Json[]>("/api/notifications/me/inbox"),
   ]);
 

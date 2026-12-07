@@ -34,6 +34,12 @@ class EventService(
     }
 
     fun getAllEvents(): List<Event> = eventRepo.findAllByOrderByStartTimeAsc()
+
+    fun getEventsForMember(userId: String?): List<Event> {
+        val congregationId = userId?.let { users.findById(it).orElse(null) }?.congregation?.id
+            ?: return emptyList()
+        return eventRepo.findAllByOrderByStartTimeAsc().filter { it.congregationId == congregationId }
+    }
     fun getPublishedEvents(): List<Event> = eventRepo.findByStatus(EventStatus.PUBLISHED)
     fun getEvent(id: String): Event = eventRepo.findById(id).orElseThrow { BusinessRuleException("Event not found") }
 

@@ -21,8 +21,10 @@ import {
 import { toast } from "sonner";
 import { PceaCrest } from "@/components/brand/pcea-crest";
 import { DemoTag, Pill } from "@/components/pcea/kit";
+import api, { apiErrorMessage } from "@/lib/api";
 import { ROLES, formatDate, formatKes } from "@/lib/pcea/data";
 import { usePceaSession } from "@/lib/pcea/session";
+import { useHomeChurch } from "@/lib/pcea/directory";
 
 type Tab = "overview" | "membership" | "giving" | "settings";
 
@@ -79,7 +81,13 @@ function Toggle({
 
 export default function ProfilePage() {
   const router = useRouter();
-  const { member, role, homeChurch, giving, resetDemo, membershipRequests, live } = usePceaSession();
+  const { member, role, giving, resetDemo, membershipRequests, live } = usePceaSession();
+  const home = useHomeChurch();
+  const homeChurch = {
+    name: home?.name || "No home church yet",
+    parish: home?.parish ?? "",
+    presbytery: home?.presbytery ?? "",
+  };
   const roleDef = ROLES.find((r) => r.id === role) ?? ROLES[1];
   const [tab, setTab] = useState<Tab>("overview");
   const [editing, setEditing] = useState(false);
@@ -89,6 +97,12 @@ export default function ProfilePage() {
     phone: member.phone,
   });
   const [form, setForm] = useState(profile);
+  const [saving, setSaving] = useState(false);
+
+  // Real member data arrives after the first render; keep the card in step with it.
+  useEffect(() => {
+    if (!editing) setProfile({ name: member.fullName, email: member.email, phone: member.phone });
+  }, [member.fullName, member.email, member.phone, editing]);
   const [linkCode, setLinkCode] = useState("");
   const [linked, setLinked] = useState(false);
 
@@ -118,7 +132,7 @@ export default function ProfilePage() {
 
   const exportData = () => {
     const payload = {
-      note: "PCEA demonstration export — not a real member record.",
+      note: live ? "PCEA Connect member data export." : "PCEA demonstration export, not a real member record.",
       member: { ...member, role: roleDef.label, homeChurch: homeChurch.name },
       giving,
       membershipRequests,
@@ -151,10 +165,10 @@ export default function ProfilePage() {
               {profile.name}
             </h1>
             <p className="mt-0.5 text-sm text-muted-foreground">
-              {member.memberNumber} · {homeChurch.name}
+              {[member.memberNumber, homeChurch.name].filter(Boolean).join(" · ")}
             </p>
             <div className="mt-2 flex flex-wrap items-center gap-1.5">
-              <Pill tone="success">{member.membershipStatus === "verified" ? "Verified member" : "Membership pending"}</Pill>
+              <Pill tone={member.membershipStatus === "verified" ? "success" : "neutral"}>{member.membershipStatus === "verified" ? "Verified member" : "Membership pending"}</Pill>
               <Pill tone="royal">{roleDef.label}</Pill>
               {live ? null : <DemoTag label="Demo identity" />}
             </div>
@@ -223,14 +237,16 @@ export default function ProfilePage() {
                       <dt className="text-[0.65rem] uppercase tracking-[0.1em] text-muted-foreground">
                         {label}
                       </dt>
-                      <dd className="mt-0.5 text-sm font-medium text-foreground">{value}</dd>
+                      <dd className="mt-0.5 text-sm font-medium text-foreground">{value || "Not set"}</dd>
                     </div>
                   ))}
                 </dl>
-                <p className="mt-4 border-t border-border pt-3 text-[0.65rem] leading-relaxed text-muted-foreground">
-                  Name, phone and email changes are saved to this demonstration session only. In
-                  production, a member record change is applied to the parish record.
-                </p>
+                {!live ? (
+                  <p className="mt-4 border-t border-border pt-3 text-[0.65rem] leading-relaxed text-muted-foreground">
+                    Name, phone and email changes are saved to this demonstration session only. In
+                    production, a member record change is applied to the parish record.
+                  </p>
+                ) : null}
               </section>
 
               <section className="surface p-5">
@@ -250,7 +266,7 @@ export default function ProfilePage() {
                           <p className="text-xs text-muted-foreground">{g.role}</p>
                         </div>
                       </div>
-                      <DemoTag label="Sample" />
+                      {!live ? <DemoTag label="Sample" /> : null}
                     </li>
                   ))}
                 </ul>
@@ -322,7 +338,7 @@ export default function ProfilePage() {
               <p className="eyebrow mb-2">Membership record</p>
               <h2 className="font-display text-xl font-semibold text-foreground">{homeChurch.name}</h2>
               <p className="text-sm text-muted-foreground">
-                {homeChurch.parish} · {homeChurch.presbytery}
+                {[homeChurch.parish, homeChurch.presbytery].filter(Boolean).join(" · ")}
               </p>
               <dl className="mt-5 grid gap-4 sm:grid-cols-2">
                 <div>
@@ -341,7 +357,7 @@ export default function ProfilePage() {
                 </div>
                 <div>
                   <dt className="text-[0.65rem] uppercase tracking-[0.1em] text-muted-foreground">Communicant</dt>
-                  <dd className="mt-0.5 text-sm text-foreground">Confirmed</dd>
+                  <dd className="mt-0.5 text-sm text-foreground">{live ? "Record held by parish" : "Confirmed"}</dd>
                 </div>
               </dl>
               <div className="mt-5 rounded-lg bg-ivory-deep p-3">
@@ -608,14 +624,33 @@ export default function ProfilePage() {
             </div>
             <form
               className="mt-4 space-y-3"
-              onSubmit={(e) => {
+              onSubmit={async (e) => {
                 e.preventDefault();
                 if (form.name.trim().length < 2) {
                   toast.error("Enter your full name.");
                   return;
                 }
-                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
+                if (!live && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
                   toast.error("Enter a valid email address.");
+                  return;
+                }
+                if (form.phone.trim() && !/^\+?[0-9 ]{9,18}$/.test(form.phone.trim())) {
+                  toast.error("Enter a valid phone number.");
+                  return;
+                }
+                if (live) {
+                  setSaving(true);
+                  try {
+                    await api.put("/api/auth/me", { fullName: form.name.trim(), phone: form.phone.trim() });
+                    setProfile({ ...form, email: profile.email });
+                    setEditing(false);
+                    notifyAuthChanged();
+                    toast.success("Your details have been saved.");
+                  } catch (err) {
+                    toast.error(apiErrorMessage(err, "Could not save your details. Please try again."));
+                  } finally {
+                    setSaving(false);
+                  }
                   return;
                 }
                 setProfile(form);
@@ -636,16 +671,24 @@ export default function ProfilePage() {
                     id={f.id}
                     type={f.type}
                     value={form[f.key]}
+                    readOnly={live && f.key === "email"}
+                    aria-describedby={live && f.key === "email" ? "email-note" : undefined}
                     onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
-                    className="h-10 w-full rounded-lg border border-input px-3 text-sm focus:border-royal focus:outline-none focus:ring-3 focus:ring-royal/15"
+                    className="h-10 w-full rounded-lg border border-input bg-card px-3 text-sm read-only:bg-muted read-only:text-muted-foreground focus:border-royal focus:outline-none focus:ring-3 focus:ring-royal/15"
                   />
                 </div>
               ))}
-              <p className="text-[0.7rem] leading-relaxed text-muted-foreground">
-                Demonstration only — this does not change a parish record.
+              <p id="email-note" className="text-[0.7rem] leading-relaxed text-muted-foreground">
+                {live
+                  ? "Your email is your sign-in, so it cannot be changed here. Contact the church office to change it."
+                  : "Demonstration only. This does not change a parish record."}
               </p>
-              <button type="submit" className="w-full rounded-lg bg-royal px-4 py-2.5 text-sm font-semibold text-white hover:bg-royal-deep">
-                Save changes
+              <button
+                type="submit"
+                disabled={saving}
+                className="w-full rounded-lg bg-royal px-4 py-2.5 text-sm font-semibold text-white hover:bg-royal-deep disabled:opacity-60"
+              >
+                {saving ? "Saving..." : "Save changes"}
               </button>
             </form>
           </div>

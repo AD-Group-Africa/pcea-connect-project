@@ -98,6 +98,27 @@ class LogoutController(
      * PASTOR…) plus committee positions (LEADER=Chairperson, COORDINATOR=Secretary).
      * Security still comes from roles on the token; this endpoint shapes the UI.
      */
+    /**
+     * A member updates their own name and phone. Email is not changed here because
+     * it is the sign-in identity and would need verifying again.
+     */
+    @PutMapping("/me")
+    @PreAuthorize("isAuthenticated()")
+    fun updateMyDetails(auth: Authentication, @RequestBody req: UpdateMyDetailsRequest): ResponseEntity<ApiResponse<UserResponse>> {
+        val name = req.fullName.trim()
+        val phone = req.phone.replace(" ", "").trim()
+        if (name.length < 2 || name.length > 120)
+            throw ke.pcea.connect.shared.api.BusinessRuleException("Enter your full name")
+        if (phone.isNotEmpty() && !Regex("^\\+?[0-9]{9,15}$").matches(phone))
+            throw ke.pcea.connect.shared.api.BusinessRuleException("Enter a valid phone number")
+        val user = userRepo.findById(auth.name)
+            .orElseThrow { ke.pcea.connect.shared.api.BusinessRuleException("User not found") }
+        val saved = userRepo.save(user.copy(fullName = name, phone = phone))
+        return ResponseEntity.ok(ApiResponse.success(UserResponse(
+            saved.id, saved.email, saved.fullName, saved.phone, saved.roles.toList().sorted(), saved.emailVerified
+        )))
+    }
+
     @GetMapping("/me/responsibilities")
     @PreAuthorize("isAuthenticated()")
     fun myResponsibilities(auth: Authentication): ResponseEntity<ApiResponse<ResponsibilitiesResponse>> {

@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { PceaCrest } from "@/components/brand/pcea-crest";
 import { DemoTag, Pill, SectionHeading } from "@/components/pcea/kit";
+import { churchHref, useHomeChurch } from "@/lib/pcea/directory";
 import { usePceaSession } from "@/lib/pcea/session";
 import {
   MINISTRIES,
@@ -124,7 +125,7 @@ const QUICK_ACTIONS = [
   },
   {
     label: "Find a church",
-    hint: "8 in the directory",
+    hint: "Search the directory",
     href: "/explore",
     icon: MapPin,
     tone: "bg-[#E9F5EE] text-success",
@@ -139,7 +140,11 @@ const QUICK_ACTIONS = [
 ];
 
 export default function HomePage() {
-  const { member, role, homeChurch, giving, live, announcements, events } = usePceaSession();
+  const { member, role, giving, announcements, events, realData } = usePceaSession();
+  // Outside demo mode nothing here falls back to sample content.
+  const live = realData;
+  const homeChurch = useHomeChurch();
+  const churchLink = churchHref(homeChurch);
   const today = new Date().toISOString().slice(0, 10);
   const upcoming = live ? events.filter((e) => e.date >= today) : events;
   const nextService = live
@@ -170,13 +175,16 @@ export default function HomePage() {
       {/* ── Greeting ─────────────────────────────────────────────── */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="eyebrow mb-2">Your home parish · {homeChurch.town}</p>
+          <p className="eyebrow mb-2">
+            {homeChurch ? `Your home parish${homeChurch.town ? ` · ${homeChurch.town}` : ""}` : "Welcome"}
+          </p>
           <h1 className="font-display text-[1.9rem] font-semibold leading-[1.08] text-foreground sm:text-[2.6rem]">
             Welcome back, {member.fullName.split(" ")[0]}.
           </h1>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-[0.95rem]">
-            You are at home in {homeChurch.parish}. Here is what is happening in the life of
-            the congregation this week.
+            {homeChurch
+              ? `You are at home in ${homeChurch.parish || homeChurch.name}. Here is what is happening in the life of the congregation this week.`
+              : "You have not joined a church yet. Find your congregation in Explore to see its services and news here."}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -198,12 +206,17 @@ export default function HomePage() {
               </p>
             </div>
             <h2 className="mt-3 font-display text-[1.7rem] font-semibold leading-tight text-white sm:text-[2.1rem]">
-              {nextService ? nextService.title : "Sunday Main Service"}
+              {nextService ? nextService.title : realData ? "No service scheduled yet" : "Sunday Main Service"}
             </h2>
             <p className="mt-1.5 text-sm text-white/70">
-              {nextService ? `${nextService.venue} · ${member.homeChurch}` : `Holy Communion · ${homeChurch.name}`}
+              {nextService
+                ? [nextService.venue, member.homeChurch].filter(Boolean).join(" · ")
+                : realData
+                  ? "Your church publishes its services here."
+                  : `Holy Communion · ${homeChurch?.name ?? ""}`}
             </p>
 
+            {nextService || !realData ? (
             <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-white">
               <span className="flex items-center gap-2">
                 <CalendarDays className="size-4 text-[#E8B71B]" aria-hidden="true" />
@@ -217,9 +230,10 @@ export default function HomePage() {
               </span>
               <span className="flex items-center gap-2">
                 <span className="font-display text-lg font-semibold">{nextService ? nextService.time : "9:00 AM"}</span>
-                <span className="text-white/60">English / Kiswahili</span>
+                {!realData ? <span className="text-white/60">English / Kiswahili</span> : null}
               </span>
             </div>
+            ) : null}
 
             <div className="mt-6 flex flex-wrap gap-2.5">
               <Link
@@ -229,10 +243,10 @@ export default function HomePage() {
                 <Radio className="size-4" aria-hidden="true" /> Watch live
               </Link>
               <Link
-                href={`/explore/${homeChurch.slug}`}
+                href={churchLink}
                 className="inline-flex items-center gap-2 rounded-lg border border-white/25 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
               >
-                Service details <ArrowRight className="size-4" aria-hidden="true" />
+                {homeChurch ? "Service details" : "Find your church"} <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
             </div>
           </div>
@@ -243,13 +257,13 @@ export default function HomePage() {
             <div>
               <p className="eyebrow mb-2">Home church</p>
               <h2 className="font-display text-xl font-semibold leading-snug text-foreground">
-                {live ? member.homeChurch : homeChurch.name}
+                {homeChurch ? homeChurch.name : "Not chosen yet"}
               </h2>
-              <p className="mt-1 text-sm text-muted-foreground">{homeChurch.parish}</p>
+              {homeChurch?.parish ? <p className="mt-1 text-sm text-muted-foreground">{homeChurch.parish}</p> : null}
             </div>
             <span
               className="mt-1 size-9 shrink-0 rounded-lg"
-              style={{ backgroundColor: homeChurch.accent }}
+              style={{ backgroundColor: homeChurch?.accent ?? "#1B2E8C" }}
               aria-hidden="true"
             />
           </div>
@@ -257,22 +271,23 @@ export default function HomePage() {
           <dl className="mt-5 space-y-2.5 text-sm">
             <div className="flex justify-between gap-3">
               <dt className="text-muted-foreground">Presbytery</dt>
-              <dd className="text-right font-medium text-foreground">{homeChurch.presbytery}</dd>
+              <dd className="text-right font-medium text-foreground">{homeChurch?.presbytery || "Not listed"}</dd>
             </div>
             <div className="flex justify-between gap-3">
               <dt className="text-muted-foreground">Location</dt>
-              <dd className="text-right font-medium text-foreground">{homeChurch.town}</dd>
+              <dd className="text-right font-medium text-foreground">{homeChurch?.town || homeChurch?.address || "Not listed"}</dd>
             </div>
             <div className="flex justify-between gap-3">
               <dt className="text-muted-foreground">Membership</dt>
               <dd className="text-right">
-                <Pill tone="success">
-                  {member.membershipStatus === "verified" ? "Verified member" : "Pending"}
+                <Pill tone={member.membershipStatus === "verified" ? "success" : "neutral"}>
+                  {member.membershipStatus === "verified" ? "Verified member" : homeChurch ? "Pending" : "Not joined"}
                 </Pill>
               </dd>
             </div>
           </dl>
 
+          {homeChurch && homeChurch.serviceTimes.length > 0 ? (
           <div className="mt-5 border-t border-border pt-4">
             <p className="text-[0.65rem] uppercase tracking-[0.12em] text-muted-foreground">
               Service times
@@ -288,12 +303,13 @@ export default function HomePage() {
               ))}
             </ul>
           </div>
+          ) : null}
 
           <Link
-            href={`/explore/${homeChurch.slug}`}
+            href={churchLink}
             className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-royal hover:underline"
           >
-            View parish <ChevronRight className="size-4" aria-hidden="true" />
+            {homeChurch ? "View parish" : "Find your church"} <ChevronRight className="size-4" aria-hidden="true" />
           </Link>
         </section>
       </div>

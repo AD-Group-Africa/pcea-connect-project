@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import { PceaCrest } from "@/components/brand/pcea-crest";
 import { DemoTag, IntegrationState, Pill } from "@/components/pcea/kit";
 import { usePceaSession } from "@/lib/pcea/session";
+import { useHomeChurch } from "@/lib/pcea/directory";
 
 /**
  * The QR payload is an opaque verification reference: no phone number, national
@@ -26,10 +27,20 @@ import { usePceaSession } from "@/lib/pcea/session";
 const CARD_TOKEN = "PCEA-CARD-V1:DEMO-004821:7F3A9C1D";
 
 export default function SmartCardPage() {
-  const { member, homeChurch, role, live, credential } = usePceaSession();
+  const { member, role, live, credential } = usePceaSession();
+  const home = useHomeChurch();
+  const homeChurch = {
+    name: home?.name || "No home church yet",
+    parish: home?.parish ?? "",
+    presbytery: home?.presbytery ?? "",
+  };
+  const affiliations = live
+    ? [...member.ministries, homeChurch.parish].filter(Boolean)
+    : ["Women's Guild", "Christian Education", homeChurch.parish];
   const [demoQr, setQr] = useState<string | null>(null);
   // Signed in: show the server-signed membership credential (verifiable by stewards).
-  const qr = live && credential?.qrCode ? credential.qrCode : demoQr;
+  const qr = live ? credential?.qrCode || null : demoQr;
+  const reference = live ? credential?.value || "Not issued yet" : CARD_TOKEN;
   const [flipped, setFlipped] = useState(false);
   const [checkIns, setCheckIns] = useState<{ id: string; label: string; time: string }[]>([]);
 
@@ -62,7 +73,9 @@ export default function SmartCardPage() {
       },
       ...prev,
     ]);
-    toast.success("Check-in recorded locally (demonstration — not sent to a parish system).");
+    toast.success(live
+      ? "Check-in noted on this device. Parish attendance records are not connected yet."
+      : "Check-in recorded locally (demonstration, not sent to a parish system).");
   };
 
   return (
@@ -140,7 +153,7 @@ export default function SmartCardPage() {
                       {member.fullName}
                     </p>
                     <p className="mt-1 text-xs text-white/60">
-                      {homeChurch.name} · {homeChurch.parish}
+                      {[homeChurch.name, homeChurch.parish].filter(Boolean).join(" · ")}
                     </p>
                   </div>
 
@@ -153,7 +166,7 @@ export default function SmartCardPage() {
                       <p className="mt-3 text-[0.55rem] font-semibold uppercase tracking-[0.18em] text-white/45">
                         Issued
                       </p>
-                      <p className="text-xs text-white/70">2026 · Demonstration issue</p>
+                      <p className="text-xs text-white/70">{live ? "PCEA Connect digital card" : "2026 · Demonstration issue"}</p>
                     </div>
                     <button
                       type="button"
@@ -184,7 +197,7 @@ export default function SmartCardPage() {
                       {member.fullName}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {member.memberNumber} · {homeChurch.parish}
+                      {[member.memberNumber, homeChurch.parish].filter(Boolean).join(" · ")}
                     </p>
                     <div className="mt-2">
                       <Pill tone="success">Verified member</Pill>
@@ -207,7 +220,7 @@ export default function SmartCardPage() {
                     <p className="text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                       Verification reference
                     </p>
-                    <p className="mt-0.5 break-all font-mono text-[0.65rem] text-foreground">{CARD_TOKEN}</p>
+                    <p className="mt-0.5 break-all font-mono text-[0.65rem] text-foreground">{reference}</p>
                   </div>
                   <div className="mt-3 flex items-center justify-between gap-2">
                     <p className="text-[0.6rem] leading-relaxed text-muted-foreground">
@@ -260,7 +273,9 @@ export default function SmartCardPage() {
                 ))}
               </ul>
               <p className="mt-2 text-[0.65rem] text-muted-foreground">
-                Attendance is not sent to a parish system in this demonstration.
+                {live
+                  ? "Attendance is kept on this device only until parish attendance records are connected."
+                  : "Attendance is not sent to a parish system in this demonstration."}
               </p>
             </div>
           ) : null}
@@ -296,16 +311,20 @@ export default function SmartCardPage() {
           <section className="surface p-5">
             <h2 className="font-display text-lg font-semibold text-foreground">Affiliations</h2>
             <ul className="mt-3 space-y-2">
-              {["Women's Guild", "Christian Education", homeChurch.parish].map((a) => (
+              {affiliations.length === 0 ? (
+                <li className="text-sm text-muted-foreground">No ministries or parish on record yet.</li>
+              ) : null}
+              {affiliations.map((a) => (
                 <li key={a} className="flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-2">
                   <span className="text-sm text-foreground">{a}</span>
-                  <DemoTag label="Sample" />
+                  {!live ? <DemoTag label="Sample" /> : null}
                 </li>
               ))}
             </ul>
             <p className="mt-3 text-[0.65rem] leading-relaxed text-muted-foreground">
-              Affiliations shown are demonstration values. Production affiliations come from the
-              parish record via the membership service.
+              {live
+                ? "Taken from your ministries and your home parish."
+                : "Affiliations shown are demonstration values. Production affiliations come from the parish record via the membership service."}
             </p>
           </section>
 

@@ -59,9 +59,24 @@ class GlobalExceptionHandler {
     fun handleMissingHeader(ex: org.springframework.web.bind.MissingRequestHeaderException) =
         ResponseEntity(ApiResponse.error("Missing required header"), HttpStatus.BAD_REQUEST)
 
+    /** Missing required query parameter (e.g. ?parishId=) is a client error. */
+    @ExceptionHandler(org.springframework.web.bind.MissingServletRequestParameterException::class)
+    fun handleMissingParam(ex: org.springframework.web.bind.MissingServletRequestParameterException) =
+        ResponseEntity(ApiResponse.error("Missing required parameter: ${ex.parameterName}"), HttpStatus.BAD_REQUEST)
+
+    /** A path or query value of the wrong type (e.g. text where a number is expected). */
+    @ExceptionHandler(org.springframework.web.method.annotation.MethodArgumentTypeMismatchException::class)
+    fun handleTypeMismatch(ex: org.springframework.web.method.annotation.MethodArgumentTypeMismatchException) =
+        ResponseEntity(ApiResponse.error("Invalid value for parameter: ${ex.name}"), HttpStatus.BAD_REQUEST)
+
+    /** A date in the wrong format (expected YYYY-MM-DD). */
+    @ExceptionHandler(java.time.format.DateTimeParseException::class)
+    fun handleBadDate(ex: java.time.format.DateTimeParseException) =
+        ResponseEntity(ApiResponse.error("Invalid date, use YYYY-MM-DD"), HttpStatus.BAD_REQUEST)
+
     @ExceptionHandler(Exception::class)
     fun handleGeneral(ex: Exception): ResponseEntity<ApiResponse<Nothing>> {
         log.error("Unhandled exception", ex)
         return ResponseEntity(ApiResponse.error("Internal server error"), HttpStatus.INTERNAL_SERVER_ERROR)
     }
-}
+}

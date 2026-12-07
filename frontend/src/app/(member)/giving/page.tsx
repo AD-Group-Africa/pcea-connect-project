@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import {
   AlertCircle,
@@ -23,10 +24,16 @@ import {
   formatDate,
   formatKes,
 } from "@/lib/pcea/data";
+import { useChurches } from "@/lib/pcea/directory";
 import { usePceaSession, type GivingRecord } from "@/lib/pcea/session";
 import api, { apiErrorMessage } from "@/lib/api";
 
 const PRESETS = [500, 1000, 2500, 5000, 10000];
+
+/** Local reference for a demonstration gift; the server issues the real one. */
+function demoReference(category: string): string {
+  return `DEMO-${category.toUpperCase().slice(0, 4)}-${Date.now().toString().slice(-8)}`;
+}
 
 /** Maps a UI category to the backend ContributionType enum. */
 const CONTRIBUTION_TYPES: Record<string, string> = {
@@ -44,7 +51,8 @@ function statusPill(status: GivingRecord["status"]) {
 }
 
 export default function GivingPage() {
-  const { homeChurch, giving, addGiving } = usePceaSession();
+  const { homeChurch, giving, addGiving, realData, member } = usePceaSession();
+  const { data: churches, loading: churchesLoading } = useChurches();
   const [amount, setAmount] = useState("1000");
   const [category, setCategory] = useState(GIVING_CATEGORIES[0].id);
   const [churchSlug, setChurchSlug] = useState(homeChurch.slug);
@@ -56,7 +64,13 @@ export default function GivingPage() {
   const [lastRecord, setLastRecord] = useState<GivingRecord | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const selectedChurch = CHURCHES.find((c) => c.slug === churchSlug) ?? CHURCHES[0];
+  // The server credits giving to the member's own congregation, whatever the form
+  // says, so real mode offers that church only.
+  const churchList = realData ? churches.filter((c) => c.name === member.homeChurch) : CHURCHES;
+  const defaultChurch = realData
+    ? churchList.find((c) => c.name === member.homeChurch) ?? churchList[0]
+    : CHURCHES[0];
+  const selectedChurch = churchList.find((c) => c.slug === churchSlug) ?? defaultChurch;
   const selectedCategory = GIVING_CATEGORIES.find((c) => c.id === category)!;
   const selectedMethod = GIVING_METHODS.find((m) => m.id === method)!;
   const numericAmount = Number(amount);
@@ -75,6 +89,9 @@ export default function GivingPage() {
     if (category === "appeal" && appealCode.trim().length < 3) {
       next.appeal = "Enter the approved appeal reference given by the parish.";
     }
+    if (!selectedChurch) {
+      next.church = "Join a church in Explore before giving.";
+    }
     if (method === "card") {
       next.method = "Card acquiring is not enabled. Choose M-Pesa or envelope giving.";
     }
@@ -87,9 +104,7 @@ export default function GivingPage() {
     if (!validate()) return;
     setSubmitting(true);
 
-    let reference = `DEMO-${category.toUpperCase().slice(0, 4)}-${Date.now()
-      .toString()
-      .slice(-8)}`;
+    let reference = demoReference(category);
     let status: GivingRecord["status"] = "pending";
 
     try {
@@ -104,7 +119,7 @@ export default function GivingPage() {
           amount: numericAmount,
           method: method === "mpesa" ? "MPESA" : "CASH",
           phoneNumber: method === "mpesa" ? phone.replace(/\s/g, "") : "",
-          description: `${selectedCategory.label} — ${selectedChurch.name}`,
+          description: `${selectedCategory.label}, ${selectedChurch?.name ?? ""}`,
           simulatedOutcome: "SUCCESS",
         });
         const data = res.data?.data;
@@ -122,7 +137,7 @@ export default function GivingPage() {
       reference,
       amount: numericAmount,
       categoryLabel: selectedCategory.label,
-      churchName: selectedChurch.name,
+      churchName: selectedChurch?.name ?? "",
       methodLabel: selectedMethod.label,
       status,
     });
@@ -177,7 +192,7 @@ export default function GivingPage() {
         description="Tithes, offerings and approved appeals for your parish. Every request receives a reference; settlement is confirmed by the payment provider and reconciled by the finance office — never assumed by the app."
       >
         <div className="flex flex-wrap items-center gap-2">
-          <DemoTag label="Demonstration payments" />
+          {!realData ? <DemoTag label="Demonstration payments" /> : null}
           <Pill tone="gold">
             <Lock className="size-3" aria-hidden="true" /> No settlement in this environment
           </Pill>
@@ -267,19 +282,39 @@ export default function GivingPage() {
                 </label>
                 <select
                   id="church"
-                  value={churchSlug}
+                  value={selectedChurch?.slug ?? ""}
+                  disabled={churchesLoading || churchList.length === 0}
                   onChange={(e) => setChurchSlug(e.target.value)}
                   className="h-10 w-full rounded-lg border border-input bg-card px-3 text-sm text-foreground focus:border-royal focus:outline-none focus:ring-3 focus:ring-royal/15"
                 >
-                  {CHURCHES.map((c) => (
+                  {churchList.length === 0 ? (
+                    <option value="">{churchesLoading ? "Loading..." : "No home church yet"}</option>
+                  ) : null}
+                  {churchList.map((c) => (
                     <option key={c.slug} value={c.slug}>
                       {c.name}
                     </option>
                   ))}
                 </select>
-                <p className="mt-1 text-[0.7rem] text-muted-foreground">
-                  {selectedChurch.parish}, {selectedChurch.town}
-                </p>
+                {selectedChurch && (selectedChurch.parish || selectedChurch.town) ? (
+                  <p className="mt-1 text-[0.7rem] text-muted-foreground">
+                    {[selectedChurch.parish, selectedChurch.town].filter(Boolean).join(", ")}
+                  </p>
+                ) : null}
+                {realData && !churchesLoading && churchList.length === 0 ? (
+                  <p className="mt-1 text-[0.7rem] text-muted-foreground">
+                    Giving goes to your home church.{" "}
+                    <Link href="/explore" className="font-medium text-royal hover:underline">
+                      Find and join your church
+                    </Link>{" "}
+                    first.
+                  </p>
+                ) : null}
+                {errors.church ? (
+                  <p role="alert" className="mt-1 text-xs font-medium text-destructive">
+                    {errors.church}
+                  </p>
+                ) : null}
               </div>
             </div>
 
@@ -406,7 +441,7 @@ export default function GivingPage() {
                   {Number.isFinite(numericAmount) ? formatKes(numericAmount) : "—"}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {selectedCategory.label} · {selectedChurch.name}
+                  {selectedCategory.label} · {selectedChurch?.name}
                 </p>
               </div>
               <HandCoins className="size-6 text-royal" aria-hidden="true" />
@@ -502,8 +537,9 @@ export default function GivingPage() {
                 </li>
               </ol>
               <p className="mt-3 text-[0.7rem] leading-relaxed text-muted-foreground">
-                A request is never displayed as successful before step 2. This demonstration stops
-                at step 1.
+                {realData
+                  ? "A request is never displayed as successful before step 2. Until M-Pesa is switched on, requests go through the payment simulation and stop at step 1."
+                  : "A request is never displayed as successful before step 2. This demonstration stops at step 1."}
               </p>
             </div>
           )}
@@ -553,7 +589,9 @@ export default function GivingPage() {
             <div className="mt-3 rounded-lg bg-ivory-deep p-3">
               <p className="flex items-start gap-2 text-[0.7rem] leading-relaxed text-muted-foreground">
                 <FileText className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-                Demonstration records only. Full history and official receipts live in Profile.
+                {realData
+                  ? "Your recent requests. Full history and official receipts live in Profile."
+                  : "Demonstration records only. Full history and official receipts live in Profile."}
               </p>
             </div>
           </div>

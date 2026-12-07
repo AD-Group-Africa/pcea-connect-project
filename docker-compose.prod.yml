@@ -59,6 +59,8 @@ services:
         # Inlined into the browser bundle at build time (see frontend/Dockerfile).
         # Must be the PUBLIC origin users hit — nginx serves both app and /api.
         NEXT_PUBLIC_API_URL: https://pcea-connect.com
+        # Real data only: no sample churches, ministries, sermons or demo role switcher.
+        NEXT_PUBLIC_DEMO_MODE: "false"
     environment:
       # Runtime copy kept for the SSR process; the browser bundle uses the build arg.
       NEXT_PUBLIC_API_URL: https://pcea-connect.com

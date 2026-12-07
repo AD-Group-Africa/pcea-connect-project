@@ -21,6 +21,8 @@ import { PceaCrest } from "@/components/brand/pcea-crest";
 import { MoreMenu } from "@/components/pcea/more-menu";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { ROLES } from "@/lib/pcea/data";
+import { DEMO_MODE } from "@/lib/pcea/demo-mode";
+import { churchHref, useHomeChurch } from "@/lib/pcea/directory";
 import { usePceaSession } from "@/lib/pcea/session";
 import { cn } from "@/lib/utils";
 
@@ -41,6 +43,8 @@ function RoleSwitcher() {
   const { role, setRole, authenticated, resetDemo } = usePceaSession();
   const [open, setOpen] = useState(false);
   const current = ROLES.find((r) => r.id === role) ?? ROLES[1];
+  // Production builds have no demo roles; a signed-in member still sees their role.
+  if (!DEMO_MODE && !authenticated) return null;
 
   return (
     <div className="relative">
@@ -224,7 +228,8 @@ function NotificationsPanel({ onClose }: { onClose: () => void }) {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { homeChurch, readNotifications, notifications, live, member } = usePceaSession();
+  const { readNotifications, notifications, live, member, realData } = usePceaSession();
+  const home = useHomeChurch();
   const initials = member.fullName
     .split(" ")
     .filter(Boolean)
@@ -294,13 +299,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </nav>
 
             <div className="flex items-center gap-1.5 sm:gap-2.5">
-              <Link
-                href={`/explore/${homeChurch.slug}`}
-                className="hidden items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground hover:border-royal/30 hover:text-royal lg:flex"
-              >
-                <MapPin className="size-3.5" aria-hidden="true" />
-                {homeChurch.town}
-              </Link>
+              {home ? (
+                <Link
+                  href={churchHref(home)}
+                  className="hidden max-w-[12rem] items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground hover:border-royal/30 hover:text-royal lg:flex"
+                >
+                  <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{home.town || home.name}</span>
+                </Link>
+              ) : null}
 
               <div className="relative">
                 <button
@@ -349,7 +356,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
 
         {/* Demonstration strip: shown only when browsing sample data, never for a signed-in member */}
-        {live ? null : (
+        {realData ? null : (
         <div className="border-t border-gold/25 bg-gold-soft/60">
           <div className="pcea-container flex items-center justify-between gap-3 py-1.5">
             <p className="flex items-center gap-1.5 text-[0.65rem] font-medium leading-tight text-gold-ink sm:text-[0.7rem]">
@@ -424,7 +431,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
           <div className="mt-7 flex flex-col gap-2 border-t border-border pt-4 text-[0.7rem] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
             <p>© {new Date().getFullYear()} Presbyterian Church of East Africa. All rights reserved.</p>
-            {live ? null : <p>Demonstration build · service times and contacts require church verification.</p>}
+            {realData ? null : <p>Demonstration build · service times and contacts require church verification.</p>}
           </div>
         </div>
       </footer>

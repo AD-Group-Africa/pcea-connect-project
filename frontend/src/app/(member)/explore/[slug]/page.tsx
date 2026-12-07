@@ -18,13 +18,26 @@ import {
 import { toast } from "sonner";
 import { PceaCrest } from "@/components/brand/pcea-crest";
 import { DemoTag, Pill, SectionHeading } from "@/components/pcea/kit";
-import { EVENTS, MINISTRIES, churchBySlug, formatDate } from "@/lib/pcea/data";
-import { usePceaSession } from "@/lib/pcea/session";
+import api, { apiErrorMessage } from "@/lib/api";
+import { EVENTS, MINISTRIES, formatDate } from "@/lib/pcea/data";
+import { invalidateDirectory, useChurch, useMinistries } from "@/lib/pcea/directory";
+import { notifyAuthChanged, usePceaSession } from "@/lib/pcea/session";
 
 export default function ChurchProfilePage() {
   const params = useParams<{ slug: string }>();
-  const church = churchBySlug(String(params.slug));
-  const { homeChurch, setHomeChurch, requestMembership, membershipRequests } = usePceaSession();
+  const { data: church, loading } = useChurch(String(params.slug));
+  const { data: allMinistries } = useMinistries();
+  const {
+    homeChurch,
+    setHomeChurch,
+    requestMembership,
+    membershipRequests,
+    realData,
+    authenticated,
+    member,
+    events,
+  } = usePceaSession();
+  const [joining, setJoining] = useState(false);
   const [open, setOpen] = useState(false);
   const [sent, setSent] = useState(false);
   const [form, setForm] = useState({ name: "", phone: "", email: "", note: "" });
@@ -37,15 +50,46 @@ export default function ChurchProfilePage() {
     };
   }, [open]);
 
+  if (loading) {
+    return (
+      <div className="pcea-container py-10" aria-busy="true">
+        <div className="h-48 animate-pulse rounded-2xl bg-muted/60" />
+        <div className="mt-6 h-40 animate-pulse rounded-2xl bg-muted/60" />
+      </div>
+    );
+  }
   if (!church) notFound();
 
-  const isHome = homeChurch.slug === church.slug;
+  // In real mode the member's home church is the congregation on their account.
+  const isHome = realData
+    ? Boolean(member.homeChurch) && member.homeChurch === church.name
+    : homeChurch.slug === church.slug;
+  const hasOtherHome = realData && Boolean(member.parish) && !isHome;
   const alreadyRequested = membershipRequests.some((r) => r.church === church.name);
-  const churchMinistries = MINISTRIES.filter((m) =>
-    church.organisations.some(
-      (o) => m.shortName.toLowerCase() === o.toLowerCase() || m.name.toLowerCase().includes(o.toLowerCase())
-    )
-  );
+  const churchMinistries = realData
+    ? allMinistries.filter((m) => m.congregationId && m.congregationId === church.congregationId)
+    : MINISTRIES.filter((m) =>
+        church.organisations.some(
+          (o) => m.shortName.toLowerCase() === o.toLowerCase() || m.name.toLowerCase().includes(o.toLowerCase())
+        )
+      );
+  const upcoming = realData ? (isHome ? events.slice(0, 3) : []) : EVENTS.slice(0, 3);
+
+  /** Signed-in members join through the API; the parish sees them on its register. */
+  const joinCongregation = async () => {
+    if (!church.congregationId) return;
+    setJoining(true);
+    try {
+      await api.put("/api/members/me/congregation", { congregationId: church.congregationId });
+      invalidateDirectory();
+      notifyAuthChanged();
+      toast.success(`${church.name} is now your home church.`);
+    } catch (err) {
+      toast.error(apiErrorMessage(err, "Could not join this church. Please try again."));
+    } finally {
+      setJoining(false);
+    }
+  };
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -89,26 +133,56 @@ export default function ChurchProfilePage() {
                   {church.live === "live" ? "Live now" : "Livestream scheduled"}
                 </span>
               ) : null}
-              <DemoTag
-                label="Sample parish record"
-                className="border-white/25 bg-white/10 text-white/85"
-              />
+              {!realData ? (
+                <DemoTag
+                  label="Sample parish record"
+                  className="border-white/25 bg-white/10 text-white/85"
+                />
+              ) : null}
             </div>
             <h1 className="mt-3 max-w-3xl font-display text-[1.8rem] font-semibold leading-[1.08] text-white sm:text-[2.5rem]">
               {church.name}
             </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/75 sm:text-[0.95rem]">
-              {church.summary}
-            </p>
+            {church.summary ? (
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/75 sm:text-[0.95rem]">
+                {church.summary}
+              </p>
+            ) : null}
             <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/80">
-              <span className="flex items-center gap-1.5">
-                <MapPin className="size-4" aria-hidden="true" /> {church.address}, {church.town}
-              </span>
-              <span>{church.parish}</span>
-              <span>{church.presbytery}</span>
+              {church.address || church.town ? (
+                <span className="flex items-center gap-1.5">
+                  <MapPin className="size-4" aria-hidden="true" />{" "}
+                  {[church.address, church.town].filter(Boolean).join(", ")}
+                </span>
+              ) : null}
+              {church.parish ? <span>{church.parish}</span> : null}
+              {church.presbytery ? <span>{church.presbytery}</span> : null}
             </div>
 
             <div className="mt-6 flex flex-wrap gap-2.5">
+              {realData ? (
+                isHome ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-royal">
+                    <CheckCircle2 className="size-4" aria-hidden="true" /> Your home church
+                  </span>
+                ) : !authenticated ? (
+                  <Link
+                    href="/login"
+                    className="rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-royal hover:bg-white/90"
+                  >
+                    Sign in to join
+                  </Link>
+                ) : hasOtherHome ? null : (
+                  <button
+                    type="button"
+                    onClick={joinCongregation}
+                    disabled={joining || !church.congregationId}
+                    className="rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-royal hover:bg-white/90 disabled:opacity-60"
+                  >
+                    {joining ? "Joining..." : "Make this my home church"}
+                  </button>
+                )
+              ) : (
               <button
                 type="button"
                 onClick={() => {
@@ -119,6 +193,7 @@ export default function ChurchProfilePage() {
               >
                 {alreadyRequested ? "Membership requested" : "Request membership"}
               </button>
+              )}
               {church.live !== "offline" ? (
                 <Link
                   href="/live"
@@ -127,16 +202,18 @@ export default function ChurchProfilePage() {
                   <Radio className="size-4" aria-hidden="true" /> Watch livestream
                 </Link>
               ) : null}
-              <button
-                type="button"
-                onClick={() => {
-                  setHomeChurch(church.slug);
-                  toast.success(`${church.name} is now your selected home church (demo).`);
-                }}
-                className="rounded-lg border border-white/30 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/10"
-              >
-                {isHome ? "Selected home church" : "Set as home church"}
-              </button>
+              {!realData ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setHomeChurch(church.slug);
+                    toast.success(`${church.name} is now your selected home church (demo).`);
+                  }}
+                  className="rounded-lg border border-white/30 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/10"
+                >
+                  {isHome ? "Selected home church" : "Set as home church"}
+                </button>
+              ) : null}
             </div>
           </div>
         </div>
@@ -144,6 +221,7 @@ export default function ChurchProfilePage() {
 
       <div className="pcea-container grid gap-8 py-9 lg:grid-cols-[1.5fr_1fr]">
         <div className="space-y-9">
+          {church.serviceTimes.length > 0 ? (
           <section>
             <SectionHeading eyebrow="Worship" title="Service times" />
             <ul className="surface divide-y divide-border overflow-hidden">
@@ -160,10 +238,13 @@ export default function ChurchProfilePage() {
                 </li>
               ))}
             </ul>
-            <p className="mt-2 text-xs text-muted-foreground">
-              Sample service times. Verified times are published by the parish administrator.
-            </p>
+            {!realData ? (
+              <p className="mt-2 text-xs text-muted-foreground">
+                Sample service times. Verified times are published by the parish administrator.
+              </p>
+            ) : null}
           </section>
+          ) : null}
 
           <section>
             <SectionHeading eyebrow="Leadership" title="Ministers & leadership" />
@@ -189,6 +270,7 @@ export default function ChurchProfilePage() {
             )}
           </section>
 
+          {churchMinistries.length > 0 ? (
           <section>
             <SectionHeading
               eyebrow="Belonging"
@@ -210,60 +292,81 @@ export default function ChurchProfilePage() {
                   </span>
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-semibold text-foreground">{m.name}</span>
-                    <span className="block truncate text-xs text-muted-foreground">{m.meeting}</span>
+                    <span className="block truncate text-xs text-muted-foreground">{m.meeting || m.tagline}</span>
                   </span>
                 </Link>
               ))}
             </div>
           </section>
+          ) : null}
 
+          {upcoming.length > 0 ? (
           <section>
             <SectionHeading eyebrow="Diary" title="Upcoming at this parish" />
             <ul className="space-y-3">
-              {EVENTS.slice(0, 3).map((e) => (
+              {upcoming.map((e) => (
                 <li key={e.id} className="surface flex items-start gap-4 p-4">
                   <CalendarDays className="mt-0.5 size-5 shrink-0 text-royal" aria-hidden="true" />
                   <div>
                     <p className="text-sm font-semibold text-foreground">{e.title}</p>
                     <p className="mt-0.5 text-xs text-muted-foreground">
-                      {formatDate(e.date)} · {e.time} · {e.venue}
+                      {[formatDate(e.date), e.time, e.venue].filter(Boolean).join(" · ")}
                     </p>
-                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{e.description}</p>
+                    {e.description ? (
+                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{e.description}</p>
+                    ) : null}
                   </div>
                 </li>
               ))}
             </ul>
           </section>
+          ) : null}
         </div>
 
         <aside className="space-y-4">
           <div className="surface p-5">
             <h2 className="font-display text-lg font-semibold text-foreground">Visit & contact</h2>
             <ul className="mt-4 space-y-3 text-sm">
-              <li className="flex gap-2.5">
-                <MapPin className="mt-0.5 size-4 shrink-0 text-royal" aria-hidden="true" />
-                <span className="text-muted-foreground">
-                  {church.address}
-                  <br />
-                  {church.town}, {church.county}
-                </span>
-              </li>
-              <li className="flex gap-2.5">
-                <Phone className="mt-0.5 size-4 shrink-0 text-royal" aria-hidden="true" />
-                <a href={`tel:${church.phone.replace(/\s/g, "")}`} className="text-muted-foreground hover:text-royal">
-                  {church.phone}
-                </a>
-              </li>
-              <li className="flex gap-2.5">
-                <Mail className="mt-0.5 size-4 shrink-0 text-royal" aria-hidden="true" />
-                <a href={`mailto:${church.email}`} className="break-all text-muted-foreground hover:text-royal">
-                  {church.email}
-                </a>
-              </li>
+              {church.address || church.town ? (
+                <li className="flex gap-2.5">
+                  <MapPin className="mt-0.5 size-4 shrink-0 text-royal" aria-hidden="true" />
+                  <span className="text-muted-foreground">
+                    {church.address}
+                    {church.town || church.county ? <br /> : null}
+                    {[church.town, church.county].filter(Boolean).join(", ")}
+                  </span>
+                </li>
+              ) : null}
+              {church.phone ? (
+                <li className="flex gap-2.5">
+                  <Phone className="mt-0.5 size-4 shrink-0 text-royal" aria-hidden="true" />
+                  <a href={`tel:${church.phone.replace(/\s/g, "")}`} className="text-muted-foreground hover:text-royal">
+                    {church.phone}
+                  </a>
+                </li>
+              ) : null}
+              {church.email ? (
+                <li className="flex gap-2.5">
+                  <Mail className="mt-0.5 size-4 shrink-0 text-royal" aria-hidden="true" />
+                  <a href={`mailto:${church.email}`} className="break-all text-muted-foreground hover:text-royal">
+                    {church.email}
+                  </a>
+                </li>
+              ) : null}
+              {church.website ? (
+                <li className="flex gap-2.5">
+                  <ExternalLink className="mt-0.5 size-4 shrink-0 text-royal" aria-hidden="true" />
+                  <a href={church.website} target="_blank" rel="noreferrer noopener" className="break-all text-muted-foreground hover:text-royal">
+                    {church.website.replace(/^https?:\/\//, "")}
+                  </a>
+                </li>
+              ) : null}
             </ul>
             <a
               href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-                `${church.name}, ${church.town}, Kenya`
+                church.coordinates.lat && church.coordinates.lng
+                  ? `${church.coordinates.lat},${church.coordinates.lng}`
+                  : [church.name, church.town, "Kenya"].filter(Boolean).join(", ")
               )}`}
               target="_blank"
               rel="noreferrer noopener"
@@ -271,11 +374,14 @@ export default function ChurchProfilePage() {
             >
               Open in Maps <ExternalLink className="size-3.5" aria-hidden="true" />
             </a>
-            <p className="mt-3 text-[0.65rem] text-muted-foreground">
-              Contact details are sample values in this demonstration.
-            </p>
+            {!realData ? (
+              <p className="mt-3 text-[0.65rem] text-muted-foreground">
+                Contact details are sample values in this demonstration.
+              </p>
+            ) : null}
           </div>
 
+          {church.facilities.length > 0 ? (
           <div className="surface p-5">
             <h2 className="font-display text-lg font-semibold text-foreground">Accessibility</h2>
             <ul className="mt-3 flex flex-wrap gap-1.5">
@@ -286,7 +392,9 @@ export default function ChurchProfilePage() {
               ))}
             </ul>
           </div>
+          ) : null}
 
+          {!realData ? (
           <div className="surface-ivory p-5">
             <div className="flex items-center gap-2">
               <Users className="size-4 text-royal" aria-hidden="true" />
@@ -313,6 +421,7 @@ export default function ChurchProfilePage() {
               {alreadyRequested ? "Request already recorded" : "Start a membership request"}
             </button>
           </div>
+          ) : null}
         </aside>
       </div>
 

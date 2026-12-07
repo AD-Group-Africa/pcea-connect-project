@@ -6,6 +6,7 @@ import Link from "next/link";
 import { AlertCircle, ArrowRight, Eye, EyeOff, Lock, Mail, Smartphone } from "lucide-react";
 import { notifyAuthChanged } from "@/lib/pcea/session";
 import api from "@/lib/api";
+import { DEMO_MODE } from "@/lib/pcea/demo-mode";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -39,7 +40,9 @@ export default function LoginPage() {
           JSON.stringify({ id: data.userId, name: data.fullName || email.split("@")[0] })
         );
         notifyAuthChanged();
-        router.push("/");
+        // Return to the page that asked for sign-in; only same-site paths are accepted.
+        const next = new URLSearchParams(window.location.search).get("next") ?? "";
+        router.push(next.startsWith("/") && !next.startsWith("//") ? next : "/");
       } else {
         setError("Sign-in failed. Please try again.");
       }
@@ -75,7 +78,7 @@ export default function LoginPage() {
             <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             {error}
           </p>
-          {backendDown ? (
+          {backendDown && DEMO_MODE ? (
             <button
               type="button"
               onClick={() => router.push("/")}
@@ -192,6 +195,7 @@ export default function LoginPage() {
         </Link>
       </p>
 
+      {DEMO_MODE ? (
       <div className="mt-6 rounded-lg border border-border bg-ivory-deep p-3.5">
         <p className="text-xs font-medium text-foreground">Reviewing this build without a backend?</p>
         <p className="mt-1 text-[0.7rem] leading-relaxed text-muted-foreground">
@@ -202,6 +206,7 @@ export default function LoginPage() {
           Open the demonstration <ArrowRight className="size-3" aria-hidden="true" />
         </Link>
       </div>
+      ) : null}
     </div>
   );
 }

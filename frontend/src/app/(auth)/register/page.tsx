@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, CheckCircle2, Eye, EyeOff } from "lucide-react";
 import api from "@/lib/api";
+import { DEMO_MODE } from "@/lib/pcea/demo-mode";
 import { CHURCHES } from "@/lib/pcea/data";
 
 const FIELD =
@@ -77,7 +78,9 @@ export default function RegisterPage() {
       const response = (err as { response?: { data?: { message?: string } } })?.response;
       setError(
         response?.data?.message ||
-          "The identity service is not reachable. You can still explore the demonstration."
+          (DEMO_MODE
+            ? "The identity service is not reachable. You can still explore the demonstration."
+            : "The identity service is not reachable. Please try again shortly.")
       );
     } finally {
       setLoading(false);

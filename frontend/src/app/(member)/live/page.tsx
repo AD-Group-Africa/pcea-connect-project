@@ -6,7 +6,8 @@ import { ArrowRight, CalendarClock, Play, Radio, Video } from "lucide-react";
 import { toast } from "sonner";
 import { PceaCrest } from "@/components/brand/pcea-crest";
 import { DemoTag, IntegrationState, Pill, SectionHeading } from "@/components/pcea/kit";
-import { SERMONS, formatDate } from "@/lib/pcea/data";
+import { formatDate } from "@/lib/pcea/data";
+import { to12h, toEmbedUrl, useServices } from "@/lib/pcea/directory";
 import { usePceaSession } from "@/lib/pcea/session";
 
 const STREAM_URL = process.env.NEXT_PUBLIC_STREAM_URL ?? "";
@@ -37,9 +38,32 @@ const UPCOMING = [
 ];
 
 export default function LivePage() {
-  const { homeChurch } = usePceaSession();
+  const { homeChurch, realData, member } = usePceaSession();
   const [playing, setPlaying] = useState(false);
-  const featured = SERMONS[0];
+  const { data: services, loading } = useServices();
+  const sermons = services.sermons;
+
+  // Real mode: the broadcast that is live now, else the next scheduled one.
+  const liveNow = services.broadcasts.find((b) => b.status === "LIVE");
+  const nextUp = services.broadcasts
+    .filter((b) => b.status === "SCHEDULED")
+    .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt));
+  const streamUrl = realData ? (liveNow ? toEmbedUrl(liveNow.embedUrl) : "") : STREAM_URL;
+  const churchLabel = realData ? (member.parish ? member.homeChurch : "") : homeChurch.name;
+  const upcoming = realData
+    ? nextUp.map((b) => ({
+        id: b.id,
+        title: b.title,
+        date: b.scheduledAt.slice(0, 10),
+        time: to12h(b.scheduledAt),
+        note: b.preacher,
+      }))
+    : UPCOMING;
+  const nextLabel = realData
+    ? nextUp[0]
+      ? `${nextUp[0].title} · ${formatDate(nextUp[0].scheduledAt.slice(0, 10))}, ${to12h(nextUp[0].scheduledAt)}`
+      : "Nothing scheduled yet"
+    : "Sunday Main Service · 9:00 AM";
 
   return (
     <>
@@ -50,7 +74,7 @@ export default function LivePage() {
               <span className="live-dot size-1.5 rounded-full bg-[#FF5A4E]" aria-hidden="true" />
               Live & recorded
             </span>
-            <span className="text-xs text-white/60">{homeChurch.name}</span>
+            {churchLabel ? <span className="text-xs text-white/60">{churchLabel}</span> : null}
           </div>
           <h1 className="mt-4 max-w-3xl font-display text-[2rem] font-semibold leading-[1.08] text-white sm:text-[2.8rem]">
             Worship with the Church, wherever you are.
@@ -68,9 +92,9 @@ export default function LivePage() {
           <div>
             <div className="overflow-hidden rounded-2xl border border-border bg-navy">
               <div className="relative aspect-video w-full">
-                {STREAM_URL && playing ? (
+                {streamUrl && playing ? (
                   <iframe
-                    src={STREAM_URL}
+                    src={streamUrl}
                     title="PCEA live stream"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
@@ -85,22 +109,46 @@ export default function LivePage() {
                     }}
                   >
                     <PceaCrest className="absolute right-4 top-4 h-20 w-auto opacity-20" />
-                    <p className="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-white/55">
-                      {STREAM_PROVIDER === "youtube" ? "YouTube" : "Stream"} integration ·{" "}
-                      {STREAM_URL ? "ready" : "not configured"}
-                    </p>
+                    {realData ? (
+                      liveNow ? (
+                        <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-white">
+                          <span className="live-dot size-1.5 rounded-full bg-[#FF5A4E]" aria-hidden="true" /> Live now
+                        </span>
+                      ) : null
+                    ) : (
+                      <p className="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-white/55">
+                        {STREAM_PROVIDER === "youtube" ? "YouTube" : "Stream"} integration ·{" "}
+                        {STREAM_URL ? "ready" : "not configured"}
+                      </p>
+                    )}
                     <p className="mt-3 max-w-md font-display text-xl font-semibold text-white sm:text-2xl">
-                      No live broadcast is running
+                      {realData && liveNow ? liveNow.title : "No live broadcast is running"}
                     </p>
                     <p className="mt-2 max-w-sm text-sm leading-relaxed text-white/60">
-                      {STREAM_URL
-                        ? "A stream address is configured. Playback starts on request so the page does not autoplay audio."
-                        : "The next Sunday service is scheduled for 9:00 AM. A live stream appears here when the parish starts the broadcast."}
+                      {realData
+                        ? liveNow
+                          ? liveNow.preacher || "Press play to join the service."
+                          : nextUp[0]
+                            ? `Next: ${nextLabel}. The player starts here when the church goes live.`
+                            : "The player starts here when your church goes live."
+                        : STREAM_URL
+                          ? "A stream address is configured. Playback starts on request so the page does not autoplay audio."
+                          : "The next Sunday service is scheduled for 9:00 AM. A live stream appears here when the parish starts the broadcast."}
                     </p>
+                    {realData && liveNow && !streamUrl && liveNow.embedUrl ? (
+                      <a
+                        href={liveNow.embedUrl}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        className="mt-5 inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-royal hover:bg-white/90"
+                      >
+                        <Play className="size-4" fill="currentColor" aria-hidden="true" /> Watch on the stream page
+                      </a>
+                    ) : realData && !liveNow ? null : (
                     <button
                       type="button"
                       onClick={() => {
-                        if (!STREAM_URL) {
+                        if (!streamUrl) {
                           toast.info(
                             "No stream configured. Set NEXT_PUBLIC_STREAM_URL to the authorised provider embed URL."
                           );
@@ -111,11 +159,14 @@ export default function LivePage() {
                       className="mt-5 inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-royal hover:bg-white/90"
                     >
                       <Play className="size-4" fill="currentColor" aria-hidden="true" />
-                      {STREAM_URL ? "Play configured stream" : "Stream not configured"}
+                      {realData ? "Play" : STREAM_URL ? "Play configured stream" : "Stream not configured"}
                     </button>
-                    <p className="mt-4 text-[0.65rem] text-white/40">
-                      This is not a live broadcast. Demonstration state.
-                    </p>
+                    )}
+                    {!realData ? (
+                      <p className="mt-4 text-[0.65rem] text-white/40">
+                        This is not a live broadcast. Demonstration state.
+                      </p>
+                    ) : null}
                   </div>
                 )}
               </div>
@@ -124,19 +175,20 @@ export default function LivePage() {
                   <p className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-white/50">
                     Next broadcast
                   </p>
-                  <p className="mt-1 text-sm font-semibold text-white">
-                    Sunday Main Service · 9:00 AM
-                  </p>
+                  <p className="mt-1 text-sm font-semibold text-white">{nextLabel}</p>
                 </div>
-                <Link
-                  href={`/explore/${homeChurch.slug}`}
-                  className="text-xs font-medium text-[#E8B71B] hover:underline"
-                >
-                  Service details →
-                </Link>
+                {!realData ? (
+                  <Link
+                    href={`/explore/${homeChurch.slug}`}
+                    className="text-xs font-medium text-[#E8B71B] hover:underline"
+                  >
+                    Service details →
+                  </Link>
+                ) : null}
               </div>
             </div>
 
+            {!realData ? (
             <div className="mt-3 flex flex-wrap items-center gap-3">
               <IntegrationState status={STREAM_URL ? "ready" : "prepared"}>
                 {STREAM_URL
@@ -145,13 +197,17 @@ export default function LivePage() {
               </IntegrationState>
               <DemoTag label="No live signal" />
             </div>
+            ) : null}
           </div>
 
           <aside className="space-y-4">
             <div className="surface p-5">
               <SectionHeading eyebrow="Schedule" title="Upcoming broadcasts" className="mb-4" />
+              {upcoming.length === 0 ? (
+                <p className="text-sm text-muted-foreground">No broadcasts scheduled yet.</p>
+              ) : null}
               <ul className="space-y-3">
-                {UPCOMING.map((b) => (
+                {upcoming.map((b) => (
                   <li key={b.id} className="flex gap-3">
                     <CalendarClock className="mt-0.5 size-4 shrink-0 text-royal" aria-hidden="true" />
                     <div>
@@ -159,16 +215,19 @@ export default function LivePage() {
                       <p className="text-xs text-muted-foreground">
                         {formatDate(b.date)} · {b.time}
                       </p>
-                      <p className="text-[0.7rem] text-muted-foreground">{b.note}</p>
+                      {b.note ? <p className="text-[0.7rem] text-muted-foreground">{b.note}</p> : null}
                     </div>
                   </li>
                 ))}
               </ul>
-              <p className="mt-4 border-t border-border pt-3 text-[0.65rem] leading-relaxed text-muted-foreground">
-                Sample schedule. Broadcast times are published by the parish.
-              </p>
+              {!realData ? (
+                <p className="mt-4 border-t border-border pt-3 text-[0.65rem] leading-relaxed text-muted-foreground">
+                  Sample schedule. Broadcast times are published by the parish.
+                </p>
+              ) : null}
             </div>
 
+            {!realData ? (
             <div className="surface-ivory p-5">
               <div className="flex items-center gap-2">
                 <Radio className="size-4 text-royal" aria-hidden="true" />
@@ -187,6 +246,7 @@ export default function LivePage() {
                 . No credentials are bundled into the client.
               </p>
             </div>
+            ) : null}
           </aside>
         </section>
 
@@ -196,10 +256,24 @@ export default function LivePage() {
             eyebrow="Sermon library"
             title="Recent services"
             description="Recorded teaching from the parish. Each recording opens its own page with scripture, speaker and series."
-            action={{ label: `${SERMONS.length} sermons`, href: "/live" }}
+            action={sermons.length > 0 ? { label: `${sermons.length} sermons`, href: "/live" } : undefined}
           />
+          {loading ? (
+            <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-busy="true">
+              {[0, 1, 2, 3].map((i) => (
+                <li key={i} className="h-56 animate-pulse rounded-2xl border border-border bg-muted/60" />
+              ))}
+            </ul>
+          ) : sermons.length === 0 ? (
+            <div className="surface px-6 py-10 text-center">
+              <p className="font-display text-lg font-semibold text-foreground">No recordings yet</p>
+              <p className="mx-auto mt-1.5 max-w-sm text-sm text-muted-foreground">
+                Recorded services and sermons appear here once the media team publishes them.
+              </p>
+            </div>
+          ) : (
           <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {SERMONS.map((s) => (
+            {sermons.map((s) => (
               <li key={s.id}>
                 <Link
                   href={`/live/${s.slug}`}
@@ -212,9 +286,11 @@ export default function LivePage() {
                     <span className="inline-flex size-10 items-center justify-center rounded-full bg-white/95 text-royal transition-transform group-hover:scale-105">
                       <Play className="ml-0.5 size-4" fill="currentColor" aria-hidden="true" />
                     </span>
-                    <span className="absolute bottom-2 right-2 rounded bg-black/40 px-1.5 py-0.5 text-[0.6rem] text-white">
-                      {s.duration}
-                    </span>
+                    {s.duration ? (
+                      <span className="absolute bottom-2 right-2 rounded bg-black/40 px-1.5 py-0.5 text-[0.6rem] text-white">
+                        {s.duration}
+                      </span>
+                    ) : null}
                   </div>
                   <div className="flex flex-1 flex-col p-4">
                     <p className="text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-royal">
@@ -223,15 +299,16 @@ export default function LivePage() {
                     <h3 className="mt-1.5 font-display text-base font-semibold leading-snug text-foreground">
                       {s.title}
                     </h3>
-                    <p className="mt-1 text-xs text-muted-foreground">{s.scripture}</p>
+                    {s.scripture ? <p className="mt-1 text-xs text-muted-foreground">{s.scripture}</p> : null}
                     <p className="mt-auto pt-3 text-[0.7rem] text-muted-foreground">
-                      {s.speaker} · {formatDate(s.date)}
+                      {[s.speaker, s.date ? formatDate(s.date) : ""].filter(Boolean).join(" · ")}
                     </p>
                   </div>
                 </Link>
               </li>
             ))}
           </ul>
+          )}
         </section>
 
         <section className="mt-10">

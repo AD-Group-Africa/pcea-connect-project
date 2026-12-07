@@ -32,6 +32,7 @@ class ChurchStructureService(
     }
     fun getParish(id: String) = parishRepo.findById(id).orElseThrow { BusinessRuleException("Parish not found") }
 
+    fun getAllCongregations() = congregationRepo.findAll().filter { it.active }.sortedBy { it.name }
     fun getCongregationsByParish(parishId: String) = congregationRepo.findAll().filter { it.parish?.id == parishId }
     fun createCongregation(name: String, parishId: String): Congregation {
         val parish = parishRepo.findById(parishId).orElseThrow { BusinessRuleException("Parish not found") }

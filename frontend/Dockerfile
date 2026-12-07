@@ -7,6 +7,9 @@ COPY . .
 # API base must be supplied here (docker-compose.prod.yml passes it as a build arg).
 ARG NEXT_PUBLIC_API_URL=https://pcea-connect.com
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+# Production images never show the built-in sample content.
+ARG NEXT_PUBLIC_DEMO_MODE=false
+ENV NEXT_PUBLIC_DEMO_MODE=$NEXT_PUBLIC_DEMO_MODE
 RUN npm run build
 
 FROM node:22-alpine

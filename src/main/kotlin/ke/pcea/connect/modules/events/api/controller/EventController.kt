@@ -19,8 +19,17 @@ class EventController(private val service: EventService) {
      * forge events on behalf of others (IDOR).
      */
 
+    /**
+     * All events, or with mine=true only the signed-in member's own congregation
+     * (none if they have not joined one). The member app uses mine=true so a new
+     * member never sees another church's services as their own.
+     */
     @GetMapping
-    fun getAll() = ResponseEntity.ok(ApiResponse.success(service.getAllEvents().map {
+    fun getAll(
+        auth: Authentication?,
+        @RequestParam(required = false, defaultValue = "false") mine: Boolean,
+    ) = ResponseEntity.ok(ApiResponse.success(
+        (if (mine) service.getEventsForMember(auth?.name) else service.getAllEvents()).map {
         EventResponse(it.id, it.title, it.description, it.type.name, it.location,
             it.startTime.toString(), it.endTime?.toString(), it.maxAttendees, it.status.name,
             it.recurrenceType.name, 0)

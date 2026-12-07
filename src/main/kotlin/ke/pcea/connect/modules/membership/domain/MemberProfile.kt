@@ -6,6 +6,8 @@ import java.time.LocalDate
 @Table(name = "member_profiles")
 data class MemberProfile(
     @Id val userId: String = "",
+    // Never serialised: the user entity holds the password hash and roles.
+    @com.fasterxml.jackson.annotation.JsonIgnore
     @OneToOne(fetch = FetchType.LAZY) @MapsId @JoinColumn(name = "user_id")
     val user: ke.pcea.connect.modules.identity.domain.User? = null,
 

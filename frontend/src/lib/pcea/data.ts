@@ -40,6 +40,10 @@ export interface Church {
   summary: string;
   accent: string;
   facilities: string[];
+  /** Set only for churches read from the directory API. */
+  congregationId?: string;
+  livestreamUrl?: string;
+  website?: string;
 }
 
 export const CHURCHES: Church[] = [
@@ -259,6 +263,8 @@ export interface Sermon {
   provider: "youtube" | "demo";
   /** Configured via NEXT_PUBLIC_STREAM_URL / NEXT_PUBLIC_YOUTUBE_ID when available. */
   videoId?: string;
+  /** Full embed or watch URL for sermons read from the API. */
+  videoUrl?: string;
   accent: string;
 }
 
@@ -528,10 +534,10 @@ export const MINISTRIES: MinistryTheme[] = [
     tagline: "A covenant of service, dignity and care across the parish.",
     description:
       "The Women's Guild is a covenanted fellowship of women in the congregation, gathered for Bible study, family welfare, mercy ministry and community development. The Guild's work is ordered by its own constitution within PCEA.",
-    colour: "#1D4ED8",
-    colourDeep: "#122E82",
+    colour: "#A66B9E",
+    colourDeep: "#6E4268",
     onColour: "#FFFFFF",
-    accentSoft: "#EAF0FF",
+    accentSoft: "#F5ECF4",
     coverPattern: "rays",
     members: "Women of the congregation, 18 years and above",
     meeting: "First Sunday after second service — Guild Hall",
@@ -568,11 +574,11 @@ export const MINISTRIES: MinistryTheme[] = [
     shortName: "Youth",
     tagline: "Young people in worship, discipleship and public life.",
     description:
-      "The youth ministry gathers teenagers and young adults for worship, discipleship, mentorship and service. Its identity colour awaits confirmation from the youth council.",
-    colour: "#1E40AF",
-    colourDeep: "#152C7A",
+      "The youth ministry gathers teenagers and young adults for worship, discipleship, mentorship and service.",
+    colour: "#2D8B5F",
+    colourDeep: "#1B5A3D",
     onColour: "#FFFFFF",
-    accentSoft: "#E8EEFF",
+    accentSoft: "#E8F4EE",
     coverPattern: "rays",
     members: "Young people aged 13–35",
     meeting: "Sunday 10:30 AM — Youth Centre",
@@ -591,10 +597,10 @@ export const MINISTRIES: MinistryTheme[] = [
     tagline: "Young men growing into responsibility and service.",
     description:
       "YPCMF is the young men's fellowship, bridging youth and PCMF through mentorship, Bible study and service.",
-    colour: "#8A5A11",
-    colourDeep: "#5C3A06",
+    colour: "#1E90D6",
+    colourDeep: "#135E8F",
     onColour: "#FFFFFF",
-    accentSoft: "#FBF2E3",
+    accentSoft: "#E6F3FB",
     coverPattern: "weave",
     members: "Young men aged 18–35",
     meeting: "Third Saturday, 3:00 PM",
@@ -660,6 +666,28 @@ export const MINISTRIES: MinistryTheme[] = [
     leaderRoles: [{ role: "Committee Chairperson", scope: "Parish" }],
   },
   {
+    id: "min-choir",
+    slug: "choir",
+    name: "Church Choir",
+    shortName: "Choir",
+    tagline: "Leading the congregation in worship through song.",
+    description:
+      "The choir leads congregational singing on Sundays and at special services, and prepares music for Holy Communion, weddings and church festivals.",
+    colour: "#6B5BA6",
+    colourDeep: "#4A3D7E",
+    onColour: "#FFFFFF",
+    accentSoft: "#F0EDF8",
+    coverPattern: "rays",
+    members: "Singers and musicians of the congregation",
+    meeting: "Thursday, 5:30 PM, Church Hall",
+    activities: ["Sunday worship", "Weekly rehearsals", "Festival and Communion music", "Music training"],
+    leadershipNotice: "Choir roles are demonstration placeholders.",
+    leaderRoles: [
+      { role: "Choir Director", scope: "Congregation" },
+      { role: "Choir Secretary", scope: "Congregation" },
+    ],
+  },
+  {
     id: "min-evangelism",
     slug: "evangelism",
     name: "Evangelism",
@@ -667,10 +695,10 @@ export const MINISTRIES: MinistryTheme[] = [
     tagline: "Going out — presence, proclamation and welcome.",
     description:
       "The evangelism committee coordinates outreach, visitations and welcome for new members and visitors.",
-    colour: "#B91C1C",
-    colourDeep: "#7F1414",
+    colour: "#2D7A6C",
+    colourDeep: "#1A4D44",
     onColour: "#FFFFFF",
-    accentSoft: "#FCECEC",
+    accentSoft: "#E7F2F0",
     coverPattern: "rays",
     members: "Volunteers across the parish",
     meeting: "Monthly — Parish office",

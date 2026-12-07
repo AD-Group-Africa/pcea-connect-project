@@ -17,23 +17,75 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { DemoTag, Pill, SectionHeading } from "@/components/pcea/kit";
-import { ANNOUNCEMENTS, EVENTS, ministryBySlug } from "@/lib/pcea/data";
+import { apiErrorMessage } from "@/lib/api";
+import { ANNOUNCEMENTS, EVENTS, formatDate } from "@/lib/pcea/data";
+import { requestToJoinMinistry, useMinistry, useMinistryDetail } from "@/lib/pcea/directory";
 import { usePceaSession } from "@/lib/pcea/session";
 
 export default function MinistryPage() {
   const params = useParams<{ slug: string }>();
-  const ministry = ministryBySlug(String(params.slug));
-  const { homeChurch } = usePceaSession();
+  const { data: ministry, loading } = useMinistry(String(params.slug));
+  const { homeChurch, realData, member } = usePceaSession();
   const [joined, setJoined] = useState(false);
+  const [version, setVersion] = useState(0);
+  const [sending, setSending] = useState(false);
+  const { data: detail } = useMinistryDetail(realData ? ministry?.apiId : undefined, version);
   const [pledgeOpen, setPledgeOpen] = useState(false);
   const [pledges, setPledges] = useState<{ item: string; quantity: number }[]>([]);
   const [selectedItem, setSelectedItem] = useState("");
   const [quantity, setQuantity] = useState("1");
 
+  if (loading) {
+    return (
+      <div className="pcea-container py-10" aria-busy="true">
+        <div className="h-56 animate-pulse rounded-2xl bg-muted/60" />
+        <div className="mt-6 h-40 animate-pulse rounded-2xl bg-muted/60" />
+      </div>
+    );
+  }
   if (!ministry) notFound();
 
-  const relatedEvents = EVENTS.filter((e) => e.ministry === ministry.shortName);
-  const relatedNews = ANNOUNCEMENTS.filter((a) => a.ministry === ministry.shortName);
+  const relatedEvents = realData
+    ? (detail?.events ?? []).map((e) => ({
+        id: e.id,
+        title: e.title,
+        date: e.date ? formatDate(e.date) : "",
+        time: e.time,
+        venue: e.location,
+        description: e.description,
+      }))
+    : EVENTS.filter((e) => e.ministry === ministry.shortName);
+  const relatedNews = realData
+    ? (detail?.announcements ?? [])
+    : ANNOUNCEMENTS.filter((a) => a.ministry === ministry.shortName);
+  const churchName = realData ? (member.parish ? member.homeChurch : "") : homeChurch.name;
+
+  // Real join state: already a member, a pending request, or nothing yet.
+  const isMember =
+    realData &&
+    (Boolean(detail?.isMember) ||
+      member.ministries.some((n) => n.toLowerCase() === ministry.name.toLowerCase()));
+  const pending = realData && detail?.myRequest?.status === "PENDING";
+  const declined = realData && detail?.myRequest?.status === "DECLINED";
+
+  const join = async () => {
+    if (!realData) {
+      setJoined(true);
+      toast.success(joined ? "Membership already recorded." : "Join request recorded (demonstration).");
+      return;
+    }
+    if (!ministry.apiId || isMember || pending) return;
+    setSending(true);
+    try {
+      await requestToJoinMinistry(ministry.apiId);
+      setVersion((v) => v + 1);
+      toast.success("Request sent. A fellowship leader will review it.");
+    } catch (err) {
+      toast.error(apiErrorMessage(err, "Could not send your request. Please try again."));
+    } finally {
+      setSending(false);
+    }
+  };
 
   const submitPledge = (e: React.FormEvent) => {
     e.preventDefault();
@@ -85,43 +137,57 @@ export default function MinistryPage() {
             <span className="rounded-md bg-white/15 px-2.5 py-1 text-[0.6rem] font-bold uppercase tracking-[0.12em] text-white">
               {ministry.shortName}
             </span>
-            <DemoTag
-              label="Sample ministry page"
-              className="border-white/25 bg-white/10 text-white/85"
-            />
+            {!realData ? (
+              <DemoTag
+                label="Sample ministry page"
+                className="border-white/25 bg-white/10 text-white/85"
+              />
+            ) : null}
           </div>
           <h1 className="mt-3 max-w-3xl font-display text-[1.8rem] font-semibold leading-[1.08] text-white sm:text-[2.6rem]">
             {ministry.name}
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/80 sm:text-[0.95rem]">
-            {ministry.tagline}
-          </p>
+          {ministry.tagline ? (
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/80 sm:text-[0.95rem]">
+              {ministry.tagline}
+            </p>
+          ) : null}
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-white/70">
-            <span className="flex items-center gap-1.5">
-              <Users className="size-3.5" aria-hidden="true" /> {ministry.members}
-            </span>
-            <span className="flex items-center gap-1.5">
-              <CalendarDays className="size-3.5" aria-hidden="true" /> {ministry.meeting}
-            </span>
-            <span className="flex items-center gap-1.5">
-              <MapPin className="size-3.5" aria-hidden="true" /> {homeChurch.name}
-            </span>
+            {ministry.members ? (
+              <span className="flex items-center gap-1.5">
+                <Users className="size-3.5" aria-hidden="true" /> {ministry.members}
+              </span>
+            ) : null}
+            {ministry.meeting ? (
+              <span className="flex items-center gap-1.5">
+                <CalendarDays className="size-3.5" aria-hidden="true" /> {ministry.meeting}
+              </span>
+            ) : null}
+            {churchName ? (
+              <span className="flex items-center gap-1.5">
+                <MapPin className="size-3.5" aria-hidden="true" /> {churchName}
+              </span>
+            ) : null}
           </div>
           <button
             type="button"
-            onClick={() => {
-              setJoined(true);
-              toast.success(
-                joined ? "Membership already recorded." : "Join request recorded (demonstration)."
-              );
-            }}
-            className="mt-6 inline-flex items-center gap-2 rounded-lg bg-card px-4 py-2.5 text-sm font-semibold"
+            onClick={join}
+            disabled={sending || isMember || pending}
+            className="mt-6 inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold disabled:cursor-default"
             style={{ color: ministry.colourDeep }}
           >
-            {joined ? (
+            {isMember ? (
               <>
-                <CheckCircle2 className="size-4" aria-hidden="true" /> Joined (awaiting confirmation)
+                <CheckCircle2 className="size-4" aria-hidden="true" /> You are a member
               </>
+            ) : pending || joined ? (
+              <>
+                <CheckCircle2 className="size-4" aria-hidden="true" /> Request sent, awaiting approval
+              </>
+            ) : sending ? (
+              "Sending..."
+            ) : declined ? (
+              "Ask to join again"
             ) : (
               "Join this fellowship"
             )}
@@ -136,6 +202,7 @@ export default function MinistryPage() {
             <p className="max-w-2xl text-[0.95rem] leading-relaxed text-muted-foreground">
               {ministry.description}
             </p>
+            {ministry.activities.length > 0 ? (
             <ul className="mt-4 grid gap-2 sm:grid-cols-2">
               {ministry.activities.map((a) => (
                 <li key={a} className="flex items-start gap-2 text-sm text-muted-foreground">
@@ -148,6 +215,7 @@ export default function MinistryPage() {
                 </li>
               ))}
             </ul>
+            ) : null}
           </section>
 
           {ministry.initiatives ? (
@@ -267,11 +335,13 @@ export default function MinistryPage() {
                     <div>
                       <p className="text-sm font-semibold text-foreground">{e.title}</p>
                       <p className="mt-0.5 text-xs text-muted-foreground">
-                        {e.date} · {e.time} · {e.venue}
+                        {[e.date, e.time, e.venue].filter(Boolean).join(" · ")}
                       </p>
-                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                        {e.description}
-                      </p>
+                      {e.description ? (
+                        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                          {e.description}
+                        </p>
+                      ) : null}
                     </div>
                   </li>
                 ))}
@@ -303,6 +373,7 @@ export default function MinistryPage() {
             )}
           </div>
 
+          {!realData ? (
           <div className="surface p-5">
             <h2 className="font-display text-lg font-semibold text-foreground">Leadership</h2>
             <ul className="mt-3 space-y-2">
@@ -322,7 +393,9 @@ export default function MinistryPage() {
               {ministry.leadershipNotice}
             </p>
           </div>
+          ) : null}
 
+          {!realData ? (
           <div className="surface p-5">
             <h2 className="font-display text-lg font-semibold text-foreground">Contact</h2>
             <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
@@ -335,6 +408,7 @@ export default function MinistryPage() {
               Sample contact. Production contacts are set by the ministry leader.
             </p>
           </div>
+          ) : null}
         </aside>
       </div>
 

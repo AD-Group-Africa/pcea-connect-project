@@ -39,8 +39,12 @@ class ChurchStructureController(private val service: ChurchStructureService) {
     fun createParish(@RequestBody req: CreateParishRequest) =
         ResponseEntity.ok(ApiResponse.success(service.createParish(req.name, req.presbyteryId)))
 
+    /** All active congregations, or only those of one parish when parishId is given. */
     @GetMapping("/congregations")
-    fun getCongregations(@RequestParam parishId: String) = ResponseEntity.ok(ApiResponse.success(service.getCongregationsByParish(parishId)))
+    fun getCongregations(@RequestParam(required = false) parishId: String?) =
+        ResponseEntity.ok(ApiResponse.success(
+            if (parishId.isNullOrBlank()) service.getAllCongregations() else service.getCongregationsByParish(parishId)
+        ))
 
     @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
     @PostMapping("/congregations")
