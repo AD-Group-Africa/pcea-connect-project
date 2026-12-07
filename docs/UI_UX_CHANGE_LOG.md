@@ -362,18 +362,40 @@ Sections 18 to 26 cover roadmap tasks 2.1 to 2.7. The goal was that a newly regi
 
 - The Bible provider address is a setting, `app.bible.provider-base-url`. It defaults to `https://api.getbible.net/v2`, so the app behaves exactly as before.
 - The tests start a small local server (`FakeBibleProvider`) that serves saved copies of the provider's responses from `src/test/resources/bible-fixtures`: the translations list and John 3 in KJV and Swahili. The real API's addresses and formats are kept, so the app code under test is unchanged.
-- One new test: a chapter the provider cannot supply returns the safe "temporarily unavailable" message. The Swahili test also checks that the provider's footnote markup is removed from the text.
+- One new test (the suite is now 72): a chapter the provider cannot supply returns the safe "temporarily unavailable" message. The Swahili test also checks that the provider's footnote markup is removed from the text.
 
 **Why.** Tests must give the same answer on every machine. A failing test should mean broken code, not a blocked website.
 
 **Files.** `BibleProviderService.kt`, `AbstractIntegrationTest.kt`, new `FakeBibleProvider.kt`, `BibleIntegrationTest.kt`, new folder `src/test/resources/bible-fixtures`
+
+## 30. Automatic checks on GitHub (3.4)
+
+**Before.** The GitHub workflow last ran in September 2026 and failed in 9 seconds, because `gradlew` was missing from `main` (restored on this branch in section 26). It also skipped every test (`build -x test`), never checked the frontend, and only ran for `main`.
+
+**After.** The workflow runs on every push to `main` and `Iyann`, on pull requests into `main`, and by hand from the Actions tab. It has three jobs:
+
+| Job | What it does |
+|---|---|
+| Backend tests | All backend tests, plus `PostgresMigrationTest`, which applies every migration to a real PostgreSQL 16 in Docker and validates the schema. Test reports are uploaded when something fails. |
+| Frontend checks | `npm ci`, lint, type check, and the production build with demo mode off |
+| Docker images | Builds the backend and frontend images, after the two jobs above pass. Nothing is pushed or deployed. |
+
+Also:
+
+- Testcontainers upgraded from 1.19.3 to 1.21.4. The old version cannot talk to current Docker versions ("client version 1.32 is too old"), so the PostgreSQL test could not run at all.
+- Current action versions (checkout v7, setup-java v6, setup-node v7, upload-artifact v7). GitHub warned that the old v4 versions are deprecated.
+- A newer push to the same branch cancels the older run, and the workflow can only read the repository.
+
+**Rehearsal here.** On a clean copy of the branch: backend 73 of 73 (72 plus the PostgreSQL test), lint, type check and production build pass. The Docker image builds could not be rehearsed, because containers in this environment have no internet access to download packages. GitHub's machines do, so the first run on GitHub confirms that job.
+
+**Files.** `.github/workflows/ci-cd.yml`, `build.gradle.kts`
 
 ## Phase 3 verification so far
 
 | Check | Result |
 |---|---|
 | New tests (`ChurchScopingIntegrationTest`, 10 tests) | Pass |
-| Whole backend suite | 73 of 73, with no internet access |
+| Whole backend suite | 72 of 72 with no internet access, plus the PostgreSQL migration test in Docker (73 of 73) |
 | Live check with two churches on the running backend (30 checks) | 30 of 30 pass |
 | Migrations on PostgreSQL 16 | All 41 applied up to V060, schema validated, app started |
 | Frontend type check, lint, production build | Pass |
