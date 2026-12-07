@@ -11,7 +11,8 @@ import { EXPLORE_SECTIONS, leadershipItemsFor } from "@/lib/navigation";
 import { usePceaSession } from "@/lib/pcea/session";
 import { cn } from "@/lib/utils";
 
-const apiHost = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080").replace(/\/+$/, "");
+// Same default as the shared API client (src/lib/api.ts).
+const apiHost = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8090").replace(/\/+$/, "");
 
 /**
  * "More": every section of the app beyond the five main tabs, grouped.

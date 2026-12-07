@@ -3,135 +3,128 @@
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { PceaLogoMark } from "@/components/pcea-logo";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { ArrowLeft, Eye, EyeOff } from "lucide-react";
+import api from "@/lib/api";
+
+const FIELD =
+  "h-11 w-full rounded-lg border border-input bg-card px-3 text-sm focus:border-royal focus:outline-none focus:ring-3 focus:ring-royal/15";
 
 function ResetPasswordForm() {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const token = searchParams.get("token") || "";
+  const token = useSearchParams().get("token") || "";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-
     if (newPassword.length < 8) {
-      setError("Password must be at least 8 characters.");
+      setError("Use a password of at least 8 characters.");
       return;
     }
     if (newPassword !== confirmPassword) {
-      setError("Passwords do not match.");
+      setError("The passwords do not match.");
       return;
     }
-
     setLoading(true);
     try {
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080"}/api/auth/reset-password`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ token, newPassword }),
-        }
-      );
-      if (!res.ok) {
-        setError("This reset link is invalid or has expired. Please request a new one.");
-        return;
-      }
+      await api.post("/api/auth/reset-password", { token, newPassword });
       router.push("/login");
-    } catch {
-      setError("Network error. Please check your connection and try again.");
+    } catch (err) {
+      const hasResponse = Boolean((err as { response?: unknown })?.response);
+      setError(
+        hasResponse
+          ? "This reset link is invalid or has expired. Please request a new one."
+          : "The PCEA identity service is not reachable right now. Please try again shortly."
+      );
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="w-full max-w-md">
-      <div className="rounded-2xl border border-border bg-popover/90 p-8 shadow-2xl shadow-navy/20 backdrop-blur">
-        <div className="mb-8 flex flex-col items-center text-center">
-          <PceaLogoMark size={48} />
-          <h1 className="mt-4 text-2xl font-bold text-foreground">Set a new password</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Choose a strong password to continue</p>
-        </div>
+    <div>
+      <p className="eyebrow mb-2">Account help</p>
+      <h1 className="font-display text-[2rem] font-semibold leading-tight text-foreground">Choose a new password</h1>
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+        Use at least 8 characters. You will sign in with it from now on.
+      </p>
 
-        {!token && (
-          <div
-            role="alert"
-            className="mb-4 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-center text-sm text-destructive"
-          >
-            This reset link is missing its token. Please use the link from your email.
-          </div>
-        )}
+      {!token || error ? (
+        <p role="alert" className="mt-5 rounded-lg border border-destructive/25 bg-destructive/5 px-3.5 py-3 text-sm text-destructive">
+          {error || (
+            <>
+              This link is missing its reset code. Open the link from your email again, or{" "}
+              <Link href="/forgot-password" className="font-semibold underline underline-offset-4">
+                request a new one
+              </Link>
+              .
+            </>
+          )}
+        </p>
+      ) : null}
 
-        {error && (
-          <p
-            role="alert"
-            className="mb-4 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-center text-sm text-destructive"
-          >
-            {error}
-          </p>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="newPassword">New Password</Label>
-            <Input
+      <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
+        <div>
+          <label htmlFor="newPassword" className="mb-1.5 block text-xs font-medium text-foreground">
+            New password
+          </label>
+          <div className="relative">
+            <input
               id="newPassword"
-              type="password"
-              name="newPassword"
+              type={showPassword ? "text" : "password"}
               autoComplete="new-password"
-              placeholder="Min 8 characters"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              required
-              minLength={8}
-              className="bg-white/[0.04]"
+              className={`${FIELD} pr-10`}
             />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="absolute right-2 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+            >
+              {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+            </button>
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="confirmPassword">Confirm New Password</Label>
-            <Input
-              id="confirmPassword"
-              type="password"
-              name="confirmPassword"
-              autoComplete="new-password"
-              placeholder="Re-enter password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              required
-              minLength={8}
-              className="bg-white/[0.04]"
-            />
-          </div>
-          <Button type="submit" disabled={loading || !token} className="w-full">
-            {loading ? "Resetting…" : "Reset Password"}
-          </Button>
-        </form>
+        </div>
+        <div>
+          <label htmlFor="confirmPassword" className="mb-1.5 block text-xs font-medium text-foreground">
+            Confirm new password
+          </label>
+          <input
+            id="confirmPassword"
+            type={showPassword ? "text" : "password"}
+            autoComplete="new-password"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            className={FIELD}
+          />
+        </div>
+        <button
+          type="submit"
+          disabled={loading || !token}
+          className="w-full rounded-lg bg-royal px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-royal-deep disabled:opacity-60"
+        >
+          {loading ? "Saving…" : "Save new password"}
+        </button>
+      </form>
 
-        <p className="mt-6 text-center text-sm text-muted-foreground">
-          <Link href="/login" className="font-medium text-accent transition-colors hover:text-accent/80">
-            ← Back to Sign In
-          </Link>
-        </p>
-      </div>
+      <p className="mt-6 text-center text-sm">
+        <Link href="/login" className="inline-flex items-center gap-1 font-semibold text-royal hover:underline">
+          <ArrowLeft className="size-4" aria-hidden="true" /> Back to sign in
+        </Link>
+      </p>
     </div>
   );
 }
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="flex items-center justify-center py-24 text-muted-foreground">Loading…</div>
-      }
-    >
+    <Suspense fallback={<p className="py-24 text-center text-sm text-muted-foreground">Loading…</p>}>
       <ResetPasswordForm />
     </Suspense>
   );

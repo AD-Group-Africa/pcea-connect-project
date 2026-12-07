@@ -436,6 +436,21 @@ The member journey browser test still passes.
 
 **Files.** `frontend/src/app/(auth)/layout.tsx`, `frontend/src/app/(auth)/login/page.tsx`, `frontend/src/app/(auth)/register/page.tsx`, `frontend/src/components/brand/pcea-crest.tsx`
 
+## 33. Every page checked; the last old-style pages brought in line
+
+**The check.** A sweep of every page: 37 pages plus a church, a ministry and an old church link, as a visitor, a member and an administrator, at phone (390 x 844), tablet (768 x 1024), laptop (1280 x 650) and desktop (1440 x 900), in light and dark mode. That is 384 page views. Each was checked for page errors, anything wider than the screen, crests rendering blank, and empty space above the title. Result: 0 problems.
+
+**What it found, now fixed.**
+
+- **Forgot password and Reset password still used the old design**: a white card inside the new layout, a second logo on phones, and different headings, fields and buttons. Both now match the sign-in page.
+- **Both pages, and Sign out in the "All sections" menu, called the backend on port 8080** when no address was configured, while the rest of the app uses 8090. On a default local setup, "Send reset link" did nothing and the server never heard about a sign-out. All three now use the app's shared setting.
+- **Old church links** (`/churches/<id>`) opened a separate, older church page with old branding ("PCEA Church App"). They now open the church's page in Explore, which uses the same id, so links already shared keep working.
+- **On phones and tablets, short forms sat in the middle of the screen** with an empty band above them (up to 435px on a tablet). They now start near the top. On larger screens they stay centred beside the brand panel.
+
+**New browser tests** (`frontend/e2e/password-reset.spec.ts`): forgot password reaches the backend and shows the same message whether or not the account exists; reset password explains a missing or expired link. With the member journey, the browser suite is 3 tests, all passing.
+
+**Files.** `frontend/src/app/(auth)/forgot-password/page.tsx`, `frontend/src/app/(auth)/reset-password/page.tsx`, `frontend/src/app/(auth)/layout.tsx`, `frontend/src/app/churches/[id]/page.tsx`, `frontend/src/app/(dashboard)/locator/page.tsx`, `frontend/src/components/pcea/more-menu.tsx`, new `frontend/e2e/password-reset.spec.ts`
+
 ## Phase 3 verification so far
 
 | Check | Result |
@@ -445,7 +460,8 @@ The member journey browser test still passes.
 | Live check with two churches on the running backend (30 checks) | 30 of 30 pass |
 | Migrations on PostgreSQL 16 | All 41 applied up to V060, schema validated, app started |
 | Frontend type check, lint, production build | Pass |
-| Browser test of the member journey (production build) | Pass, 4 runs out of 4, and the CI job's steps rehearsed on a clean copy |
+| Browser tests (member journey, password help pages) | 3 of 3 pass; the CI job's steps rehearsed on a clean copy |
+| Every page, 3 roles, 4 screen sizes, light and dark (384 views) | 0 problems |
 | Grace's Live, Explore and Home pages | Her church only. Church B's live stream does not mark her church "Live" |
 
 ---

@@ -98,7 +98,7 @@ export default function LocatorPage() {
                   <Globe className="mr-1 inline h-4 w-4" aria-hidden="true" />Website
                 </a>
               )}
-              <Link href={`/churches/${loc.id}`} className="block pt-1 text-sm font-medium text-royal hover:underline">
+              <Link href={`/explore/${loc.id}`} className="block pt-1 text-sm font-medium text-royal hover:underline">
                 View church profile <ArrowRight className="ml-0.5 inline h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </CardContent>

@@ -48,8 +48,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
 
       {/* Form panel */}
       <div className="flex flex-col bg-background">
-        {/* Less padding on short laptop screens, so the form fits without scrolling. */}
-        <div className="flex flex-1 items-center justify-center px-5 py-6 sm:px-8 [@media(min-height:820px)]:py-10">
+        {/* Phones and tablets: the form starts near the top, so short forms leave no empty band above.
+            Larger screens: centred beside the brand panel, with less padding on short laptop screens. */}
+        <div className="flex flex-1 items-start justify-center px-5 py-6 sm:px-8 sm:py-12 lg:items-center lg:py-6 [@media(min-height:820px)]:lg:py-10">
           <div className="w-full max-w-md">
             <div className="mb-6 flex items-center gap-3 lg:hidden">
               <PceaCrest className="h-10 w-auto" />
