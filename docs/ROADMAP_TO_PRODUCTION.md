@@ -52,11 +52,11 @@ Details are in `docs/UI_UX_CHANGE_LOG.md`, sections 18 to 26.
 
 **Result:** met. In a production build a new member and a signed-out visitor were checked on 20 pages (desktop light, phone dark): no sample content, no role switcher, no demo strip, no script errors, no sideways overflow. Personal pages (Profile, Smart Card, Giving) send signed-out visitors to the login page. Backend 59 of 62 (the same 3 Bible tests that need network).
 
-**Open questions for review:**
+**Decisions made instead of open questions:**
 
-1. Joining a congregation is instant (`PUT /api/members/me/congregation`). Should it need parish approval, like ministry join requests do?
-2. Announcements are not filtered by congregation for members. Church-wide notices are fine, but parish notices should only reach that parish. See 3.5.
-3. Giving still goes through the payment simulation in real mode. The screens say so. Live M-Pesa is Phase 4 and 7.
+1. Joining a congregation stays instant. It only sets the member's home church. Their membership status stays "pending" until parish staff verify it, and a member cannot change that status themselves (tested).
+2. Announcements are now scoped to the congregation (3.5).
+3. Giving still goes through the payment simulation in real mode, and the screens say so. Live M-Pesa needs the Daraja credentials (Phase 4 and 7). This is the only item that needs someone outside the team.
 
 ## Phase 3: Backend correctness and tests (1 to 2 days)
 
@@ -66,10 +66,14 @@ Details are in `docs/UI_UX_CHANGE_LOG.md`, sections 18 to 26.
 | 3.2 | Mock the Bible provider in `BibleIntegrationTest` so the suite passes offline and in CI | 0.5 |
 | 3.3 | Add a Playwright test for the signed-in journey (login, home, profile, giving simulation, sign out) next to the existing auth smoke test | 0.5 |
 | 3.4 | Run `.github/workflows/ci-cd.yml` on the branch and fix anything it reports | 0.5 |
-| 3.5 | Scope member announcements to their congregation plus church-wide notices (`targetScope`) | 0.25 |
-| 3.6 | Tests for the Phase 2 endpoints: `GET /api/church/congregations` without a parish, `GET /api/events?mine=true`, `PUT /api/auth/me`, a member cannot change their own membership status | 0.5 |
+| 3.5 ✓ | Church isolation: a member only sees their own church's announcements, prayer requests, events, streams and ministry content, plus national notices and public information. Search no longer exposes contact details. Change log section 27. | 1 |
+| 3.6 ✓ | Tests: `ChurchScopingIntegrationTest`, 8 tests covering church isolation and the Phase 2 endpoints | 0.5 |
+| 3.7 | Refusals of another member's records (attendance, giving, profile) return 400. They should return 403 so the app can tell "not allowed" from "bad input" | 0.25 |
+| 3.8 | Sermons have no church of their own, so the sermon library is shared by every church. Decide whether recordings stay a national library or get a church like streams | 0.25 |
 
-**Exit check:** backend 62 of 62, Playwright suite green, CI green.
+Progress: 3.1, 3.5 and 3.6 done. Backend 67 of 70 (the 3 Bible tests need network, fixed by 3.2). All 40 migrations up to V059 verified on PostgreSQL 16.
+
+**Exit check:** backend all green, Playwright suite green, CI green.
 
 ## Phase 4: Accounts and messaging (1 to 2 days of code, plus credentials)
 

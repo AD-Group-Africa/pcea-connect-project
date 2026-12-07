@@ -127,15 +127,17 @@ async function loadChurches(signedIn: boolean): Promise<Church[]> {
     signedIn ? getListOrEmpty("/api/livestream") : Promise.resolve([]),
   ]);
   const byId = new Map(congregations.map((c) => [str(c.id), c]));
-  const liveNow = streams.some((s) => str(s.status) === "LIVE");
-  const upcoming = streams.some((s) => str(s.status) === "SCHEDULED");
   return locations
     .map((loc) => {
       const congregationId = str(loc.congregationId);
       const orgs = ministries
         .filter((m) => str(m.congregationId) === congregationId)
         .map((m) => str(m.name));
-      const live: Church["live"] = !str(loc.livestreamUrl)
+      // Only this church's own streams decide its live status.
+      const own = streams.filter((s) => congregationId && str(s.congregationId) === congregationId);
+      const liveNow = own.some((s) => str(s.status) === "LIVE");
+      const upcoming = own.some((s) => str(s.status) === "SCHEDULED");
+      const live: Church["live"] = !str(loc.livestreamUrl) && own.length === 0
         ? "offline"
         : liveNow
           ? "live"
@@ -401,7 +403,8 @@ export function useServices(): Loadable<ServicesData> {
     { broadcasts: [], sermons: [] },
     async () => {
       const [streams, media] = await Promise.all([
-        getListOrEmpty("/api/livestream"),
+        // The member's own church only, so another church's service never shows as theirs.
+        getListOrEmpty("/api/livestream?mine=true"),
         getListOrEmpty("/api/media/sermons"),
       ]);
       const broadcasts: Broadcast[] = streams.map((s) => ({

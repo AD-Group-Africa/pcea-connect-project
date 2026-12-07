@@ -13,6 +13,8 @@ data class Announcement(
     @Enumerated(EnumType.STRING) val type: AnnouncementType = AnnouncementType.GENERAL,
     val senderId: String = "",
     val targetScope: String = "",
+    /** Owning congregation, derived from the sender. Empty = national notice. */
+    val congregationId: String = "",
     val publishedAt: LocalDateTime = LocalDateTime.now(),
     val expiresAt: LocalDateTime? = null
 )
@@ -23,6 +25,8 @@ data class PrayerFeedItem(
     val userId: String = "",
     val request: String = "",
     val isAnonymous: Boolean = false,
+    /** The poster's congregation. Only that congregation sees the request. */
+    val congregationId: String = "",
     var prayerCount: Int = 0,
     val createdAt: LocalDateTime = LocalDateTime.now()
 )

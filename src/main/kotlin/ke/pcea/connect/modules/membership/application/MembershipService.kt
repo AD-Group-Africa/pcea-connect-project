@@ -11,7 +11,8 @@ import java.time.LocalDate
 @Transactional
 class MembershipService(
     private val profileRepo: MemberProfileRepository,
-    private val userRepo: UserRepository
+    private val userRepo: UserRepository,
+    private val entityManager: jakarta.persistence.EntityManager
 ) {
     /**
      * A member who has never saved their profile gets an empty one instead of an
@@ -32,7 +33,9 @@ class MembershipService(
         // Upsert: the directory bootstrap creates the row on first staff listing, but a
         // member may also complete their profile before that ever happens (or in a fresh
         // database). First save creates the row, later saves update it.
-        val existing = profileRepo.findById(userId).orElseGet {
+        val found = profileRepo.findById(userId).orElse(null)
+        val isNew = found == null
+        val existing = found ?: run {
             // The profile shares its id with the user (@MapsId), so a new row must be
             // linked to the user entity or Hibernate cannot assign the id.
             val user = userRepo.findById(userId).orElseThrow { BusinessRuleException("Member not found") }
@@ -62,6 +65,12 @@ class MembershipService(
         if (canChangeStatus) {
             existing.active = updated.active
             existing.memberStatus = updated.memberStatus
+        }
+        // The id is already set, so save() would try to merge a row that does not
+        // exist yet and fail with "null identifier". A first save is an insert.
+        if (isNew) {
+            entityManager.persist(existing)
+            return existing
         }
         return profileRepo.save(existing)
     }

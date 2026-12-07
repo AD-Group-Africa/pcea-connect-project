@@ -96,8 +96,8 @@ class MinistryController(
     }
 
     @GetMapping("/{ministryId}/events")
-    fun getEvents(@PathVariable ministryId: String) = ResponseEntity.ok(ApiResponse.success(
-        service.getEvents(ministryId).map {
+    fun getEvents(auth: Authentication, @PathVariable ministryId: String) = ResponseEntity.ok(ApiResponse.success(
+        service.getEvents(ministryId.also { authz.requireCanView(auth.name, it) }).map {
             MinistryEventResponse(it.id, it.title, it.description, it.startTime.toString(), it.endTime?.toString(), it.location)
         }))
 
@@ -113,14 +113,14 @@ class MinistryController(
     }
 
     @GetMapping("/{ministryId}/projects")
-    fun getProjects(@PathVariable ministryId: String) = ResponseEntity.ok(ApiResponse.success(
-        service.getProjects(ministryId).map {
+    fun getProjects(auth: Authentication, @PathVariable ministryId: String) = ResponseEntity.ok(ApiResponse.success(
+        service.getProjects(ministryId.also { authz.requireCanView(auth.name, it) }).map {
             MinistryProjectResponse(it.id, it.name, it.description, it.startDate.toString(), it.endDate?.toString(), it.status)
         }))
 
     @GetMapping("/{ministryId}/announcements")
-    fun getAnnouncements(@PathVariable ministryId: String) = ResponseEntity.ok(ApiResponse.success(
-        service.getAnnouncements(ministryId).map {
+    fun getAnnouncements(auth: Authentication, @PathVariable ministryId: String) = ResponseEntity.ok(ApiResponse.success(
+        service.getAnnouncements(ministryId.also { authz.requireCanView(auth.name, it) }).map {
             MinistryAnnouncementResponse(it.id, it.ministry?.id ?: "", it.title, it.content, it.authorId, it.createdAt.toString(), it.pinned)
         }))
 

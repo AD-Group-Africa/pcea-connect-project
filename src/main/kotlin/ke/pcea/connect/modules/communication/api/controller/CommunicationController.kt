@@ -20,9 +20,8 @@ class CommunicationController(private val service: CommunicationService) {
     }
 
     @GetMapping("/announcements")
-    fun getAnnouncements(@RequestParam(required = false) scopes: String?): ResponseEntity<ApiResponse<List<AnnouncementResponse>>> {
-        val list = if (scopes.isNullOrBlank()) service.getAllAnnouncements()
-                    else service.getAnnouncementsForUser(scopes.split(","))
+    fun getAnnouncements(auth: Authentication, @RequestParam(required = false) scopes: String?): ResponseEntity<ApiResponse<List<AnnouncementResponse>>> {
+        val list = service.getAnnouncementsFor(auth.name, scopes?.split(",")?.filter { it.isNotBlank() } ?: emptyList())
         return ResponseEntity.ok(ApiResponse.success(list.map { AnnouncementResponse(it.id, it.title, it.content, it.type.name, it.publishedAt.toString()) }))
     }
 
@@ -34,16 +33,20 @@ class CommunicationController(private val service: CommunicationService) {
     }
 
     @PostMapping("/prayer/{id}/pray")
-    fun prayForItem(@PathVariable id: String): ResponseEntity<ApiResponse<PrayerFeedResponse>> {
-        val item = service.prayForItem(id)
-        return ResponseEntity.ok(ApiResponse.success(PrayerFeedResponse(item.id, item.userId, item.request, item.prayerCount, item.createdAt.toString())))
+    fun prayForItem(auth: Authentication, @PathVariable id: String): ResponseEntity<ApiResponse<PrayerFeedResponse>> {
+        val item = service.prayForItem(auth.name, id)
+        return ResponseEntity.ok(ApiResponse.success(toPrayerResponse(item, auth.name)))
     }
 
     @GetMapping("/prayer")
-    fun getPrayerFeed(): ResponseEntity<ApiResponse<List<PrayerFeedResponse>>> {
-        return ResponseEntity.ok(ApiResponse.success(service.getPrayerFeed().map {
-            PrayerFeedResponse(it.id, it.userId, it.request, it.prayerCount, it.createdAt.toString()) }))
+    fun getPrayerFeed(auth: Authentication): ResponseEntity<ApiResponse<List<PrayerFeedResponse>>> {
+        return ResponseEntity.ok(ApiResponse.success(service.getPrayerFeedFor(auth.name).map { toPrayerResponse(it, auth.name) }))
     }
+
+    /** An anonymous request never reveals who posted it, except to the poster. */
+    private fun toPrayerResponse(item: ke.pcea.connect.modules.communication.domain.PrayerFeedItem, viewerId: String) =
+        PrayerFeedResponse(item.id, if (item.isAnonymous && item.userId != viewerId) "" else item.userId,
+            item.request, item.prayerCount, item.createdAt.toString())
 
     @PreAuthorize(Roles.STAFF_SPEL)
     @PostMapping("/templates")

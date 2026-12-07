@@ -18,5 +18,7 @@ data class Livestream(
     val scheduledAt: LocalDateTime = LocalDateTime.now(),
     @Enumerated(EnumType.STRING) var status: StreamStatus = StreamStatus.SCHEDULED,
     var endedAt: LocalDateTime? = null,
+    /** Congregation that broadcasts the stream, derived from the person who scheduled it. */
+    val congregationId: String = "",
     val createdAt: LocalDateTime = LocalDateTime.now()
 )

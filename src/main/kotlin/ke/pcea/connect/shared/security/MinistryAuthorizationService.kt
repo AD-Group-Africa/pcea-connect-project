@@ -78,6 +78,22 @@ class MinistryAuthorizationService(
     }
 
     /**
+     * Read access to a ministry's events, announcements, projects and feed:
+     * anyone in the congregation that owns the ministry. A ministry with no
+     * congregation is national and open to every member. Another church's
+     * ministry content is refused (403).
+     */
+    fun requireCanView(userId: String, ministryId: String) {
+        val user = userRepo.findById(userId).orElseThrow { BusinessRuleException("User not found") }
+        if ("SUPER_ADMIN" in user.roles) return
+        val ministry = ministryRepo.findById(ministryId).orElse(null) ?: return
+        if (ministry.congregationId.isBlank() || ministry.congregationId == user.congregation?.id) return
+        throw org.springframework.security.access.AccessDeniedException(
+            "This ministry belongs to another congregation"
+        )
+    }
+
+    /**
      * Throws AccessDeniedException (mapped to 403) if the user cannot manage the
      * ministry. Convenience for controllers — call BEFORE performing the action.
      */

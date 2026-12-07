@@ -16,5 +16,7 @@ data class LivestreamResponse(
     val id: String, val title: String, val description: String,
     val preacher: String, val scriptureRef: String, val platform: String,
     val embedUrl: String, val thumbnailUrl: String, val scheduledAt: String,
-    val status: String, val endedAt: String?
+    val status: String, val endedAt: String?,
+    /** Owning congregation, so the app can match a stream to its church. */
+    val congregationId: String = ""
 )

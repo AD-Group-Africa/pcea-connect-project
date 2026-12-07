@@ -307,6 +307,46 @@ Sections 18 to 26 cover roadmap tasks 2.1 to 2.7. The goal was that a newly regi
 
 ---
 
+# Phase 3 (in progress): church isolation
+
+## 27. A member only sees their own church
+
+**Before.** A check of every endpoint a plain member can call found these problems:
+
+- **Search** (`GET /api/search`) returned whole account records for any match: email, phone, roles and guardian links (which can point to children's accounts), from every church. A brand new member with no church could list other people's contact details by typing one letter. It also returned other churches' events and posts.
+- **Prayer requests** came back with the poster's user id even when they posted anonymously, and every church saw every other church's requests.
+- **Announcements** had no church at all, so every member saw every church's notices.
+- **Ministry events, announcements, projects and feed** could be read by anyone, from any church.
+- **Livestreams** had no church. The Live page could show another church's service as the member's own, any church's media team could start or end any other church's stream, and Explore marked every church "Live" whenever any stream anywhere was live.
+
+**After.**
+
+- **Search:** people results are for staff only, inside their own church, and show only name and id. A platform administrator can search everyone. Events and posts come from the member's own church, and ministries from their own church plus national ones. Churches, sermons and Bible verses stay public. A search needs at least 2 characters.
+- **Prayer requests** belong to the poster's church. Only that church sees them, and only the poster can see that an anonymous request is theirs. Praying for another church's request is refused.
+- **Announcements** belong to the sender's church. Only a platform administrator can send a national notice (scope "ALL"), which every member sees. A member with no church sees national notices only.
+- **Ministry content** is open to members of the ministry's own church. National ministries (no church) stay open to all. Other churches get 403.
+- **Livestreams** belong to the church of the person who scheduled them. `GET /api/livestream?mine=true` returns the member's own streams, and the Live page uses it. Only the owning church's media team can start or end a stream. Explore matches each stream to its own church.
+- Already correct and left alone: another member's giving, attendance, profile and communion records were refused, as were volunteer teams, small groups and committees from another church. Worship times and bulletins are public church information, like the directory.
+
+**Why.** PCEA has many congregations on one system. Without these checks one church could read another's members, prayers and notices. The search leak was the most serious, because it exposed contact details and links to children.
+
+**Also fixed.** Saving a profile for the first time could fail with a server error ("null identifier") on the production database setup. A first save is now an explicit insert. This was found by the new tests.
+
+**Files.** `SearchController.kt`, `CommunicationService.kt`, `CommunicationController.kt`, `Communication.kt`, `LivestreamService.kt`, `LivestreamController.kt`, `Livestream.kt`, `LivestreamDtos.kt`, `MinistryAuthorizationService.kt`, `MinistryController.kt`, `MinistryFeedController.kt`, `MembershipService.kt`, migration `V059__scope_content_to_congregation.sql`, `frontend/src/lib/pcea/directory.ts`, `frontend/scripts/seed-demo.mjs`, new test `ChurchScopingIntegrationTest.kt`
+
+## Phase 3 verification so far
+
+| Check | Result |
+|---|---|
+| New tests (`ChurchScopingIntegrationTest`, 8 tests) | Pass |
+| Whole backend suite | 67 of 70. The 3 failures are the Bible tests that need network access |
+| Live check with two churches on the running backend (30 checks) | 30 of 30 pass |
+| Migrations on PostgreSQL 16 | All 40 applied up to V059, schema validated, app started |
+| Frontend type check, lint, production build | Pass |
+| Grace's Live, Explore and Home pages | Her church only. Church B's live stream does not mark her church "Live" |
+
+---
+
 ## Verification (Phase 1)
 
 | Check | Result |

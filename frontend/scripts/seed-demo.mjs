@@ -349,7 +349,7 @@ async function ensureAnnouncements(token, senderId) {
   ];
   for (const a of wanted) {
     if (have.has(a.title)) { log("SKIP", `announcement "${a.title}"`); skipped++; continue; }
-    const r = await call("POST", "/api/communication/announcements", { token, body: { ...a, senderId, targetScope: "ALL" } });
+    const r = await call("POST", "/api/communication/announcements", { token, body: { ...a, senderId, targetScope: "CONGREGATION" } });
     if (!r.ok) log("WARN", `announcement "${a.title}" failed: ${JSON.stringify(r.json)}`);
     else { log("CREATE", `announcement "${a.title}"`); created++; }
   }
