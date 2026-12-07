@@ -18,6 +18,8 @@ export default function DashboardPage() {
   const [todaysWorship, setTodaysWorship] = useState<any>(null)
   const [latestBulletin, setLatestBulletin] = useState<any>(null)
   const [myMinistries, setMyMinistries] = useState<any[]>([])
+  const [announcements, setAnnouncements] = useState<any[]>([])
+  const [liveNow, setLiveNow] = useState<any>(null)
   const [unreadCount, setUnreadCount] = useState(0)
   const [loading, setLoading] = useState(true)
 
@@ -35,7 +37,9 @@ export default function DashboardPage() {
       api.get("/api/worship/bulletins/latest"),
       api.get("/api/ministries/me"),
       api.get("/api/notifications/me/unread-count"),
-    ]).then(([userRes, verseRes, eventsRes, worshipRes, bulletinRes, ministriesRes, notifRes]) => {
+      api.get("/api/communication/announcements"),
+      api.get("/api/livestream"),
+    ]).then(([userRes, verseRes, eventsRes, worshipRes, bulletinRes, ministriesRes, notifRes, annRes, streamRes]) => {
       if (userRes.status === "fulfilled") setUserName(userRes.value.data.data?.fullName || "")
       if (verseRes.status === "fulfilled") {
         const d = verseRes.value.data.data
@@ -49,6 +53,11 @@ export default function DashboardPage() {
       if (bulletinRes.status === "fulfilled") setLatestBulletin(bulletinRes.value.data.data)
       if (ministriesRes.status === "fulfilled") setMyMinistries(ministriesRes.value.data.data || [])
       if (notifRes.status === "fulfilled") setUnreadCount(notifRes.value.data.data?.count || 0)
+      if (annRes.status === "fulfilled") setAnnouncements((annRes.value.data.data || []).slice(0, 3))
+      if (streamRes.status === "fulfilled") {
+        const streams = streamRes.value.data.data || []
+        setLiveNow(streams.find((s: any) => s.status === "LIVE") || null)
+      }
       setLoading(false)
     })
   }, [])
@@ -68,6 +77,27 @@ export default function DashboardPage() {
           <h1 className="text-2xl sm:text-3xl font-bold text-white">{greeting}, {firstName}</h1>
           <p className="text-gray-400 mt-0.5 text-sm">Welcome to your church home</p>
         </div>
+
+        {/* LIVE NOW — the single most time-sensitive thing in the church */}
+        {liveNow && (
+          <Link href="/livestream" className="block">
+            <Card className="border border-red-800/60 bg-red-950/40 shadow-xl hover:shadow-2xl transition-shadow">
+              <CardContent className="p-4 sm:p-5 flex items-center gap-4">
+                <span className="flex h-3 w-3 shrink-0 relative">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-bold text-white flex items-center gap-2">
+                    LIVE NOW <Radio className="h-4 w-4 text-red-400" />
+                  </p>
+                  <p className="text-sm text-gray-300 truncate">{liveNow.title}</p>
+                </div>
+                <span className="text-sm font-medium text-red-300 shrink-0">Watch</span>
+              </CardContent>
+            </Card>
+          </Link>
+        )}
 
         {/* Today's Worship — Hero Card */}
         {todaysWorship ? (
@@ -173,14 +203,14 @@ export default function DashboardPage() {
           </Card>
         )}
 
-        {/* Quick Actions */}
+        {/* Quick Actions — everything that is not a primary tab */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           <QuickAction href="/giving" icon={DollarSign} label="Give" />
-          <QuickAction href="/worship" icon={Church} label="Worship" />
-          <QuickAction href="/ministries" icon={Users} label="Ministries" />
           <QuickAction href="/events" icon={Calendar} label="Events" />
-          <QuickAction href="/bible" icon={BookOpen} label="Bible" />
+          <QuickAction href="/feed" icon={Megaphone} label="Church Feed" />
+          <QuickAction href="/locator" icon={MapPin} label="Find a Church" />
           <QuickAction href="/pastoral-care" icon={Heart} label="Prayer" />
+          <QuickAction href="/membership-card" icon={User} label="My Card" />
         </div>
 
         {/* My Ministries */}
@@ -192,7 +222,7 @@ export default function DashboardPage() {
             </div>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {myMinistries.map((m: any) => (
-                <Link key={m.id} href={`/ministries/${getMinistryRoute(m.type)}`} className="block">
+                <Link key={m.id} href={`/ministries/${m.id}`} className="block">
                   <Card className="bg-card border-0 shadow-lg hover:shadow-xl transition-shadow h-full">
                     <CardContent className="p-4">
                       <p className="font-medium text-white text-sm">{m.name}</p>
@@ -200,6 +230,26 @@ export default function DashboardPage() {
                     </CardContent>
                   </Card>
                 </Link>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Church Announcements */}
+        {announcements.length > 0 && (
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-lg font-semibold text-white">Announcements</h2>
+              <Link href="/communication" className="text-sm text-blue-400 hover:underline">View all</Link>
+            </div>
+            <div className="space-y-3">
+              {announcements.map((a: any) => (
+                <Card key={a.id} className="bg-card border-0 shadow-lg">
+                  <CardContent className="p-4">
+                    <p className="font-medium text-white text-sm">{a.title}</p>
+                    <p className="text-sm text-gray-400 mt-1 line-clamp-2">{a.content}</p>
+                  </CardContent>
+                </Card>
               ))}
             </div>
           </div>
@@ -272,16 +322,4 @@ function DashboardSkeleton() {
       </div>
     </div>
   )
-}
-
-function getMinistryRoute(type: string): string {
-  const routes: Record<string, string> = {
-    PCMF: "/ministries/pcmf",
-    YPCMF: "/ministries/ypcmf",
-    WOMANS_GUILD: "/ministries/guild",
-    YOUTH_FELLOWSHIP: "/ministries/youth",
-    CHOIR: "/ministries/choir",
-    MISSION_EVANGELISM: "/ministries/mission",
-  }
-  return routes[type] || "/ministries"
 }

@@ -1,57 +1,47 @@
-import { PCEA_BRAND } from "@/lib/brand";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 /**
- * The PCEA Connect mark — the PCEA cross rendered in brand navy and gold.
- * Drop-in replacement for the inline SVGs previously duplicated across
- * the landing page, auth screens and dashboard header.
+ * The PCEA Church App mark — the official symbol-only logo (church arch,
+ * cross, congregation, outreach waves) served from /public and reused at
+ * app-icon, navigation, splash, login and header sizes.
  */
 export function PceaLogoMark({
-  width = 26,
-  height = 36,
+  size = 28,
   className,
+  priority = false,
 }: {
-  width?: number;
-  height?: number;
+  size?: number;
   className?: string;
+  priority?: boolean;
 }) {
   return (
-    <svg
-      viewBox="0 0 100 140"
-      width={width}
-      height={height}
-      xmlns="http://www.w3.org/2000/svg"
-      role="img"
+    <Image
+      src="/pcea-app-icon.png"
+      alt=""
+      width={size}
+      height={size}
+      priority={priority}
+      sizes={`${size}px`}
+      className={cn("shrink-0", className)}
       aria-hidden="true"
-      focusable="false"
-      className={className}
-    >
-      <path
-        d="M35 0 L40 0 L40 45 L0 45 L0 50 L40 50 L40 95 L35 95 L35 140 L40 140 L40 95 L100 95 L100 90 L40 90 L40 50 L60 50 L60 45 L40 45 L40 0 Z"
-        fill={PCEA_BRAND.navy}
-      />
-      <path
-        d="M40 0 L45 0 L45 45 L100 45 L100 50 L45 50 L45 90 L100 90 L100 95 L45 95 L45 140 L40 140 L40 0 Z"
-        fill={PCEA_BRAND.gold}
-      />
-      <rect x="39.5" y="0" width="1" height="140" fill="white" />
-    </svg>
+    />
   );
 }
 
-/** Logo + wordmark lock-up used in the dashboard header and landing page. */
+/** Logo + wordmark lock-up used in headers, landing and auth screens. */
 export function PceaLogoLockup({
   className,
-  markSize = 22,
+  markSize = 28,
 }: {
   className?: string;
   markSize?: number;
 }) {
   return (
     <span className={cn("flex items-center gap-2.5", className)}>
-      <PceaLogoMark width={markSize} height={Math.round(markSize * 1.4)} />
-      <span className="text-lg font-bold tracking-tight text-foreground">
-        PCEA <span className="text-accent">Connect</span>
+      <PceaLogoMark size={markSize} />
+      <span className="text-lg font-bold leading-none tracking-tight text-foreground">
+        PCEA <span className="text-accent">Church App</span>
       </span>
     </span>
   );

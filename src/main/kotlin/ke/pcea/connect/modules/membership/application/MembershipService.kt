@@ -18,7 +18,10 @@ class MembershipService(
     }
 
     fun updateProfile(userId: String, updated: MemberProfile): MemberProfile {
-        val existing = profileRepo.findById(userId).orElseThrow { BusinessRuleException("Profile not found") }
+        // Upsert: the directory bootstrap creates the row on first staff listing, but a
+        // member may also complete their profile before that ever happens (or in a fresh
+        // database). First save creates the row, later saves update it.
+        val existing = profileRepo.findById(userId).orElseGet { MemberProfile(userId = userId) }
         // Copy all updatable fields
         existing.gender = updated.gender
         existing.dateOfBirth = updated.dateOfBirth

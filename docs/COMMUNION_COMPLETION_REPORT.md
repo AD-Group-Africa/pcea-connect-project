@@ -95,6 +95,9 @@ Post-change regression gate: backend **62 tests / 0 failures / 1 skipped** · ts
 | Multi-congregation | **YELLOW** | Event congregation scoping + tenant guard enforced & tested; full multi-congregation administration workflow deferred (see below). |
 | Sacrament requirements engine / confirmation records | **YELLOW** | Designed in `SACRAMENT_LIFECYCLE.md`; not implemented this milestone. |
 | M-Pesa Daraja credentials, Bible translations licensing, DNS/TLS | **YELLOW (external, user-owned)** | Outside codebase; documented in deployment requirements. |
+| NFC | **AMBER** | Reader adapter implemented both sides (backend registry unchanged + frontend Web-NFC detection with honest unavailable states); GREEN only after real-device validation. |
+| Offline | **AMBER** | Encrypted offline queue + idempotent reconnect sync implemented and single-device evidence-backed; two-device/real-device rehearsal pending (`COMMUNION_OFFLINE_DESIGN.md`). |
+| Multi-congregation | **AMBER → validated** | A/A allow + A/B reject + staff scoping + history/report isolation proven live (22/0 probe); administration UX deferred. |
 | RED items | **none** | No required MVP capability is missing/unimplemented. |
 
 ## 12. KNOWN LIMITATIONS

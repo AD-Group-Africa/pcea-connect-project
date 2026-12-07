@@ -137,7 +137,7 @@ export default function EventsPage() {
             </CardHeader>
             <CardContent>
               {isStaff && event.status === "DRAFT" && (
-                <Button size="sm" variant="outline" className="border-green-400/60 text-green-400 hover:bg-green-500/10 hover:text-green-300" onClick={() => handlePublish(event.id)}>
+                <Button size="sm" variant="outline" className="border-[hsl(var(--success))]/60 text-[hsl(var(--success))] hover:bg-[hsl(var(--success))]/10 hover:text-[hsl(var(--success))]/85" onClick={() => handlePublish(event.id)}>
                   <CheckCircle2 className="mr-1 h-4 w-4" aria-hidden="true" /> Publish
                 </Button>
               )}

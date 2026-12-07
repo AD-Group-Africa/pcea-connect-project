@@ -2,7 +2,13 @@ package ke.pcea.connect.modules.ministries.domain
 import jakarta.persistence.*
 import java.time.LocalDateTime
 
-enum class MinistryType { PCMF, YPCMF, WOMANS_GUILD, YOUTH_FELLOWSHIP, CHURCH_SCHOOL, BOYS_BRIGADE, GIRLS_BRIGADE, CHOIR, MISSION_EVANGELISM, DEVELOPMENT_COMMITTEE, OTHER }
+/**
+ * Ministry and committee types. PCEA congregational committees (Development, JPRC,
+ * Finance, Media) are modelled on the same Ministry framework — members, positions,
+ * events (meetings), projects (activities) and announcements (records) — so a person
+ * can hold ordinary membership plus committee responsibility in one place.
+ */
+enum class MinistryType { PCMF, YPCMF, WOMANS_GUILD, YOUTH_FELLOWSHIP, CHURCH_SCHOOL, BOYS_BRIGADE, GIRLS_BRIGADE, CHOIR, MISSION_EVANGELISM, DEVELOPMENT_COMMITTEE, JPRC_COMMITTEE, FINANCE_COMMITTEE, MEDIA_COMMITTEE, OTHER }
 enum class MinistryRole { MEMBER, LEADER, COORDINATOR, ADMIN }
 
 @Entity
@@ -57,4 +63,23 @@ data class MinistryGallery(
     val imageUrl: String = "",
     val caption: String = "",
     val uploadedAt: LocalDateTime = LocalDateTime.now()
+)
+
+/** Lifecycle of a member-initiated request to join a ministry. */
+enum class JoinRequestStatus { PENDING, APPROVED, DECLINED }
+
+/**
+ * A member's request to join a ministry. Created by the member, decided by a ministry
+ * leader or congregation staff. Approved requests become ordinary MEMBER memberships.
+ */
+@Entity @Table(name = "ministry_join_requests")
+data class MinistryJoinRequest(
+    @Id @GeneratedValue(strategy = GenerationType.UUID) val id: String = "",
+    val ministryId: String = "",
+    val userId: String = "",
+    @Enumerated(EnumType.STRING) var status: JoinRequestStatus = JoinRequestStatus.PENDING,
+    @Column(length = 500) val message: String = "",
+    val createdAt: LocalDateTime = LocalDateTime.now(),
+    var decidedBy: String? = null,
+    var decidedAt: LocalDateTime? = null
 )

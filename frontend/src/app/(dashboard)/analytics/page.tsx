@@ -32,9 +32,10 @@ const LEVELS: { value: string; label: string }[] = [
   { value: "congregation", label: "Congregation" },
 ];
 
-const CHART_COLORS = ["#3B82F6", "#10B981", "#F59E0B"];
+// Brand-only chart palette: arch blue, light blue, flame gold
+const CHART_COLORS = ["#3B82F6", "#045DCA", "#FBBF1A"];
 const TOOLTIP_STYLE = {
-  backgroundColor: "#1E293B",
+  backgroundColor: "#01133F",
   border: "none",
   borderRadius: 8,
   color: "#fff",

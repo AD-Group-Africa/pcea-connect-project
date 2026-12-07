@@ -3,6 +3,10 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
+# NEXT_PUBLIC_* vars are inlined into the browser bundle at BUILD time, so the
+# API base must be supplied here (docker-compose.prod.yml passes it as a build arg).
+ARG NEXT_PUBLIC_API_URL=https://pcea-connect.com
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 RUN npm run build
 
 FROM node:22-alpine

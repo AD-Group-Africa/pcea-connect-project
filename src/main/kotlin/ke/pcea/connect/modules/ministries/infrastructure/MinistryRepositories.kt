@@ -29,3 +29,9 @@ import org.springframework.stereotype.Repository
 @Repository interface MinistryAnnouncementRepository : JpaRepository<MinistryAnnouncement, String> {
     fun findByMinistryIdOrderByCreatedAtDesc(ministryId: String): List<MinistryAnnouncement>
 }
+
+@Repository interface MinistryJoinRequestRepository : JpaRepository<MinistryJoinRequest, String> {
+    fun findByUserIdOrderByCreatedAtDesc(userId: String): List<MinistryJoinRequest>
+    fun findByMinistryIdAndStatusOrderByCreatedAtAsc(ministryId: String, status: JoinRequestStatus): List<MinistryJoinRequest>
+    fun findByMinistryIdAndUserIdAndStatus(ministryId: String, userId: String, status: JoinRequestStatus): MinistryJoinRequest?
+}

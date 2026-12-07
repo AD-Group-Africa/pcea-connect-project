@@ -27,6 +27,12 @@ class VolunteerService(
         return signupRepo.save(VolunteerSignup(scheduleId = scheduleId, userId = userId, role = role))
     }
     fun getSignups(scheduleId: String): List<VolunteerSignup> = signupRepo.findByScheduleId(scheduleId)
+    fun getSignup(signupId: String): VolunteerSignup =
+        signupRepo.findById(signupId).orElseThrow { BusinessRuleException("Not found") }
+    fun getTeam(teamId: String): VolunteerTeam =
+        teamRepo.findById(teamId).orElseThrow { BusinessRuleException("Team not found") }
+    fun getSchedule(scheduleId: String): VolunteerSchedule =
+        scheduleRepo.findById(scheduleId).orElseThrow { BusinessRuleException("Schedule not found") }
 
     fun markAttended(signupId: String): VolunteerSignup {
         val signup = signupRepo.findById(signupId).orElseThrow { BusinessRuleException("Not found") }

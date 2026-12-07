@@ -44,12 +44,16 @@ Shared `AuditLog` (append-only, REQUIRES_NEW transaction — audit failure never
 
 No secrets, tokens, or pastoral note contents are written to audit detail.
 
-## 7. NFC — deliberately absent (YELLOW)
+## 7. NFC — adapter implemented, device validation pending (AMBER)
 
-There is no NFC reader hardware in this environment and no native NFC stack wired into the web app. The `IdentityReaderRegistry` abstraction exists so a native reader can be added behind the same domain boundary, and requests with `method=NFC` get an explicit HTTP 400 "NFC verification is not available". **NFC functionality is never faked.** GREEN requires actual device validation (per `DEEP_AUDIT_2026-09-30.md` execution-gate policy).
+The `IdentityReaderRegistry` abstraction maps methods to readers; NFC still has no registered reader and requests with `method=NFC` get an explicit HTTP 400 (never faked). The frontend adapter (`frontend/src/lib/identity-readers.ts`) detects Web NFC and only enables the NFC control where the browser genuinely supports it (Chrome on Android, secure context); unsupported platforms show the reason (verified live: "NFC unavailable" on desktop Chrome). A tag must carry the same signed MC1 credential as the printed QR — never raw member UUIDs or personal data — and NFC data alone never grants eligibility (the server pipeline is identical). **GREEN requires real-device validation** (tag → reader → backend → record → audit) per the execution-gate policy.
+
+## 7b. Offline queue security
+
+Encrypted at rest (AES-GCM, per-device key) with a 24h/200-item bound; the device never evaluates eligibility or trust — it only replays scans through the idempotent endpoint where the server revalidates everything (credential HMAC, account status, congregation scope, eligibility, duplicates, event state). Rejections are dropped with reasons; network failures keep items queued. Device clocks are display-only (the server stamps records and audit times). Lost-device exposure is bounded by retention and operator revocation (revocation blocks sync). Full threat register: `COMMUNION_OFFLINE_DESIGN.md` §13.
 
 ## 8. Known limitations
 
-- Offline recording (PENDING_SYNC/SYNCING/SYNCED/FAILED/CONFLICT) is not implemented; idempotency keys are the foundation for the future offline queue (next milestone).
+- Offline queue is implemented for single-device operation (AMBER); two-device reconciliation rehearsal and real-device airplane-mode testing remain.
 - Multi-congregation administration UX is deferred; tenant scoping itself is enforced and tested.
 - Rate limits are per-instance (in-memory) — horizontal deployments should move counters to a shared store before scale-out.

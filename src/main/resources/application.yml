@@ -27,6 +27,11 @@ jwt:
   expiration-ms: 86400000
   refresh-expiration-ms: 604800000
 
+# Payment mode: SIMULATION (default) never contacts Safaricom and can never move money.
+# LIVE sends real STK requests and requires genuine Daraja credentials plus approval.
+payments:
+  mode: ${PAYMENT_MODE:simulation}
+
 mpesa:
   consumer-key: ${MPESA_CONSUMER_KEY:your_consumer_key}
   consumer-secret: ${MPESA_CONSUMER_SECRET:your_consumer_secret}

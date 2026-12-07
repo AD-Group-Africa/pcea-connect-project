@@ -166,7 +166,7 @@ export default function SundaySchoolTeacherPage() {
                                   onClick={() => takeAttendance(child.id, lessons[0].id, true)}
                                   className="h-8 px-2"
                                 >
-                                  <Check className="h-4 w-4 text-green-400" />
+                                  <Check className="h-4 w-4 text-[hsl(var(--success))]" />
                                 </Button>
                                 <Button
                                   size="sm"

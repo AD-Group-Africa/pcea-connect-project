@@ -18,6 +18,10 @@ jwt:
   expiration-ms: 86400000
   refresh-expiration-ms: 604800000
 
+# See application-test.yml: lifecycle tests need live-mode semantics.
+payments:
+  mode: live
+
 mpesa:
   consumer-key: test
   consumer-secret: test

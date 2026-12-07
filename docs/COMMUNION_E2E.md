@@ -103,4 +103,16 @@ curl --noproxy '*' -X POST http://localhost:8090/api/auth/login   # 400 = up
 node frontend/scripts/seed-demo.mjs
 # frontend (new terminal) cd frontend && npm run dev
 node .freebuff/communion-e2e-probes.mjs                  # expect 11 passed, 0 failed
+node .freebuff/spec-gap-probe.mjs                        # expect 15 passed, 0 failed
+node .freebuff/multicongregation-probe.mjs               # expect 22 passed, 0 failed
 ```
+
+## Milestone 2 — offline loop + multi-congregation (2026-10-06)
+
+**Multi-congregation (automated, `.freebuff/multicongregation-probe.mjs`) — 22/0:** creates a second probe congregation + elder; proves A event + A member = allow (verify 200 recordable, record 200, idempotent replay same record), A event + B member = reject (verify 400 `WRONG_CONGREGATION`, manual 400), B elder on A event = 403 (verify + report), B event list does not leak A events, B member history has no A records, A member history includes her record, A staff report counts the rejected B attempt.
+
+**Offline single-device loop (real UI, network failure simulated by blocking XHR to the API):** verify attempt → "Network unreachable — queue this scan for offline sync?" → Queue → "⚠ 1 queued offline" badge → same member re-scanned → "Already queued offline for this event." (local duplicate guard) → network restored → Sync now → "Synced 1 offline record." → Recent panel shows the synced member → server records listing confirms the QR record; audit existence evidenced via audit-derived report counters.
+
+**NFC capability detection (real UI):** scanner NFC control renders "NFC unavailable" and disabled on desktop Chrome (no `NDEFReader`) — honest capability detection, never faked.
+
+**Offline remains AMBER:** two-device reconciliation and real-device airplane-mode rehearsal pending (see `COMMUNION_OFFLINE_DESIGN.md` §15).

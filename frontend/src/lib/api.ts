@@ -1,5 +1,8 @@
 import axios from "axios"
-const api = axios.create({ baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080" })
+// Port 8080 on this machine is claimed by a Windows portproxy rule, not by the API.
+// The Spring Boot backend runs on 8090 (see docs/PCEA_DEVELOPMENT_ENVIRONMENT.md);
+// NEXT_PUBLIC_API_URL overrides this for any other deployment.
+const api = axios.create({ baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:8090" })
 api.interceptors.request.use((config) => {
   if (typeof window !== "undefined") {
     const token = localStorage.getItem("token")

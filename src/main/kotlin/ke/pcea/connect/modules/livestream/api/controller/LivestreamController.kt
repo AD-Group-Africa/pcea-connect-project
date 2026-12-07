@@ -44,7 +44,7 @@ class LivestreamController(private val service: LivestreamService) {
                 it.status.name, it.endedAt?.toString())
         }))
 
-    @PreAuthorize(Roles.STAFF_SPEL)
+    @PreAuthorize(Roles.MEDIA_SPEL)
     @PostMapping
     fun schedule(@RequestBody req: ScheduleRequest) = ResponseEntity.ok(ApiResponse.success(
         service.schedule(req.title, req.description, req.preacher, req.scriptureRef,
@@ -55,7 +55,7 @@ class LivestreamController(private val service: LivestreamService) {
                     it.status.name, it.endedAt?.toString())
             }))
 
-    @PreAuthorize(Roles.STAFF_SPEL)
+    @PreAuthorize(Roles.MEDIA_SPEL)
     @PutMapping("/{id}/go-live")
     fun goLive(@PathVariable id: String) = ResponseEntity.ok(ApiResponse.success(
         service.goLive(id).let {
@@ -64,7 +64,7 @@ class LivestreamController(private val service: LivestreamService) {
                 it.status.name, it.endedAt?.toString())
         }))
 
-    @PreAuthorize(Roles.STAFF_SPEL)
+    @PreAuthorize(Roles.MEDIA_SPEL)
     @PutMapping("/{id}/end")
     fun endStream(@PathVariable id: String) = ResponseEntity.ok(ApiResponse.success(
         service.endStream(id).let {

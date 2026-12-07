@@ -3,22 +3,30 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { AlertCircle, ArrowRight, Eye, EyeOff, Lock, Mail, Smartphone } from "lucide-react";
 import api from "@/lib/api";
-import { PceaLogoMark } from "@/components/pcea-logo";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [backendDown, setBackendDown] = useState(false);
   const router = useRouter();
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    setBackendDown(false);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setError("Enter a valid email address.");
+      return;
+    }
+    if (password.length < 6) {
+      setError("Enter your password (at least 6 characters).");
+      return;
+    }
     setLoading(true);
     try {
       const res = await api.post("/api/auth/login", { email, password });
@@ -29,84 +37,168 @@ export default function LoginPage() {
           "user",
           JSON.stringify({ id: data.userId, name: data.fullName || email.split("@")[0] })
         );
-        router.push("/dashboard");
+        router.push("/");
       } else {
-        setError("Login failed. Please try again.");
+        setError("Sign-in failed. Please try again.");
       }
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Invalid credentials. Please try again.");
+    } catch (err) {
+      const response = (err as { response?: { data?: { message?: string } } })?.response;
+      if (!response) {
+        setBackendDown(true);
+        setError("The PCEA identity service is not reachable right now.");
+      } else {
+        setError(response.data?.message || "Invalid email or password.");
+      }
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="w-full max-w-md">
-      <div className="rounded-2xl border border-white/10 bg-popover/90 p-8 shadow-2xl shadow-black/40 backdrop-blur">
-        <div className="mb-8 flex flex-col items-center text-center">
-          <PceaLogoMark width={52} height={73} />
-          <h1 className="mt-5 text-2xl font-bold text-foreground">Welcome back</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Sign in to your PCEA Connect account</p>
-        </div>
+    <div>
+      <p className="eyebrow mb-2">Welcome back</p>
+      <h1 className="font-display text-[2rem] font-semibold leading-tight text-navy">
+        Sign in to PCEA
+      </h1>
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+        Use the email and password linked to your church account.
+      </p>
 
-        {error && (
-          <p
-            role="alert"
-            className="mb-4 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-center text-sm text-red-300"
-          >
+      {error ? (
+        <div
+          role="alert"
+          className="mt-5 rounded-lg border border-destructive/25 bg-destructive/5 px-3.5 py-3 text-sm text-destructive"
+        >
+          <p className="flex items-start gap-2">
+            <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             {error}
           </p>
-        )}
+          {backendDown ? (
+            <button
+              type="button"
+              onClick={() => router.push("/")}
+              className="mt-2 inline-flex items-center gap-1 text-xs font-semibold underline underline-offset-4"
+            >
+              Continue in demonstration mode <ArrowRight className="size-3" aria-hidden="true" />
+            </button>
+          ) : null}
+        </div>
+      ) : null}
 
-        <form onSubmit={handleLogin} className="space-y-4" noValidate={false}>
-          <div className="space-y-1.5">
-            <Label htmlFor="email">Email</Label>
-            <Input
+      <form onSubmit={handleLogin} className="mt-6 space-y-4" noValidate>
+        <div>
+          <label htmlFor="email" className="mb-1.5 block text-xs font-medium text-navy">
+            Email address
+          </label>
+          <div className="relative">
+            <Mail className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <input
               id="email"
               type="email"
-              name="email"
               autoComplete="email"
-              placeholder="you@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              required
-              className="bg-white/[0.04]"
+              placeholder="you@example.com"
+              className="h-11 w-full rounded-lg border border-input bg-white pl-10 pr-3 text-sm focus:border-royal focus:outline-none focus:ring-3 focus:ring-royal/15"
             />
           </div>
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="password">Password</Label>
-              <Link
-                href="/forgot-password"
-                className="text-xs font-medium text-accent transition-colors hover:text-accent/80"
-              >
-                Forgot password?
-              </Link>
-            </div>
-            <Input
+        </div>
+
+        <div>
+          <div className="mb-1.5 flex items-center justify-between">
+            <label htmlFor="password" className="text-xs font-medium text-navy">
+              Password
+            </label>
+            <Link href="/forgot-password" className="text-xs font-medium text-royal hover:underline">
+              Forgot password?
+            </Link>
+          </div>
+          <div className="relative">
+            <Lock className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <input
               id="password"
-              type="password"
-              name="password"
+              type={showPassword ? "text" : "password"}
               autoComplete="current-password"
-              placeholder="Enter your password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              required
-              className="bg-white/[0.04]"
+              placeholder="Your password"
+              className="h-11 w-full rounded-lg border border-input bg-white pl-10 pr-10 text-sm focus:border-royal focus:outline-none focus:ring-3 focus:ring-royal/15"
             />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1.5 text-muted-foreground hover:text-navy"
+            >
+              {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+            </button>
           </div>
+        </div>
 
-          <Button type="submit" disabled={loading} className="w-full">
-            {loading ? "Signing in…" : "Sign In"}
-          </Button>
-        </form>
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full rounded-lg bg-royal px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-royal-deep disabled:opacity-60"
+        >
+          {loading ? "Signing in…" : "Sign in"}
+        </button>
+      </form>
 
-        <p className="mt-6 text-center text-sm text-muted-foreground">
-          Don&apos;t have an account?{" "}
-          <Link href="/register" className="font-semibold text-accent transition-colors hover:text-accent/80">
-            Register
-          </Link>
+      <div className="my-5 flex items-center gap-3">
+        <span className="h-px flex-1 bg-border" />
+        <span className="text-[0.65rem] uppercase tracking-[0.12em] text-muted-foreground">or</span>
+        <span className="h-px flex-1 bg-border" />
+      </div>
+
+      <div className="space-y-2">
+        <button
+          type="button"
+          disabled
+          title="Google sign-in is configured-ready; credentials are not enabled in this release."
+          className="flex w-full cursor-not-allowed items-center justify-center gap-2.5 rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-medium text-navy opacity-70"
+        >
+          <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true">
+            <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.4a5.5 5.5 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.6-5.2 3.6-8.8z" />
+            <path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2a7 7 0 0 1-6.6-4.8H1.4v3.1A12 12 0 0 0 12 24z" />
+            <path fill="#FBBC05" d="M5.4 14.5a7.2 7.2 0 0 1 0-4.6V6.8H1.4a12 12 0 0 0 0 10.8l4-3.1z" />
+            <path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.4 6.8l4 3.1A7 7 0 0 1 12 4.8z" />
+          </svg>
+          Continue with Google
+          <span className="rounded-full border border-gold/40 bg-gold-soft px-1.5 py-0.5 text-[0.55rem] font-semibold uppercase tracking-[0.06em] text-[#6b4e07]">
+            Prepared
+          </span>
+        </button>
+
+        <button
+          type="button"
+          disabled
+          title="Phone OTP is configured-ready; SMS credentials are not enabled in this release."
+          className="flex w-full cursor-not-allowed items-center justify-center gap-2.5 rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-medium text-navy opacity-70"
+        >
+          <Smartphone className="size-4 text-muted-foreground" aria-hidden="true" />
+          Continue with phone OTP
+          <span className="rounded-full border border-gold/40 bg-gold-soft px-1.5 py-0.5 text-[0.55rem] font-semibold uppercase tracking-[0.06em] text-[#6b4e07]">
+            Prepared
+          </span>
+        </button>
+      </div>
+
+      <p className="mt-6 text-center text-sm text-muted-foreground">
+        New to PCEA?{" "}
+        <Link href="/register" className="font-semibold text-royal hover:underline">
+          Create an account
+        </Link>
+      </p>
+
+      <div className="mt-6 rounded-lg border border-border bg-ivory-deep p-3.5">
+        <p className="text-xs font-medium text-navy">Reviewing this build without a backend?</p>
+        <p className="mt-1 text-[0.7rem] leading-relaxed text-muted-foreground">
+          The application runs a labelled demonstration session with sample member data. No
+          credentials are required.
         </p>
+        <Link href="/" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-royal hover:underline">
+          Open the demonstration <ArrowRight className="size-3" aria-hidden="true" />
+        </Link>
       </div>
     </div>
   );

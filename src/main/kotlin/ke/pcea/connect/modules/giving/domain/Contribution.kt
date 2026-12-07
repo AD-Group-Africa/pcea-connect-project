@@ -5,7 +5,17 @@ import java.time.LocalDateTime
 
 enum class ContributionType { TITHE, OFFERING, DONATION, PROJECT, PLEDGE }
 enum class PaymentMethod { MPESA, CASH, BANK_TRANSFER }
-enum class PaymentStatus { PENDING, COMPLETED, FAILED }
+/**
+ * Payment lifecycle states.
+ *
+ * INITIATED  – contribution recorded, STK push not yet attempted/known
+ * PENDING    – M-Pesa prompt sent; awaiting user action + callback
+ * COMPLETED  – payment confirmed (callback ResultCode 0 or finance confirmation)
+ * FAILED     – STK initiation rejected or callback reported failure
+ * CANCELLED  – user cancelled the M-Pesa prompt (callback ResultCode 1032)
+ * EXPIRED    – prompt timed out unpaid (callback ResultCode 1037)
+ */
+enum class PaymentStatus { INITIATED, PENDING, COMPLETED, FAILED, CANCELLED, EXPIRED }
 
 @Entity @Table(name = "contributions")
 data class Contribution(

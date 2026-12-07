@@ -3,19 +3,26 @@ import ke.pcea.connect.modules.analytics.api.dto.*
 import ke.pcea.connect.modules.analytics.application.AnalyticsService
 import ke.pcea.connect.shared.api.ApiResponse
 import ke.pcea.connect.shared.security.Roles
+import ke.pcea.connect.shared.security.TenantGuard
 import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.security.access.prepost.PreAuthorize
+import org.springframework.security.core.Authentication
 import org.springframework.web.bind.annotation.*
 
 @RestController
 @RequestMapping("/api/analytics")
-class AnalyticsController(private val service: AnalyticsService) {
-
-    @PreAuthorize(Roles.STAFF_OR_CLERK_SPEL)
+class AnalyticsController(
+    private val service: AnalyticsService,
+    private val tenant: TenantGuard
+) {    @PreAuthorize(Roles.STAFF_OR_CLERK_SPEL)
     @GetMapping("/congregation/{congregationId}")
-    fun congregationMetrics(@PathVariable congregationId: String) = ResponseEntity.ok(ApiResponse.success(service.getCongregationMetrics(congregationId)))
+    fun congregationMetrics(auth: Authentication, @PathVariable congregationId: String) = ResponseEntity.ok(ApiResponse.success(
+        run {
+            tenant.requireStaffOf(auth.name, congregationId)
+            service.getCongregationMetrics(congregationId)
+        }))
 
     @PreAuthorize(Roles.STAFF_OR_CLERK_SPEL)
     @GetMapping("/parish/{parishId}")
@@ -37,11 +44,13 @@ class AnalyticsController(private val service: AnalyticsService) {
     @GetMapping("/drill-down/{level}/{id}")
     fun drillDown(@PathVariable level: String, @PathVariable id: String): ResponseEntity<ApiResponse<DrillDownMetrics>> {
         return ResponseEntity.ok(ApiResponse.success(service.getDrillDown(level, id)))
-    }
-
-    @PreAuthorize(Roles.STAFF_OR_CLERK_SPEL)
-    @GetMapping("/trends/{congregationId}")
-    fun trends(@PathVariable congregationId: String) = ResponseEntity.ok(ApiResponse.success(service.getTrends(congregationId)))
+    }    @PreAuthorize(Roles.STAFF_OR_CLERK_SPEL)
+    @GetMapping("/trends/{congregationId}")
+    fun trends(auth: Authentication, @PathVariable congregationId: String) = ResponseEntity.ok(ApiResponse.success(
+        run {
+            tenant.requireStaffOf(auth.name, congregationId)
+            service.getTrends(congregationId)
+        }))
 
     @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
     @GetMapping("/export/csv")

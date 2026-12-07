@@ -53,9 +53,9 @@ export default function ChurchProfilePage() {
     <div className="min-h-screen bg-background text-foreground">
       <header className="border-b border-white/10">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-          <Link href="/" className="flex items-center gap-2" aria-label="PCEA Connect home">
-            <PceaLogoMark width={22} height={30} />
-            <span className="font-semibold text-white">PCEA Connect</span>
+          <Link href="/" className="flex items-center gap-2" aria-label="PCEA Church App home">
+            <PceaLogoMark size={22} />
+            <span className="font-semibold text-white">PCEA Church App</span>
           </Link>
           <Link
             href="/login"
@@ -97,7 +97,7 @@ export default function ChurchProfilePage() {
             {/* Identity */}
             <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
               <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-primary/20">
-                <PceaLogoMark width={32} height={44} />
+                <PceaLogoMark size={32} />
               </div>
               <div>
                 <p className="text-xs font-medium uppercase tracking-widest text-accent">

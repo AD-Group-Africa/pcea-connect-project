@@ -32,3 +32,20 @@ export function humanizeRole(role: string): string {
     .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
     .join(" ")
 }
+
+/**
+ * Committee/ministry position enum → PCEA terminology.
+ * LEADER is the chairperson of the committee; COORDINATOR is its secretary.
+ */
+export function humanizePosition(position: string): string {
+  switch (position.toUpperCase()) {
+    case "LEADER":
+      return "Chairperson"
+    case "COORDINATOR":
+      return "Secretary"
+    case "MEMBER":
+      return "Member"
+    default:
+      return humanizeRole(position)
+  }
+}

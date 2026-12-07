@@ -8,13 +8,14 @@ import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Skeleton } from "@/components/ui/skeleton"
 import api, { apiErrorMessage } from "@/lib/api"
-import { getUserId } from "@/lib/auth"
+import { getUserId, getRoles } from "@/lib/auth"
 import { EmptyState } from "@/components/empty-state"
-import { ThumbsUp, Heart, Hand, BookOpen, MessagesSquare, Plus } from "lucide-react"
+import { ThumbsUp, Heart, Hand, BookOpen, MessagesSquare, Plus, Flag, Trash2, EyeOff, RotateCcw } from "lucide-react"
 import { toast } from "sonner"
 
 interface Post {
   id: string
+  authorId: string
   authorName: string
   content: string
   type: string
@@ -26,12 +27,16 @@ interface Post {
   amens: number
   congregationId: string
   ministryId: string | null
+  status: string
 }
+
+const STAFF_ROLES = ["ADMIN", "SUPER_ADMIN", "ELDER", "CLERK", "PASTOR", "MINISTER", "SECRETARY"]
 
 export default function FeedPage() {
   const [posts, setPosts] = useState<Post[]>([])
   const [loading, setLoading] = useState(true)
   const [userId, setUserId] = useState<string | null>(null)
+  const [isStaff, setIsStaff] = useState(false)
   const [newPostOpen, setNewPostOpen] = useState(false)
   const [content, setContent] = useState("")
   const [mediaUrl, setMediaUrl] = useState("")
@@ -41,6 +46,7 @@ export default function FeedPage() {
   useEffect(() => {
     const uid = getUserId()
     setUserId(uid)
+    setIsStaff(getRoles().some(r => STAFF_ROLES.includes(r)))
     if (!uid) return
     api.get("/api/feed")
       .then(res => { setPosts(res.data.data || []); setLoading(false) })
@@ -54,7 +60,7 @@ export default function FeedPage() {
     }
     setPosting(true)
     try {
-      // Posts are scoped server-side by congregation membership where available.
+      // congregationId is derived server-side from membership — the value here is ignored.
       await api.post("/api/feed", { content: content.trim(), type: "TEXT", mediaUrl, congregationId: "", ministryId: null })
       setNewPostOpen(false)
       setContent("")
@@ -68,12 +74,44 @@ export default function FeedPage() {
     }
   }
 
-  const handleReact = async (postId: String, type: string) => {
+  const handleReact = async (postId: string, type: string) => {
     try {
       await api.post(`/api/feed/${postId}/react`, { type })
       setRefresh(refresh + 1)
     } catch (e) {
       toast.error(apiErrorMessage(e, "Reaction not added — you may have already reacted to this post."))
+    }
+  }
+
+  const handleReport = async (postId: string) => {
+    const reason = window.prompt("Why are you reporting this post? (optional)") ?? ""
+    try {
+      await api.post(`/api/feed/${postId}/report`, { reason })
+      toast.success("Reported to your church moderators")
+      setRefresh(refresh + 1)
+    } catch (e) {
+      toast.error(apiErrorMessage(e, "Could not report this post."))
+    }
+  }
+
+  const handleDelete = async (postId: string) => {
+    if (!window.confirm("Delete this post? The record is kept for church audit but it will be removed from the feed.")) return
+    try {
+      await api.delete(`/api/feed/${postId}`)
+      toast.success("Post deleted")
+      setRefresh(refresh + 1)
+    } catch (e) {
+      toast.error(apiErrorMessage(e, "Could not delete this post."))
+    }
+  }
+
+  const handleModerate = async (postId: string, target: "HIDDEN" | "ACTIVE" | "DELETED") => {
+    try {
+      await api.post(`/api/feed/${postId}/moderate?target=${target}`, {})
+      toast.success(target === "ACTIVE" ? "Post restored" : "Post removed from the feed")
+      setRefresh(refresh + 1)
+    } catch (e) {
+      toast.error(apiErrorMessage(e, "Moderation action failed."))
     }
   }
 
@@ -107,7 +145,10 @@ export default function FeedPage() {
         />
       ) : (
       <div className="space-y-4">
-        {posts.map(post => (
+        {posts.map(post => {
+          const ownPost = post.authorId === userId
+          const hidden = post.status !== "ACTIVE"
+          return (
           <Card key={post.id} className="bg-card">
             <CardHeader>
               <div className="flex items-center justify-between">
@@ -120,10 +161,22 @@ export default function FeedPage() {
                     <p className="text-xs text-muted-foreground">{new Date(post.createdAt).toLocaleString()}</p>
                   </div>
                 </div>
-                <Badge variant="outline">{post.type}</Badge>
+                <div className="flex items-center gap-2">
+                  {hidden && <Badge variant="outline">{post.status}</Badge>}
+                  {/* Own post: delete. Someone else's: report. */}
+                  {ownPost ? (
+                    <Button variant="ghost" size="sm" aria-label="Delete post" onClick={() => handleDelete(post.id)}>
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  ) : (
+                    <Button variant="ghost" size="sm" aria-label="Report post" onClick={() => handleReport(post.id)}>
+                      <Flag className="h-4 w-4" />
+                    </Button>
+                  )}
+                </div>
               </div>
               <p className="mt-2 whitespace-pre-wrap">{post.content}</p>
-              {post.mediaUrl && <img src={post.mediaUrl} className="mt-2 rounded-lg max-h-96 object-cover" />}
+              {post.mediaUrl && <img src={post.mediaUrl} alt="" className="mt-2 rounded-lg max-h-96 object-cover" />}
             </CardHeader>
             <CardContent>
               <div className="flex gap-4">
@@ -139,10 +192,25 @@ export default function FeedPage() {
                 <Button variant="ghost" size="sm" onClick={() => handleReact(post.id, "AMEN")} className="gap-1">
                   <BookOpen className="h-4 w-4" /> {post.amens}
                 </Button>
+                {/* Moderation: staff-only restore/hide/delete for non-own posts */}
+                {isStaff && !ownPost && (
+                  <span className="ml-auto flex gap-2">
+                    {hidden ? (
+                      <Button variant="ghost" size="sm" onClick={() => handleModerate(post.id, "ACTIVE")} className="gap-1">
+                        <RotateCcw className="h-4 w-4" /> Restore
+                      </Button>
+                    ) : (
+                      <Button variant="ghost" size="sm" onClick={() => handleModerate(post.id, "HIDDEN")} className="gap-1" aria-label="Hide post">
+                        <EyeOff className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </span>
+                )}
               </div>
             </CardContent>
           </Card>
-        ))}
+          )
+        })}
       </div>
       )}
     </div>

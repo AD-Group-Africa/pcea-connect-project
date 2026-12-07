@@ -38,6 +38,7 @@ git clone <YOUR_REPO_URL> pcea-connect && cd pcea-connect
 cat > .env <<'EOF'
 DB_PASSWORD=<strong password>
 JWT_SECRET=<256-bit random secret>
+LETSENCRYPT_EMAIL=<admin@example.com>
 MPESA_CONSUMER_KEY=...
 MPESA_CONSUMER_SECRET=...
 MPESA_PASSKEY=...
@@ -57,30 +58,41 @@ Logs: `sudo docker compose -f docker-compose.prod.yml logs -f backend`
 
 ---
 
-## STEP 3 — HTTPS (Let's Encrypt via certbot)
+## STEP 3 — HTTPS (Let's Encrypt via webroot + bootstrap compose)
 
-1. Temporarily stop nginx, issue the cert, restart:
+TLS is fully wired: `nginx/nginx.conf` serves the 443 block with HTTP→HTTPS redirect, and `docker-compose.bootstrap.yml` handles the first-boot chicken-and-egg (certbot needs a reachable ACME challenge endpoint before any certificate exists).
+
+1. Start the stack, bootstrap HTTP-only nginx, issue the cert, switch to full TLS:
 
 ```bash
-sudo docker compose -f docker-compose.prod.yml stop nginx
-sudo certbot certonly --standalone -d pcea-connect.com -d www.pcea-connect.com
-sudo docker compose -f docker-compose.prod.yml start nginx
+# app services first (nginx not started — no certs yet)
+sudo docker compose -f docker-compose.prod.yml up -d db redis backend frontend
+
+# bootstrap: HTTP-only nginx serving /.well-known/acme-challenge/
+sudo docker compose -f docker-compose.bootstrap.yml up -d nginx
+
+# add --dry-run first to validate DNS/reachability without hitting rate limits
+sudo docker compose -f docker-compose.bootstrap.yml run --rm certbot
+
+# switch to the full-TLS config
+cd .. && sudo docker compose -f docker-compose.prod.yml up -d nginx
 ```
 
-2. Mount the issued certs into nginx (add to the nginx service volumes in `docker-compose.prod.yml`):
-
-```yaml
-      - /etc/letsencrypt:/etc/letsencrypt:ro
-```
-
-3. Enable an HTTPS server block with `ssl_certificate /etc/letsencrypt/live/pcea-connect.com/fullchain.pem;` and an HTTP→HTTPS redirect; `nginx.conf` currently ships the port-80 block only.
-4. Auto-renewal: `sudo systemctl enable --now certbot.timer` (re-run `certbot renew` via cron/systemd timer).
-5. Verify:
+2. Verify:
 
 ```bash
 curl -I https://pcea-connect.com          # expect HTTP/2 200, valid cert
 curl -I http://pcea-connect.com           # expect 301 → https
 ```
+
+3. Renewal (certs live in `./certbot/conf`, mounted into both nginx and certbot; the prod nginx serves the ACME challenge on port 80, so webroot renewals run against the prod stack):
+
+```bash
+sudo docker compose -f docker-compose.bootstrap.yml run --rm \
+  --entrypoint "certbot renew --webroot -w /var/www/certbot" certbot
+sudo docker compose -f docker-compose.prod.yml exec nginx nginx -s reload
+```
+   Schedule monthly via cron/systemd timer.
 
 HTTPS remains `BLOCKED BY EXTERNAL ACCESS` until DNS is live and the certificate is actually issued.
 

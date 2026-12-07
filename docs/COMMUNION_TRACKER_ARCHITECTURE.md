@@ -81,9 +81,15 @@ Recording happens **only** on `POST /api/communion/events/{id}/records` (explici
 
 | Area | Status | Detail |
 |---|---|---|
-| NFC | **YELLOW** | Abstraction + documented 400 path only; no hardware in this environment. GREEN only after device validation. |
-| Offline sync | **YELLOW (foundation only)** | Idempotency keys + duplicate-safe recording are in place; the PENDING_SYNC/SYNCING/SYNCED/FAILED/CONFLICT queue is the **next milestone**. No offline recording is claimed. |
-| Multi-congregation | **YELLOW** | Every event is congregation-scoped and tenant-guarded (verified by tests + E2E probe), but full multi-congregation workflow (per-congregation admins managing many congregations, cross-site reporting) is deferred and documented in `COMMUNION_COMPLETION_REPORT.md`. |
+| NFC | **AMBER** | Reader adapter implemented on both sides: backend `IdentityReaderRegistry` (QR/MEMBER_APP readers; NFC method → explicit 400, never faked) + frontend `identity-readers.ts` with Web-NFC capability detection and honest unavailable states. No hardware in this environment — GREEN only after real-device validation. |
+| Offline sync | **AMBER** | Encrypted (AES-GCM) localStorage queue implemented: offline scan → queue → reconnect → idempotent replay → server revalidates everything. Single-device loop evidence-backed; two-device + real-device rehearsal pending (`COMMUNION_OFFLINE_DESIGN.md`). |
+| Multi-congregation | **GREEN (scoping) / AMBER (administration UX)** | A+A allow / A+B reject proven live across verify, record, manual, reports, history and tenant guard (22/0 probe). Multi-congregation administration workflow deferred. |
 | Sacrament requirements engine | **YELLOW** | Eligibility is a per-member pastoral flag, not yet a configurable requirements engine (see `SACRAMENT_LIFECYCLE.md`). |
+
+## 7. Milestone 2 additions (NFC adapter, offline queue)
+
+**NFC adapter.** The backend abstraction is unchanged: `IdentityReaderRegistry` maps `CommunionVerificationMethod → IdentityReader`; QR and MEMBER_APP delegate to the signed credential service; NFC has no registered reader and fails with an explicit 400 (never faked). The frontend mirrors the abstraction (`frontend/src/lib/identity-readers.ts`): the scanner's NFC control detects Web NFC (`window.NDEFReader` + secure context) and is enabled only where the browser genuinely supports it — Chrome on Android. Where unsupported (iOS Safari, desktop), the control is disabled with the reason exposed; nothing simulates a read. A successful read extracts the same signed MC1 credential from the tag's NDEF text record and submits it through the identical server pipeline. Native boundary for platforms without Web NFC: a native wrapper (the repo's Android shell gaining an NFC bridge, or a Capacitor plugin) — documented, not faked. Status: **AMBER** until real-hardware validation.
+
+**Offline queue.** `frontend/src/lib/communion-offline.ts` implements the minimal safe design from `COMMUNION_OFFLINE_DESIGN.md`: AES-GCM-encrypted localStorage queue (24h retention, 200-item cap), local duplicate guard by member-id hint, and idempotent replay through the existing record endpoint on reconnect (`online` event or Sync now). The device never decides eligibility — the server revalidates credential, event state, scope, eligibility and duplicates at sync; the unique active-slot constraint remains the final authority. Queued scans are explicitly labeled unverified in the UI. Manual recording remains online-only.
 
 Implementation details, wire formats and security controls: see `COMMUNION_API.md` and `COMMUNION_SECURITY.md`.

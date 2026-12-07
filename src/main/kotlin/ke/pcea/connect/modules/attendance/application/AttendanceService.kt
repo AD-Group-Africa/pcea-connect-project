@@ -38,8 +38,6 @@ class AttendanceService(private val repo: AttendanceRepository) {
     fun getAttendanceByCongregation(congregationId: String, date: LocalDate?) =
         repo.findByCongregationIdAndDate(congregationId, date ?: LocalDate.now())
 
-    // Offline sync: accept a batch of records (placeholder for mobile sync)
-    fun syncOfflineRecords(records: List<AttendanceRecord>): List<AttendanceRecord> {
-        return records.map { repo.save(it) }
-    }
+    fun getRecord(recordId: String): AttendanceRecord =
+        repo.findById(recordId).orElseThrow { BusinessRuleException("Record not found") }
 }

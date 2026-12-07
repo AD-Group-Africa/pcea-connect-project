@@ -36,9 +36,25 @@ class NotificationController(private val engine: NotificationEngine) {
         return ResponseEntity.ok(ApiResponse.success("Scheduled"))
     }
 
+    /**
+     * Delivery logs: staff only when unscoped (church-wide audit);
+     * a user may read their own delivery log without a staff role.
+     */
     @GetMapping("/logs")
-    fun getLogs(@RequestParam(required = false) userId: String?) = ResponseEntity.ok(ApiResponse.success(
-        (if (userId != null) engine.getLogsForUser(userId) else engine.getLogs()).map {
+    fun getLogs(
+        auth: Authentication,
+        @RequestParam(required = false) userId: String?
+    ) = ResponseEntity.ok(ApiResponse.success(
+        run {
+            if (userId == null) {
+                if (!auth.authorities.map { it.authority }.any { it in setOf("ROLE_ADMIN", "ROLE_SUPER_ADMIN", "ROLE_ELDER", "ROLE_CLERK", "ROLE_PASTOR", "ROLE_MINISTER", "ROLE_SECRETARY") })
+                    throw ke.pcea.connect.shared.security.TenantViolationException()
+                engine.getLogs()
+            } else {
+                if (userId != auth.name) throw ke.pcea.connect.shared.security.TenantViolationException()
+                engine.getLogsForUser(userId)
+            }
+        }.map {
             NotificationLogResponse(it.id, it.title, it.body, it.recipientId, it.channel, it.sentAt.toString(), it.status)
         }
     ))

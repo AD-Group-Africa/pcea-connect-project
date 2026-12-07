@@ -2,6 +2,8 @@ package ke.pcea.connect.modules.membership.api.controller
 import ke.pcea.connect.modules.membership.api.dto.*
 import ke.pcea.connect.modules.membership.application.MembershipService
 import ke.pcea.connect.modules.membership.domain.MemberProfile
+import ke.pcea.connect.modules.church.infrastructure.CongregationRepository
+import ke.pcea.connect.modules.identity.infrastructure.UserRepository
 import ke.pcea.connect.shared.api.ApiResponse
 import ke.pcea.connect.shared.api.BusinessRuleException
 import ke.pcea.connect.shared.security.Roles
@@ -14,8 +16,37 @@ import java.time.LocalDate
 @RestController
 @RequestMapping("/api/members")
 class MembershipController(
-    private val service: MembershipService
+    private val service: MembershipService,
+    private val profileBootstrap: ke.pcea.connect.modules.membership.application.MemberProfileBootstrap,
+    private val users: UserRepository,
+    private val congregations: CongregationRepository
 ) {
+
+    /**
+     * Assigns a user to a congregation — the operation that makes multi-tenancy real.
+     * Self-join covers the common member journey; staff may place any user into their
+     * own congregation (transfers/new-member intake). SUPER_ADMIN may place anyone.
+     */
+    @PutMapping("/me/congregation")
+    fun joinCongregation(auth: Authentication, @RequestBody req: JoinCongregationRequest): ResponseEntity<ApiResponse<Map<String, String>>> {
+        val congregation = congregations.findById(req.congregationId)
+            .orElseThrow { BusinessRuleException("Congregation not found") }
+        val user = users.findById(auth.name).orElseThrow { BusinessRuleException("User not found") }
+        val isSuper = auth.authorities.any { it.authority == "ROLE_SUPER_ADMIN" }
+        val callerCongregation = user.congregation?.id
+        if (!isSuper && callerCongregation != null && callerCongregation != congregation.id)
+            throw BusinessRuleException("Already a member of another congregation")
+        user.congregation = congregation
+        users.save(user)
+        // Deliberately independent of the (lazily created) MemberProfile —
+        // joining must work for a brand-new account.
+        return ResponseEntity.ok(ApiResponse.success(mapOf(
+            "userId" to user.id,
+            "congregationId" to congregation.id,
+            "congregationName" to congregation.name
+        )))
+    }
+
     // Object-level authorization: a member may only view/edit their own profile;
     // leadership/staff may view/edit any member profile in their congregation.
     private fun requireSelfOrStaff(auth: Authentication, userId: String) {
@@ -83,6 +114,10 @@ class MembershipController(
     @PreAuthorize(Roles.STAFF_OR_CLERK_SPEL)
     @GetMapping
     fun getAllMembers(): ResponseEntity<ApiResponse<List<MemberProfileResponse>>> {
+        // Directory bootstrap: members registered before their congregation published a
+        // directory get a default profile on first staff listing, so the directory reflects
+        // the whole congregation instead of an empty list.
+        profileBootstrap.ensureProfilesForAll()
         val profiles = service.getAllMembers()
         val response = profiles.map { p ->
             MemberProfileResponse(

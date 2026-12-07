@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 640" font-family="Georgia, 'Times New Roman', serif">
+  <defs>
+    <style>
+      .box { fill: #ffffff; stroke: #1B2E8C; stroke-width: 2; rx: 14; }
+      .works-box { fill: #ffffff; stroke: #1f5a3d; stroke-width: 2; }
+      .title { fill: #0B1733; font-size: 30px; font-weight: bold; }
+      .eyebrow { fill: #0B1733; opacity: 0.55; font-size: 12px; letter-spacing: 2px; font-family: 'Segoe UI', Arial, sans-serif; }
+      .h2 { fill: #1B2E8C; font-size: 20px; font-weight: bold; }
+      .h2g { fill: #1f5a3d; font-size: 20px; font-weight: bold; }
+      .item { fill: #333; font-size: 14px; font-family: 'Segoe UI', Arial, sans-serif; }
+      .small { fill: #666; font-size: 12px; font-family: 'Segoe UI', Arial, sans-serif; }
+      .tag { fill: #E8B71B; font-size: 12px; font-weight: bold; font-family: 'Segoe UI', Arial, sans-serif; }
+      .live { fill: #D0202A; font-weight: bold; }
+    </style>
+  </defs>
+
+  <rect width="1240" height="640" fill="#FBF8F1"/>
+  <text x="620" y="52" text-anchor="middle" class="title">PCEA Digital Ecosystem — Architecture</text>
+  <text x="620" y="78" text-anchor="middle" class="eyebrow">TWO APPLICATIONS · ONE INSTITUTION · CONFIGURABLE ENTRY POINTS</text>
+
+  <!-- PCEA Connect column -->
+  <rect x="60" y="110" width="480" height="380" rx="14" class="box"/>
+  <text x="90" y="150" class="h2">PCEA Connect</text>
+  <text x="90" y="172" class="small">Institutional church &amp; membership platform</text>
+  <text x="90" y="205" class="item">• Member dashboard · Explore directory</text>
+  <text x="90" y="230" class="item">• Church profiles · Membership requests</text>
+  <text x="90" y="255" class="item">• Live &amp; sermon library</text>
+  <text x="90" y="280" class="item">• Giving · Smart card · Ministries</text>
+  <text x="90" y="305" class="item">• Next.js 16 frontend · Kotlin/Spring Boot backend</text>
+  <text x="90" y="330" class="item">• Roles: Member, Elder, Deacon, Minister,</text>
+  <text x="90" y="355" class="item">   Administrator, Finance, Ministry Leader</text>
+  <text x="90" y="390" class="live">● Demonstration session (auth features pending backend)</text>
+  <text x="90" y="415" class="small">Frontend :3000 · Backend API :8080 (when started)</text>
+
+  <!-- PCEA Works column -->
+  <rect x="700" y="110" width="480" height="380" rx="14" class="works-box"/>
+  <text x="730" y="150" class="h2g">PCEA Works</text>
+  <text x="730" y="172" class="small">Employment &amp; economic empowerment platform</text>
+  <text x="730" y="205" class="item">• Profiles &amp; verification · Businesses</text>
+  <text x="730" y="230" class="item">• Opportunities search · Applications</text>
+  <text x="730" y="255" class="item">• Employer inbox · Application decisions</text>
+  <text x="730" y="280" class="item">• Messaging · Notifications · CV files</text>
+  <text x="730" y="305" class="item">• React/Vite frontend · FastAPI backend</text>
+  <text x="730" y="330" class="item">• PostgreSQL · Redis · MinIO · Mailpit</text>
+  <text x="730" y="390" class="live">● V1.0 demo live — 5 seeded accounts</text>
+  <text x="730" y="415" class="small">Frontend :5173 · API :8000 · Mailpit :8025</text>
+
+  <!-- Ecosystem band -->
+  <rect x="200" y="530" width="840" height="70" rx="12" fill="#0B1733"/>
+  <text x="620" y="560" text-anchor="middle" class="tag">ECOSYSTEM BOUNDARY — CONNECT ↔ WORKS ENTRY POINTS (env-configurable URLs)</text>
+  <text x="620" y="586" text-anchor="middle" fill="#FBF8F1" font-size="13" font-family="'Segoe UI', Arial, sans-serif">Shared identity, single giving stack and parish-linked employer scope arrive in later releases — not in V1.0</text>
+
+  <!-- arrows -->
+  <path d="M 540 300 C 620 240, 620 240, 700 300" fill="none" stroke="#E8B71B" stroke-width="4" marker-end="url(#arrow)"/>
+  <path d="M 700 370 C 620 430, 620 430, 540 370" fill="none" stroke="#E8B71B" stroke-width="4" marker-end="url(#arrow)"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#E8B71B"/>
+    </marker>
+  </defs>
+</svg>

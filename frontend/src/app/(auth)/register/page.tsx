@@ -1,219 +1,273 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { AlertCircle, CheckCircle2, Eye, EyeOff } from "lucide-react";
 import api from "@/lib/api";
-import { PceaLogoMark } from "@/components/pcea-logo";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { CHURCHES } from "@/lib/pcea/data";
+
+const FIELD =
+  "h-11 w-full rounded-lg border border-input bg-white px-3 text-sm focus:border-royal focus:outline-none focus:ring-3 focus:ring-royal/15";
 
 export default function RegisterPage() {
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [termsAccepted, setTermsAccepted] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const router = useRouter();
+  const [form, setForm] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    phone: "",
+    password: "",
+    confirm: "",
+    church: CHURCHES[0].slug,
+    terms: false,
+  });
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-  const router = useRouter();
+  const [loading, setLoading] = useState(false);
 
-  const handleRegister = async (e: React.FormEvent) => {
+  const set = (key: keyof typeof form, value: string | boolean) =>
+    setForm((prev) => ({ ...prev, [key]: value }));
+
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
-
-    if (password !== confirmPassword) {
-      setError("Passwords do not match.");
+    if (form.firstName.trim().length < 2 || form.lastName.trim().length < 2) {
+      setError("Enter your first and last name.");
       return;
     }
-    if (password.length < 8) {
-      setError("Password must be at least 8 characters.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
+      setError("Enter a valid email address.");
       return;
     }
-    if (!termsAccepted) {
-      setError("Please accept the Terms and Privacy Policy to continue.");
+    if (!/^(?:\+?254|0)7\d{8}$/.test(form.phone.replace(/\s/g, ""))) {
+      setError("Enter a valid Kenyan mobile number, e.g. 0712 345 678.");
+      return;
+    }
+    if (form.password.length < 8) {
+      setError("Use a password of at least 8 characters.");
+      return;
+    }
+    if (form.password !== form.confirm) {
+      setError("The passwords do not match.");
+      return;
+    }
+    if (!form.terms) {
+      setError("Please accept the terms and privacy notice to continue.");
       return;
     }
 
     setLoading(true);
     try {
       const res = await api.post("/api/auth/register", {
-        email,
-        password,
-        phone,
-        termsAccepted,
-        fullName: `${firstName} ${lastName}`.trim(),
+        email: form.email,
+        password: form.password,
+        phone: form.phone,
+        termsAccepted: form.terms,
+        fullName: `${form.firstName} ${form.lastName}`.trim(),
       });
       if (res.data?.success) {
-        setSuccess("Account created! Check your email to verify, then sign in.");
-        setTimeout(() => router.push("/login"), 1800);
+        setSuccess("Account created. Check your email to verify, then sign in.");
+        setTimeout(() => router.push("/login"), 2200);
       } else {
         setError(res.data?.message || "Registration failed.");
       }
-    } catch (err: any) {
-      if (err.response?.status === 400) {
-        setError("This email is already registered. Please sign in instead.");
-      } else {
-        setError("Network or server error. Please try again.");
-      }
+    } catch (err) {
+      const response = (err as { response?: { data?: { message?: string } } })?.response;
+      setError(
+        response?.data?.message ||
+          "The identity service is not reachable. You can still explore the demonstration."
+      );
     } finally {
       setLoading(false);
     }
-  };
-
-  const fieldClass = "bg-white/[0.04]";
+  }
 
   return (
-    <div className="w-full max-w-md">
-      <div className="rounded-2xl border border-white/10 bg-popover/90 p-8 shadow-2xl shadow-black/40 backdrop-blur">
-        <div className="mb-6 flex flex-col items-center text-center">
-          <PceaLogoMark width={44} height={62} />
-          <h1 className="mt-4 text-2xl font-bold text-foreground">Create your account</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Join your congregation on PCEA Connect
-          </p>
+    <div>
+      <p className="eyebrow mb-2">Create an account</p>
+      <h1 className="font-display text-[1.9rem] font-semibold leading-tight text-navy">
+        Join the PCEA community
+      </h1>
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+        An account is not the same as church membership. After registering you may request
+        membership of a parish, which the parish confirms.
+      </p>
+
+      {error ? (
+        <p
+          role="alert"
+          className="mt-5 flex items-start gap-2 rounded-lg border border-destructive/25 bg-destructive/5 px-3.5 py-3 text-sm text-destructive"
+        >
+          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" /> {error}
+        </p>
+      ) : null}
+
+      {success ? (
+        <div className="mt-6 rounded-xl border border-success/25 bg-success/5 p-5">
+          <CheckCircle2 className="size-6 text-success" aria-hidden="true" />
+          <p className="mt-2 font-display text-lg font-semibold text-navy">Account created</p>
+          <p className="mt-1 text-sm text-muted-foreground">{success}</p>
+          <Link href="/login" className="mt-3 inline-block text-sm font-semibold text-royal hover:underline">
+            Go to sign in →
+          </Link>
         </div>
-
-        {error && (
-          <p
-            role="alert"
-            className="mb-4 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-center text-sm text-red-300"
-          >
-            {error}
-          </p>
-        )}
-        {success && (
-          <p
-            role="status"
-            className="mb-4 rounded-lg border border-green-500/30 bg-green-500/10 px-3 py-2 text-center text-sm text-green-300"
-          >
-            {success}
-          </p>
-        )}
-
-        <form onSubmit={handleRegister} className="space-y-4">
+      ) : (
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="firstName">First Name</Label>
-              <Input
+            <div>
+              <label htmlFor="firstName" className="mb-1.5 block text-xs font-medium text-navy">
+                First name
+              </label>
+              <input
                 id="firstName"
-                type="text"
+                value={form.firstName}
+                onChange={(e) => set("firstName", e.target.value)}
                 autoComplete="given-name"
-                placeholder="John"
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
-                required
-                className={fieldClass}
+                className={FIELD}
               />
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="lastName">Last Name</Label>
-              <Input
+            <div>
+              <label htmlFor="lastName" className="mb-1.5 block text-xs font-medium text-navy">
+                Last name
+              </label>
+              <input
                 id="lastName"
-                type="text"
+                value={form.lastName}
+                onChange={(e) => set("lastName", e.target.value)}
                 autoComplete="family-name"
-                placeholder="Doe"
-                value={lastName}
-                onChange={(e) => setLastName(e.target.value)}
-                required
-                className={fieldClass}
+                className={FIELD}
               />
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="email">Email</Label>
-            <Input
+          <div>
+            <label htmlFor="email" className="mb-1.5 block text-xs font-medium text-navy">
+              Email address
+            </label>
+            <input
               id="email"
               type="email"
+              value={form.email}
+              onChange={(e) => set("email", e.target.value)}
               autoComplete="email"
               placeholder="you@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              className={fieldClass}
+              className={FIELD}
             />
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="phone">Phone (optional)</Label>
-            <Input
+
+          <div>
+            <label htmlFor="phone" className="mb-1.5 block text-xs font-medium text-navy">
+              Mobile number
+            </label>
+            <input
               id="phone"
               type="tel"
+              value={form.phone}
+              onChange={(e) => set("phone", e.target.value)}
               autoComplete="tel"
-              inputMode="tel"
               placeholder="0712 345 678"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              className={fieldClass}
+              className={FIELD}
             />
+          </div>
+
+          <div>
+            <label htmlFor="church" className="mb-1.5 block text-xs font-medium text-navy">
+              Church you are joining from (optional)
+            </label>
+            <select
+              id="church"
+              value={form.church}
+              onChange={(e) => set("church", e.target.value)}
+              className={FIELD}
+            >
+              {CHURCHES.map((c) => (
+                <option key={c.slug} value={c.slug}>
+                  {c.name} — {c.town}
+                </option>
+              ))}
+            </select>
+            <p className="mt-1 text-[0.65rem] text-muted-foreground">
+              Used to route your membership request. It does not grant membership.
+            </p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                autoComplete="new-password"
-                placeholder="Min 8 characters"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                className={fieldClass}
-              />
+            <div>
+              <label htmlFor="password" className="mb-1.5 block text-xs font-medium text-navy">
+                Password
+              </label>
+              <div className="relative">
+                <input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  value={form.password}
+                  onChange={(e) => set("password", e.target.value)}
+                  autoComplete="new-password"
+                  className={`${FIELD} pr-10`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1.5 text-muted-foreground hover:text-navy"
+                >
+                  {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                </button>
+              </div>
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="confirmPassword">Confirm Password</Label>
-              <Input
-                id="confirmPassword"
+            <div>
+              <label htmlFor="confirm" className="mb-1.5 block text-xs font-medium text-navy">
+                Confirm password
+              </label>
+              <input
+                id="confirm"
                 type="password"
+                value={form.confirm}
+                onChange={(e) => set("confirm", e.target.value)}
                 autoComplete="new-password"
-                placeholder="Re-enter password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                required
-                className={fieldClass}
+                className={FIELD}
               />
             </div>
           </div>
 
-          <div className="flex items-start gap-2.5 pt-1">
+          <label className="flex items-start gap-2.5 text-xs leading-relaxed text-muted-foreground">
             <input
-              id="terms"
               type="checkbox"
-              checked={termsAccepted}
-              onChange={(e) => setTermsAccepted(e.target.checked)}
-              className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-input bg-transparent accent-accent"
+              checked={form.terms}
+              onChange={(e) => set("terms", e.target.checked)}
+              className="mt-0.5 size-4 shrink-0 accent-[#1B2E8C]"
             />
-            <label htmlFor="terms" className="text-xs leading-relaxed text-muted-foreground">
-              I have read and agree to the{" "}
-              <Link href="/terms" className="font-medium text-accent underline-offset-2 hover:underline">
-                Terms of Service
+            <span>
+              I accept the{" "}
+              <Link href="/terms" className="font-medium text-royal hover:underline">
+                terms of use
               </Link>{" "}
-              and{" "}
-              <Link href="/privacy" className="font-medium text-accent underline-offset-2 hover:underline">
-                Privacy Policy
+              and the{" "}
+              <Link href="/privacy" className="font-medium text-royal hover:underline">
+                privacy notice
               </Link>
-              , including how my data and my children&apos;s data will be handled.
-            </label>
-          </div>
+              .
+            </span>
+          </label>
 
-          <Button type="submit" disabled={loading} className="w-full">
-            {loading ? "Creating account…" : "Create Account"}
-          </Button>
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full rounded-lg bg-royal px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-royal-deep disabled:opacity-60"
+          >
+            {loading ? "Creating account…" : "Create account"}
+          </button>
         </form>
+      )}
 
-        <p className="mt-6 text-center text-sm text-muted-foreground">
-          Already have an account?{" "}
-          <Link href="/login" className="font-semibold text-accent transition-colors hover:text-accent/80">
-            Sign In
-          </Link>
-        </p>
-      </div>
+      <p className="mt-5 text-center text-sm text-muted-foreground">
+        Already have an account?{" "}
+        <Link href="/login" className="font-semibold text-royal hover:underline">
+          Sign in
+        </Link>
+      </p>
     </div>
   );
 }

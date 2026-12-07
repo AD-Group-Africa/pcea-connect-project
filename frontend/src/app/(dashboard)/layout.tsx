@@ -8,6 +8,7 @@ import {
   Home,
   LayoutGrid,
   LogOut,
+  Menu,
   Search,
   Settings,
   X,
@@ -16,7 +17,7 @@ import {
 import { Dialog as DialogPrimitive, DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 import { CommandPalette } from "@/components/command-palette";
 import { PceaLogoMark } from "@/components/pcea-logo";
-import { EXPLORE_SECTIONS, PRIMARY_NAV, type NavItem } from "@/lib/navigation";
+import { EXPLORE_SECTIONS, MOBILE_NAV, PRIMARY_NAV, type NavItem } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 const apiHost = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080").replace(/\/+$/, "");
@@ -145,11 +146,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <Link
               href="/dashboard"
               className="flex shrink-0 items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
-              aria-label="PCEA Connect home"
+              aria-label="PCEA Church App home"
             >
-              <PceaLogoMark width={24} height={34} />
-              <span className="text-lg font-bold tracking-tight text-white">
-                PCEA <span className="text-accent">Connect</span>
+              <PceaLogoMark size={26} priority />
+              <span className="hidden min-[480px]:inline text-lg font-bold tracking-tight text-white">
+                PCEA <span className="text-accent">Church App</span>
               </span>
             </Link>
 
@@ -179,6 +180,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </nav>
 
             <div className="flex items-center gap-1.5">
+              {/* Mobile: browse everything else from the header */}
+              <button
+                onClick={() => setMenuOpen(true)}
+                aria-label="Browse all sections"
+                aria-expanded={menuOpen}
+                className="rounded-lg p-2 text-gray-400 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 md:hidden"
+              >
+                <Menu className="size-5" aria-hidden="true" />
+              </button>
+
               {/* Quick search (⌘K) */}
               <button
                 onClick={() => setPaletteOpen(true)}
@@ -335,13 +346,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </DialogPrimitive.Portal>
       </DialogPrimitive.Root>
 
-      {/* ── Mobile bottom navigation ───────────────────────────── */}
+      {/* ── Mobile bottom navigation — exactly the five congregant destinations ── */}
       <nav
         className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#0d1424]/95 backdrop-blur-md md:hidden"
         aria-label="Bottom navigation"
       >
         <div className="flex h-16 items-stretch">
-          {PRIMARY_NAV.map((item) => {
+          {MOBILE_NAV.map((item) => {
             const Icon = item.icon;
             const active = isActive(pathname, item);
             return (
@@ -359,14 +370,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               </Link>
             );
           })}
-          <button
-            onClick={() => setMenuOpen(true)}
-            aria-expanded={menuOpen}
-            className="flex flex-1 flex-col items-center justify-center gap-0.5 text-[10px] font-medium focus-visible:outline-none"
-          >
-            <LayoutGrid className={cn("size-5", menuOpen ? "text-accent" : "text-gray-500")} aria-hidden="true" />
-            <span className={menuOpen ? "text-accent" : "text-gray-500"}>More</span>
-          </button>
         </div>
       </nav>
 

@@ -88,7 +88,7 @@ export default function AttendancePage() {
                     <TableCell className="text-gray-300">{r.checkInTime ? new Date(r.checkInTime).toLocaleTimeString() : "—"}</TableCell>
                     <TableCell>
                       <div className="flex gap-2">
-                        {!r.checkInTime && <Button size="sm" variant="outline" className="text-green-400 border-green-400" onClick={() => handleCheckIn(r.id)}><UserCheck className="h-4 w-4" /> Check In</Button>}
+                        {!r.checkInTime && <Button size="sm" variant="outline" className="text-[hsl(var(--success))] border-[hsl(var(--success))]/60" onClick={() => handleCheckIn(r.id)}><UserCheck className="h-4 w-4" /> Check In</Button>}
                         {r.checkInTime && !r.checkOutTime && <Button size="sm" variant="outline" className="text-orange-400 border-orange-400" onClick={() => handleCheckOut(r.id)}><UserX className="h-4 w-4" /> Check Out</Button>}
                         {r.checkOutTime && <span className="text-sm text-gray-400"><Clock className="inline h-3 w-3 mr-1" />{new Date(r.checkOutTime).toLocaleTimeString()}</span>}
                       </div>

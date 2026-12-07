@@ -1,37 +1,75 @@
 import Link from "next/link";
+import { PceaCrest } from "@/components/brand/pcea-crest";
+
+const POINTS = [
+  "One account for worship, giving, fellowship and your membership card.",
+  "Verified church membership is confirmed by your parish — never self-issued.",
+  "Shared identity with PCEA Works when it launches.",
+];
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative flex min-h-dvh flex-col overflow-hidden bg-background px-4 py-10">
-      {/* Ambient brand glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-40 left-1/2 h-96 w-[52rem] max-w-full -translate-x-1/2 rounded-full opacity-25 blur-3xl"
-        style={{ background: "radial-gradient(closest-side, #1A3C8F, transparent)" }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-48 right-[-10rem] h-96 w-96 rounded-full opacity-15 blur-3xl"
-        style={{ background: "radial-gradient(closest-side, #E2A619, transparent)" }}
-      />
+    <div className="grid min-h-dvh lg:grid-cols-[0.95fr_1.05fr]">
+      {/* Brand panel */}
+      <aside className="royal-panel relative hidden flex-col justify-between overflow-hidden p-10 lg:flex xl:p-14">
+        <PceaCrest className="pointer-events-none absolute -bottom-16 -right-16 h-[26rem] w-auto opacity-[0.13]" />
+        <Link href="/" className="relative flex items-center gap-3">
+          <PceaCrest className="h-11 w-auto" />
+          <span className="flex flex-col leading-none">
+            <span className="font-display text-xl font-semibold text-white">PCEA</span>
+            <span className="mt-1 text-[0.55rem] font-semibold uppercase tracking-[0.18em] text-white/60">
+              Presbyterian Church of East Africa
+            </span>
+          </span>
+        </Link>
 
-      <div className="relative z-10 flex flex-1 items-center justify-center">{children}</div>
+        <div className="relative max-w-md">
+          <div className="gold-rule mb-6" />
+          <p className="font-display text-[2.1rem] font-semibold leading-[1.12] text-white">
+            “Unless the Lord builds the house, the builders labour in vain.”
+          </p>
+          <p className="mt-3 text-xs uppercase tracking-[0.16em] text-white/50">Psalm 127 : 1</p>
 
-      <footer className="relative z-10 mt-10 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-xs text-muted-foreground">
-        <span>PCEA Connect — The Digital Church</span>
-        <Link href="/privacy" className="transition-colors hover:text-foreground">
-          Privacy
-        </Link>
-        <Link href="/terms" className="transition-colors hover:text-foreground">
-          Terms
-        </Link>
-        <Link href="/child-privacy" className="transition-colors hover:text-foreground">
-          Child Privacy
-        </Link>
-        <Link href="/support" className="transition-colors hover:text-foreground">
-          Support
-        </Link>
-      </footer>
+          <ul className="mt-9 space-y-3">
+            {POINTS.map((p) => (
+              <li key={p} className="flex gap-2.5 text-sm leading-relaxed text-white/70">
+                <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-[#E8B71B]" aria-hidden="true" />
+                {p}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <p className="relative text-[0.65rem] uppercase tracking-[0.16em] text-white/35">
+          Faith · Love · Hope
+        </p>
+      </aside>
+
+      {/* Form panel */}
+      <div className="flex flex-col bg-background">
+        <div className="flex flex-1 items-center justify-center px-5 py-10 sm:px-8">
+          <div className="w-full max-w-md">
+            <div className="mb-8 flex items-center gap-3 lg:hidden">
+              <PceaCrest className="h-10 w-auto" />
+              <div>
+                <p className="font-display text-lg font-semibold leading-none text-navy">PCEA</p>
+                <p className="mt-1 text-[0.55rem] uppercase tracking-[0.16em] text-muted-foreground">
+                  Digital Church
+                </p>
+              </div>
+            </div>
+            {children}
+          </div>
+        </div>
+
+        <footer className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 border-t border-border px-5 py-4 text-[0.7rem] text-muted-foreground">
+          <span>© {new Date().getFullYear()} PCEA</span>
+          <Link href="/privacy" className="hover:text-royal">Privacy</Link>
+          <Link href="/terms" className="hover:text-royal">Terms</Link>
+          <Link href="/child-privacy" className="hover:text-royal">Child privacy</Link>
+          <Link href="/support" className="hover:text-royal">Support</Link>
+        </footer>
+      </div>
     </div>
   );
 }

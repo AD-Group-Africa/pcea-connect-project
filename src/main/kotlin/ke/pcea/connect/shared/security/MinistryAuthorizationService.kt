@@ -3,62 +3,83 @@ package ke.pcea.connect.shared.security
 import ke.pcea.connect.modules.identity.infrastructure.UserRepository
 import ke.pcea.connect.modules.ministries.domain.MinistryRole
 import ke.pcea.connect.modules.ministries.infrastructure.MinistryMemberRepository
+import ke.pcea.connect.modules.ministries.infrastructure.MinistryRepository
 import ke.pcea.connect.shared.api.BusinessRuleException
 import org.springframework.stereotype.Service
 
 /**
- * Reusable scoped authorization for the shared Ministry framework.
+ * Reusable scoped authorization for the shared Ministry/Committee framework.
  *
- * Evolves the previous broad STAFF-level checks toward:
+ * Authorization is:
  *
- *     ROLE  +  MINISTRY  +  SCOPE
+ *     OFFICE / RESPONSIBILITY  +  OBJECT  +  CONGREGATION SCOPE
  *
- * A PCMF leader can manage their PCMF ministry without automatically controlling
- * Sunday School. A Sunday School teacher cannot manage PCMF. Congregation-wide roles
- * (ADMIN, SUPER_ADMIN, ELDER) retain broad access but ministry-specific leadership
- * roles (PCMF_LEADER, GUILD_LEADER, YOUTH_LEADER, etc.) are scoped to their ministry.
- *
- * This does NOT replace Spring Security's @PreAuthorize — it complements it. The
- * @PreAuthorize on the controller method gates broad role access; this service performs
- * the fine-grained object-level check (does this user lead THIS ministry?).
+ * A person may combine several responsibilities at once — church member, elder,
+ * committee chairperson (LEADER), committee secretary (COORDINATOR), executive
+ * member — and all of them are evaluated together. Every one of them is scoped to
+ * the person's OWN congregation: an elder of congregation A does not gain control
+ * over congregation B's committees, and an executive member may help run their
+ * congregation's committees without holding any office.
  */
 @Service
 class MinistryAuthorizationService(
     private val userRepo: UserRepository,
-    private val memberRepo: MinistryMemberRepository
+    private val memberRepo: MinistryMemberRepository,
+    private val ministryRepo: MinistryRepository
 ) {
+
     /**
-     * Returns true if the user can manage the given ministry (create events,
-     * announcements, projects, manage members). True if:
-     *   - user is a congregation-wide admin role, OR
-     *   - user is a LEADER/COORDINATOR/ADMIN member of this specific ministry.
+     * Returns true if the user can manage the given ministry/committee (create
+     * meetings/events, activities/projects, announcements, manage members). True if:
+     *   - the user holds a congregation-wide office AND the ministry belongs to
+     *     their own congregation, OR
+     *   - the user is an executive member of their own congregation and the
+     *     ministry belongs to that congregation, OR
+     *   - the user holds a leadership position (LEADER/COORDINATOR/ADMIN) in
+     *     THIS specific ministry.
      */
     fun canManageMinistry(userId: String, ministryId: String): Boolean {
         val user = userRepo.findById(userId).orElseThrow { BusinessRuleException("User not found") }
         val roles = user.roles
 
-        // Congregation-wide roles always pass
-        if (roles.any { it in CONGREGATION_WIDE_ADMIN_ROLES }) return true
+        // SUPER_ADMIN is the platform operator, deliberately outside the congregational
+        // hierarchy: congregation-scoping governs real offices (elder, clerk, pastor…),
+        // not the system administration account.
+        if ("SUPER_ADMIN" in roles) return true
 
-        // Otherwise the user must hold a leadership role IN this ministry
+        // Leadership position in this specific committee always qualifies.
         val membership = memberRepo.findByMinistryIdAndUserId(ministryId, userId)
-            ?: return false
-        return membership.role in setOf(MinistryRole.LEADER, MinistryRole.COORDINATOR, MinistryRole.ADMIN)
+        if (membership != null && membership.role in LEADERSHIP_POSITIONS) return true
+
+        // Offices and executive responsibility are scoped to the person's own congregation.
+        val isOffice = roles.any { it in Roles.CONGREGATION_OFFICES }
+        val isExecutive = "EXECUTIVE_MEMBER" in roles
+        if (!isOffice && !isExecutive) return false
+
+        val ministry = ministryRepo.findById(ministryId).orElse(null) ?: return false
+        val userCongregation = user.congregation?.id
+        return userCongregation != null && ministry.congregationId == userCongregation
     }
 
     /**
-     * Returns true if the user is a member of the given ministry (any role).
-     * Congregation-wide admins are implicitly members for read purposes.
+     * Returns true if the user is a member of the given ministry (any position).
+     * Congregation-wide offices are implicitly members for read purposes within
+     * their own congregation.
      */
     fun isMemberOrStaff(userId: String, ministryId: String): Boolean {
         val user = userRepo.findById(userId).orElseThrow { BusinessRuleException("User not found") }
-        if (user.roles.any { it in CONGREGATION_WIDE_ADMIN_ROLES }) return true
+        if ("SUPER_ADMIN" in user.roles) return true
+        if (user.roles.any { it in Roles.CONGREGATION_OFFICES }) {
+            val ministry = ministryRepo.findById(ministryId).orElse(null)
+            val sameCongregation = ministry == null || ministry.congregationId == user.congregation?.id
+            if (sameCongregation) return true
+        }
         return memberRepo.findByMinistryIdAndUserId(ministryId, userId) != null
     }
 
     /**
      * Throws AccessDeniedException (mapped to 403) if the user cannot manage the
-     * ministry. Convenience for controllers.
+     * ministry. Convenience for controllers — call BEFORE performing the action.
      */
     fun requireCanManageMinistry(userId: String, ministryId: String) {
         if (!canManageMinistry(userId, ministryId)) {
@@ -69,9 +90,7 @@ class MinistryAuthorizationService(
     }
 
     companion object {
-        /** Roles that implicitly manage any ministry in their congregation. */
-        private val CONGREGATION_WIDE_ADMIN_ROLES = setOf(
-            "SUPER_ADMIN", "ADMIN", "ELDER", "PASTOR", "MINISTER"
-        )
+        /** Positions within a committee that confer management rights over it. */
+        private val LEADERSHIP_POSITIONS = setOf(MinistryRole.LEADER, MinistryRole.COORDINATOR, MinistryRole.ADMIN)
     }
 }

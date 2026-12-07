@@ -40,6 +40,8 @@ class CongregationOpsService(
         return visitorRepo.save(Visitor(fullName = fullName, phone = phone, email = email, purpose = purpose, congregationId = congregationId))
     }
     fun getVisitors(congregationId: String) = visitorRepo.findByCongregationId(congregationId)
+    fun getVisitor(visitorId: String): Visitor =
+        visitorRepo.findById(visitorId).orElseThrow { BusinessRuleException("Visitor not found") }
     fun markVisitorFollowedUp(visitorId: String): Visitor {
         val visitor = visitorRepo.findById(visitorId).orElseThrow { BusinessRuleException("Visitor not found") }
         visitor.followedUp = true

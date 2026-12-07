@@ -5,6 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Calendar, Megaphone, Briefcase, Users, ArrowRight, Clock, MapPin } from "lucide-react"
 import Link from "next/link"
 import { MinistryTheme } from "@/lib/ministry-themes"
+import { humanizePosition } from "@/lib/auth"
 
 // ── MinistryHero ─────────────────────────────────────────────────────
 
@@ -156,6 +157,48 @@ export function MinistryProjects({ theme, projects }: { theme: MinistryTheme; pr
           </Card>
         ))}
       </div>
+    </div>
+  )
+}
+
+// ── MinistryMemberList ────────────────────────────────────────────────
+
+interface MinistryMember {
+  id: string; userId: string; fullName?: string; role: string; joinedAt: string
+}
+
+export function MinistryMemberList({ theme, members }: { theme: MinistryTheme; members: MinistryMember[] }) {
+  if (members.length === 0) return null
+  return (
+    <div>
+      <h2 className="text-xl font-semibold mb-3 flex items-center gap-2 text-white">
+        <Users className="h-5 w-5" style={{ color: theme.accent }} /> Members
+      </h2>
+      <ul className="grid gap-2 sm:grid-cols-2">
+        {members.map(m => {
+          const name = m.fullName?.trim() || "Church member"
+          const initials = name.split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() ?? "").join("")
+          return (
+            <li key={m.id}>
+              <Card className="bg-card border-0 shadow-md">
+                <CardContent className="p-3 flex items-center gap-3">
+                  <span
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white"
+                    style={{ background: theme.accent }}
+                    aria-hidden="true"
+                  >
+                    {initials}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-medium text-white truncate">{name}</p>
+                    <p className="text-xs text-gray-400">{humanizePosition(m.role)}</p>
+                  </div>
+                </CardContent>
+              </Card>
+            </li>
+          )
+        })}
+      </ul>
     </div>
   )
 }

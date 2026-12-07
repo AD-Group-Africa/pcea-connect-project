@@ -66,6 +66,28 @@ test("auth flow: register, sign in, reach dashboard, sign out", async ({ page })
   await page.keyboard.press("Escape");
   await expect(palette).toHaveCount(0);
 
+  // ── Five-tab IA: Home · Bible · Services · Ministries · Profile ──
+  // The bottom nav exposes exactly the five congregant destinations.
+  await page.setViewportSize({ width: 390, height: 844 }); // mobile
+  await expect(page.getByRole("navigation", { name: "Bottom navigation" }).getByRole("link", { name: "Home" })).toBeVisible();
+  for (const tab of ["Bible", "Services", "Ministries", "Profile"]) {
+    await expect(
+      page.getByRole("navigation", { name: "Bottom navigation" }).getByRole("link", { name: tab })
+    ).toBeVisible();
+  }
+
+  // Each tab navigates and renders its page.
+  await page.getByRole("navigation", { name: "Bottom navigation" }).getByRole("link", { name: "Services" }).click();
+  await expect(page).toHaveURL(/\/services$/, { timeout: 20_000 });
+  await expect(page.getByRole("heading", { name: "Services", exact: true })).toBeVisible();
+
+  await page.getByRole("navigation", { name: "Bottom navigation" }).getByRole("link", { name: "Ministries" }).click();
+  await expect(page).toHaveURL(/\/ministries$/, { timeout: 20_000 });
+  await expect(page.getByRole("heading", { name: "Ministries", exact: true })).toBeVisible();
+
+  await page.getByRole("navigation", { name: "Bottom navigation" }).getByRole("link", { name: "Profile" }).click();
+  await expect(page).toHaveURL(/\/profile$/, { timeout: 20_000 });
+
   // ── Sign out ───────────────────────────────────────────────────
   await page.getByRole("button", { name: "Account menu" }).click();
   await page.getByRole("button", { name: /Sign out/i }).click();

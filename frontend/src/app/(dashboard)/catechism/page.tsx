@@ -9,9 +9,10 @@ import { PageTransition } from "@/components/page-transition"
 import { toast } from "sonner"
 import api, { apiErrorMessage } from "@/lib/api"
 
-const accent = "#2563EB"
+const accent = "#045DCA"
 const accentLight = "#3B82F6"
-const successColor = "#16A34A"
+// Semantic success (completion) — token value from globals.css, not a brand accent
+const successColor = "hsl(152 58% 38%)"
 const lockedColor = "#6B7280"
 
 interface Course { id: string; name: string; description: string; active: boolean }

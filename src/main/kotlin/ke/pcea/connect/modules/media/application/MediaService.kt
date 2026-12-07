@@ -2,6 +2,7 @@ package ke.pcea.connect.modules.media.application
 import ke.pcea.connect.modules.media.domain.*
 import ke.pcea.connect.modules.media.infrastructure.*
 import ke.pcea.connect.shared.api.BusinessRuleException
+import ke.pcea.connect.shared.security.TenantViolationException
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -32,10 +33,20 @@ class MediaService(
     @Transactional fun createPlaylist(name: String, description: String, userId: String) =
         playlistRepo.save(MediaPlaylist(name = name, description = description, createdBy = userId))
 
-    fun getPlaylistItems(playlistId: String) = itemRepo.findByPlaylistIdOrderByPosition(playlistId)
-        .mapNotNull { item -> sermonRepo.findById(item.sermonId).orElse(null) }
+    fun getPlaylistItems(playlistId: String, requesterId: String): List<Sermon> {
+        requirePlaylistOwner(playlistId, requesterId)
+        return itemRepo.findByPlaylistIdOrderByPosition(playlistId)
+            .mapNotNull { item -> sermonRepo.findById(item.sermonId).orElse(null) }
+    }
 
-    @Transactional fun addToPlaylist(playlistId: String, sermonId: String) {
+    /** Playlists are personal — only the creator may read or extend them. */
+    private fun requirePlaylistOwner(playlistId: String, userId: String) {
+        val playlist = playlistRepo.findById(playlistId).orElseThrow { BusinessRuleException("Playlist not found") }
+        if (playlist.createdBy != userId) throw TenantViolationException()
+    }
+
+    @Transactional fun addToPlaylist(playlistId: String, sermonId: String, requesterId: String) {
+        requirePlaylistOwner(playlistId, requesterId)
         val maxPos = itemRepo.findByPlaylistIdOrderByPosition(playlistId).maxOfOrNull { it.position } ?: 0
         itemRepo.save(MediaPlaylistItem(playlistId = playlistId, sermonId = sermonId, position = maxPos + 1))
     }

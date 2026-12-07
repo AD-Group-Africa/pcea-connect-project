@@ -1,6 +1,7 @@
 package ke.pcea.connect.modules.ministries.api.controller
 import ke.pcea.connect.modules.ministries.api.dto.*
 import ke.pcea.connect.modules.ministries.application.MinistryService
+import ke.pcea.connect.modules.identity.infrastructure.UserRepository
 import ke.pcea.connect.shared.api.ApiResponse
 import ke.pcea.connect.shared.security.MinistryAuthorizationService
 import ke.pcea.connect.shared.security.Roles
@@ -14,7 +15,8 @@ import java.time.LocalDateTime
 @RequestMapping("/api/ministries")
 class MinistryController(
     private val service: MinistryService,
-    private val authz: MinistryAuthorizationService
+    private val authz: MinistryAuthorizationService,
+    private val users: UserRepository
 ) {
 
     @GetMapping
@@ -49,27 +51,49 @@ class MinistryController(
             MinistryResponse(it.id, it.name, it.type.name, it.description, it.congregationId)
         }))
 
-    @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN', 'ELDER')")
+    /** Names are resolved server-side so the UI never shows raw user ids. */
+    private fun toMemberResponse(m: ke.pcea.connect.modules.ministries.domain.MinistryMember) =
+        MinistryMemberResponse(m.id, m.userId, users.findById(m.userId).map { it.fullName }.orElse(""), m.role.name, m.joinedAt.toString())
+
+    /**
+     * Adding a member (with their position) is a leadership action — same authority
+     * as approving a join request. Without this guard any authenticated user could
+     * add themselves as LEADER of any committee (privilege escalation).
+     */
+    @PreAuthorize("isAuthenticated()")
     @PostMapping("/{ministryId}/members")
-    fun addMember(@PathVariable ministryId: String, @RequestBody req: AddMemberRequest) = ResponseEntity.ok(ApiResponse.success(
-        service.addMember(ministryId, req.userId, req.role).let {
-            MinistryMemberResponse(it.id, it.userId, it.role.name, it.joinedAt.toString())
-        }))
+    fun addMember(auth: Authentication, @PathVariable ministryId: String, @RequestBody req: AddMemberRequest): ResponseEntity<ApiResponse<MinistryMemberResponse>> {
+        authz.requireCanManageMinistry(auth.name, ministryId)
+        return ResponseEntity.ok(ApiResponse.success(
+            service.addMember(ministryId, req.userId, req.role).let { toMemberResponse(it) }))
+    }
 
+    /** Roster visibility: members of the committee, or a congregation office in the same congregation. */
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/{ministryId}/members")
-    fun getMembers(@PathVariable ministryId: String) = ResponseEntity.ok(ApiResponse.success(
-        service.getMembers(ministryId).map {
-            MinistryMemberResponse(it.id, it.userId, it.role.name, it.joinedAt.toString())
-        }))
+    fun getMembers(auth: Authentication, @PathVariable ministryId: String): ResponseEntity<ApiResponse<List<MinistryMemberResponse>>> {
+        if (!authz.isMemberOrStaff(auth.name, ministryId)) {
+            throw org.springframework.security.access.AccessDeniedException("You are not a member of this ministry")
+        }
+        return ResponseEntity.ok(ApiResponse.success(
+            service.getMembers(ministryId).map { toMemberResponse(it) }))
+    }
 
-    @PreAuthorize(Roles.STAFF_SPEL)
+    /**
+     * Meetings are created by committee leadership — a chairperson/secretary of THIS
+     * committee, or a congregation office in their OWN congregation. The scoped check
+     * runs BEFORE any write; broad staff @PreAuthorize would wrongly exclude
+     * committee chairs who hold no office.
+     */
+    @PreAuthorize("isAuthenticated()")
     @PostMapping("/{ministryId}/events")
-    fun createEvent(auth: Authentication, @PathVariable ministryId: String, @RequestBody req: CreateEventRequest) = ResponseEntity.ok(ApiResponse.success(
-        service.createEvent(ministryId, req.title, req.description, LocalDateTime.parse(req.startTime),
-            req.endTime?.let { LocalDateTime.parse(it) }, req.location).let {
-                MinistryEventResponse(it.id, it.title, it.description, it.startTime.toString(), it.endTime?.toString(), it.location)
-            }
-        ).also { authz.requireCanManageMinistry(auth.name, ministryId) })
+    fun createEvent(auth: Authentication, @PathVariable ministryId: String, @RequestBody req: CreateEventRequest): ResponseEntity<ApiResponse<MinistryEventResponse>> {
+        authz.requireCanManageMinistry(auth.name, ministryId)
+        val event = service.createEvent(ministryId, req.title, req.description, LocalDateTime.parse(req.startTime),
+            req.endTime?.let { LocalDateTime.parse(it) }, req.location)
+        return ResponseEntity.ok(ApiResponse.success(
+            MinistryEventResponse(event.id, event.title, event.description, event.startTime.toString(), event.endTime?.toString(), event.location)))
+    }
 
     @GetMapping("/{ministryId}/events")
     fun getEvents(@PathVariable ministryId: String) = ResponseEntity.ok(ApiResponse.success(
@@ -77,14 +101,16 @@ class MinistryController(
             MinistryEventResponse(it.id, it.title, it.description, it.startTime.toString(), it.endTime?.toString(), it.location)
         }))
 
-    @PreAuthorize(Roles.STAFF_SPEL)
+    /** Activities — same leadership rule as meetings: scoped check BEFORE the write. */
+    @PreAuthorize("isAuthenticated()")
     @PostMapping("/{ministryId}/projects")
-    fun createProject(auth: Authentication, @PathVariable ministryId: String, @RequestBody req: CreateProjectRequest) = ResponseEntity.ok(ApiResponse.success(
-        service.createProject(ministryId, req.name, req.description, LocalDateTime.parse(req.startDate),
-            req.endDate?.let { LocalDateTime.parse(it) }).let {
-                MinistryProjectResponse(it.id, it.name, it.description, it.startDate.toString(), it.endDate?.toString(), it.status)
-            }
-        ).also { authz.requireCanManageMinistry(auth.name, ministryId) })
+    fun createProject(auth: Authentication, @PathVariable ministryId: String, @RequestBody req: CreateProjectRequest): ResponseEntity<ApiResponse<MinistryProjectResponse>> {
+        authz.requireCanManageMinistry(auth.name, ministryId)
+        val project = service.createProject(ministryId, req.name, req.description, LocalDateTime.parse(req.startDate),
+            req.endDate?.let { LocalDateTime.parse(it) })
+        return ResponseEntity.ok(ApiResponse.success(
+            MinistryProjectResponse(project.id, project.name, project.description, project.startDate.toString(), project.endDate?.toString(), project.status)))
+    }
 
     @GetMapping("/{ministryId}/projects")
     fun getProjects(@PathVariable ministryId: String) = ResponseEntity.ok(ApiResponse.success(
@@ -98,7 +124,8 @@ class MinistryController(
             MinistryAnnouncementResponse(it.id, it.ministry?.id ?: "", it.title, it.content, it.authorId, it.createdAt.toString(), it.pinned)
         }))
 
-    @PreAuthorize(Roles.STAFF_SPEL)
+    /** Records — same leadership rule: scoped check (already) BEFORE the write. */
+    @PreAuthorize("isAuthenticated()")
     @PostMapping("/{ministryId}/announcements")
     fun createAnnouncement(auth: Authentication, @PathVariable ministryId: String, @RequestBody req: CreateAnnouncementRequest): ResponseEntity<ApiResponse<MinistryAnnouncementResponse>> {
         authz.requireCanManageMinistry(auth.name, ministryId)
@@ -107,4 +134,39 @@ class MinistryController(
             MinistryAnnouncementResponse(announcement.id, announcement.ministry?.id ?: "", announcement.title,
                 announcement.content, announcement.authorId, announcement.createdAt.toString(), announcement.pinned)))
     }
+
+    /** Names are resolved server-side so the UI never shows raw ids. */
+    private fun toJoinRequestResponse(r: ke.pcea.connect.modules.ministries.domain.MinistryJoinRequest) =
+        JoinRequestResponse(
+            r.id, r.ministryId, service.getMinistryName(r.ministryId), r.userId,
+            users.findById(r.userId).map { it.fullName }.orElse(""),
+            r.status.name, r.message, r.createdAt.toString(), r.decidedAt?.toString()
+        )
+
+    /** Member-initiated request to join a ministry (their own congregation only). */
+    @PostMapping("/{ministryId}/join-requests")
+    fun requestJoin(auth: Authentication, @PathVariable ministryId: String, @RequestBody req: CreateJoinRequestRequest) =
+        ResponseEntity.ok(ApiResponse.success(toJoinRequestResponse(service.requestJoin(auth.name, ministryId, req.message))))
+
+    /** The caller's own join requests and their statuses. */
+    @GetMapping("/me/requests")
+    fun myJoinRequests(auth: Authentication) = ResponseEntity.ok(ApiResponse.success(
+        service.getMyJoinRequests(auth.name).map { toJoinRequestResponse(it) }))
+
+    /** Pending join requests for a ministry — ministry leaders/staff only. */
+    @GetMapping("/{ministryId}/join-requests")
+    fun pendingJoinRequests(auth: Authentication, @PathVariable ministryId: String): ResponseEntity<ApiResponse<List<JoinRequestResponse>>> {
+        authz.requireCanManageMinistry(auth.name, ministryId)
+        return ResponseEntity.ok(ApiResponse.success(service.getPendingJoinRequests(ministryId).map { toJoinRequestResponse(it) }))
+    }
+
+    /** Approve a join request — ministry leaders/staff only. Approval creates the membership. */
+    @PostMapping("/join-requests/{requestId}/approve")
+    fun approveJoinRequest(auth: Authentication, @PathVariable requestId: String) =
+        ResponseEntity.ok(ApiResponse.success(toJoinRequestResponse(service.decideJoinRequest(auth.name, requestId, approve = true))))
+
+    /** Decline a join request — ministry leaders/staff only. */
+    @PostMapping("/join-requests/{requestId}/decline")
+    fun declineJoinRequest(auth: Authentication, @PathVariable requestId: String) =
+        ResponseEntity.ok(ApiResponse.success(toJoinRequestResponse(service.decideJoinRequest(auth.name, requestId, approve = false))))
 }

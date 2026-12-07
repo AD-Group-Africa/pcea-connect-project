@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Plus_Jakarta_Sans, Source_Serif_4 } from "next/font/google";
 import { Toaster } from "sonner";
+import { PceaSessionProvider } from "@/lib/pcea/session";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -9,19 +10,44 @@ const jakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
+const serif = Source_Serif_4({
+  variable: "--font-serif",
+  subsets: ["latin"],
+  weight: ["400", "600", "700"],
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: {
-    default: "PCEA Connect — The Digital Church",
-    template: "%s | PCEA Connect",
+    default: "PCEA — Presbyterian Church of East Africa",
+    template: "%s · PCEA",
   },
   description:
-    "Worship, community, ministries, giving and church life — connected in one secure platform for the Presbyterian Church of East Africa.",
-  applicationName: "PCEA Connect",
-  keywords: ["PCEA", "church", "Presbyterian Church of East Africa", "worship", "fellowship"],
+    "The digital home of the Presbyterian Church of East Africa: find a church, join worship, give, belong to a fellowship and carry your membership with you.",
+  applicationName: "PCEA",
+  keywords: [
+    "PCEA",
+    "Presbyterian Church of East Africa",
+    "church",
+    "worship",
+    "fellowship",
+    "PCMF",
+    "Women's Guild",
+  ],
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [{ url: "/pcea-crest.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/pcea-crest.svg" }],
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "PCEA",
+  },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a0f1e",
+  themeColor: "#1B2E8C",
   width: "device-width",
   initialScale: 1,
 };
@@ -32,11 +58,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${jakarta.variable} h-full antialiased`}>
+    <html lang="en" className={`${jakarta.variable} ${serif.variable} h-full antialiased`}>
       <body className="min-h-dvh bg-background font-sans text-foreground">
-        {children}
+        <PceaSessionProvider>{children}</PceaSessionProvider>
         <Toaster
-          theme="dark"
+          theme="light"
           position="top-center"
           richColors
           closeButton

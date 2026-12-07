@@ -15,6 +15,8 @@ data class Event(
     @Enumerated(EnumType.STRING) val type: EventType = EventType.OTHER,
     val location: String = "",
     val organizerId: String = "",
+    /** Owning congregation — derived from the organizer at creation, never client-supplied. */
+    val congregationId: String = "",
     val startTime: LocalDateTime = LocalDateTime.now(),
     val endTime: LocalDateTime? = null,
     val maxAttendees: Int = 0,

@@ -430,7 +430,7 @@ function PrivacyTab() {
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <h2 className="text-2xl font-bold text-white">Privacy Policy</h2>
-        <p className="mt-1 text-sm text-muted-foreground">PCEA Connect — The Digital Church</p>
+        <p className="mt-1 text-sm text-muted-foreground">PCEA Church App — One Connected Church</p>
       </div>
       <Section title="Information We Collect">
         <ProseList
@@ -512,11 +512,11 @@ function TermsTab() {
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <h2 className="text-2xl font-bold text-white">Terms of Service</h2>
-        <p className="mt-1 text-sm text-muted-foreground">PCEA Connect — The Digital Church</p>
+        <p className="mt-1 text-sm text-muted-foreground">PCEA Church App — One Connected Church</p>
       </div>
       <Section title="Acceptance of Terms">
         <p>
-          By creating an account and using PCEA Connect, you agree to these Terms of Service. If you
+          By creating an account and using PCEA Church App, you agree to these Terms of Service. If you
           do not agree, please do not use the platform.
         </p>
       </Section>
@@ -527,7 +527,7 @@ function TermsTab() {
         </p>
       </Section>
       <Section title="Acceptable Use">
-        <p>PCEA Connect is provided for church engagement, worship, ministry coordination, and communication. You agree not to:</p>
+        <p>PCEA Church App is provided for church engagement, worship, ministry coordination, and communication. You agree not to:</p>
         <ProseList
           items={[
             "Post content that is harmful, offensive, or unlawful",
@@ -546,7 +546,7 @@ function TermsTab() {
       </Section>
       <Section title="Giving and Payments">
         <p>
-          Giving through PCEA Connect is processed by M-Pesa (Safaricom). The church does not store
+          Giving through PCEA Church App is processed by M-Pesa (Safaricom). The church does not store
           your M-Pesa PIN. Transaction records are maintained for receipt and reconciliation
           purposes. All payments are subject to Safaricom&apos;s terms of service.
         </p>
@@ -564,19 +564,19 @@ function ChildPrivacyTab() {
       <div>
         <h2 className="text-2xl font-bold text-white">Child Privacy Policy</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          PCEA Connect — Sunday School &amp; Children&apos;s Data
+          PCEA Church App — Sunday School &amp; Children&apos;s Data
         </p>
       </div>
       <Section title="Overview">
         <p>
-          PCEA Connect is designed to support applicable data-protection requirements and
+          PCEA Church App is designed to support applicable data-protection requirements and
           privacy-by-design practices. Children&apos;s data is treated with special care. This policy
           explains how Sunday School data is collected, stored, and accessed.
         </p>
       </Section>
       <Section title="No Child Accounts">
         <p>
-          Children do not have login credentials in PCEA Connect. They cannot sign in. A
+          Children do not have login credentials in PCEA Church App. They cannot sign in. A
           child&apos;s record is created by a church administrator or teacher and is linked to their
           parent&apos;s or guardian&apos;s account.
         </p>
@@ -643,11 +643,11 @@ function SupportTab({ onSelectTab }: { onSelectTab: (tab: TabKey) => void }) {
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <h2 className="text-2xl font-bold text-white">Support</h2>
-        <p className="mt-1 text-sm text-muted-foreground">PCEA Connect — The Digital Church</p>
+        <p className="mt-1 text-sm text-muted-foreground">PCEA Church App — One Connected Church</p>
       </div>
       <Section title="Need Help?">
         <p>
-          If you need help with your PCEA Connect account, please contact your church administrator.
+          If you need help with your PCEA Church App account, please contact your church administrator.
           They can assist with:
         </p>
         <ProseList

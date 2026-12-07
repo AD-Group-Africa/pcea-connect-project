@@ -40,6 +40,7 @@ data class MinistryResponse(
 data class MinistryMemberResponse(
     val id: String,
     val userId: String,
+    val fullName: String = "",
     val role: String,
     val joinedAt: String
 )
@@ -75,4 +76,18 @@ data class MinistryAnnouncementResponse(
     val authorId: String,
     val createdAt: String,
     val pinned: Boolean
+)
+
+data class CreateJoinRequestRequest(val message: String = "")
+
+data class JoinRequestResponse(
+    val id: String,
+    val ministryId: String,
+    val ministryName: String,
+    val userId: String,
+    val userName: String,
+    val status: String,
+    val message: String,
+    val createdAt: String,
+    val decidedAt: String?
 )

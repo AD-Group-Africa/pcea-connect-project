@@ -56,7 +56,7 @@ function ResetPasswordForm() {
     <div className="w-full max-w-md">
       <div className="rounded-2xl border border-white/10 bg-popover/90 p-8 shadow-2xl shadow-black/40 backdrop-blur">
         <div className="mb-8 flex flex-col items-center text-center">
-          <PceaLogoMark width={48} height={67} />
+          <PceaLogoMark size={48} />
           <h1 className="mt-4 text-2xl font-bold text-foreground">Set a new password</h1>
           <p className="mt-1 text-sm text-muted-foreground">Choose a strong password to continue</p>
         </div>

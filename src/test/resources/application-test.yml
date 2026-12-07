@@ -1,3 +1,9 @@
+# The payment lifecycle tests assert the production state machine (INITIATED -> PENDING ->
+# terminal), which only exists in live mode. Simulation always completes immediately, so the
+# default must not apply to these tests. Daraja credentials above are deliberately fake.
+payments:
+  mode: live
+
 security:
   rate-limit:
     enabled: false

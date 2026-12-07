@@ -71,9 +71,9 @@ export const MINISTRY_THEMES: Record<string, MinistryTheme> = {
 
 export function getTheme(type: string): MinistryTheme {
   return MINISTRY_THEMES[type] || {
-    accent: "#1A3C8F",
-    accentLight: "#2D54B8",
-    accentBg: "rgba(26, 60, 143, 0.12)",
+    accent: "#045DCA",
+    accentLight: "#3B82F6",
+    accentBg: "rgba(4, 93, 202, 0.12)",
     personality: "Fellowship • Service",
     tagline: "PCEA Ministry",
   }

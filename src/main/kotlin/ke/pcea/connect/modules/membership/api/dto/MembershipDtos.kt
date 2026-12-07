@@ -26,6 +26,8 @@ data class MemberProfileRequest(
 )
 
 data class MemberSearchRequest(val query: String)
+
+data class JoinCongregationRequest(val congregationId: String)
 data class MemberProfileResponse(
     val userId: String,
     val fullName: String,

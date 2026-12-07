@@ -17,6 +17,14 @@ import {
   type CommunionVerificationResult,
 } from "@/lib/communion";
 import {
+  enqueueOfflineRecord,
+  memberIdHintFromCredential,
+  offlineQueueAvailable,
+  queuedCount,
+  syncQueuedRecords,
+} from "@/lib/communion-offline";
+import { nfcSupport, readNfcCredential, type NfcSupport } from "@/lib/identity-readers";
+import {
   CheckCircle2, ChevronLeft, Loader2, Nfc, QrCode, ScanLine, Search, ShieldAlert, XCircle,
 } from "lucide-react";
 
@@ -94,6 +102,12 @@ export default function CommunionScannerPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [recent, setRecent] = useState<RecentEntry[]>([]);
+  const [nfc, setNfc] = useState<NfcSupport>({ supported: false, reason: "" });
+  const [pendingOffline, setPendingOffline] = useState(0);
+  const [offlineOffer, setOfflineOffer] = useState<string | null>(null);
+  const [offlineQueuedName, setOfflineQueuedName] = useState("");
+  const [syncing, setSyncing] = useState(false);
+  const [syncMessage, setSyncMessage] = useState("");
   const recentRefreshRef = useRef<() => void>(() => {});
   const scanInputRef = useRef<HTMLInputElement>(null);
 
@@ -149,6 +163,9 @@ export default function CommunionScannerPage() {
     setManualNote("");
     setSearchQ("");
     setSearchResults([]);
+    setOfflineOffer(null);
+    setOfflineQueuedName("");
+    setSyncMessage("");
     scanInputRef.current?.focus();
   }, []);
 
@@ -182,6 +199,52 @@ export default function CommunionScannerPage() {
     setError(communionErrorMessage(e, fallback));
   }, []);
 
+  // NFC capability is device/browser truth — detect it once on the client; never faked.
+  useEffect(() => {
+    setNfc(nfcSupport());
+  }, []);
+
+  const refreshPendingOffline = useCallback(() => {
+    void queuedCount().then(setPendingOffline);
+  }, []);
+  useEffect(() => {
+    refreshPendingOffline();
+  }, [refreshPendingOffline]);
+
+  /** Replays queued offline scans through the idempotent record endpoint. */
+  const syncOffline = useCallback(async () => {
+    if (syncing || pendingOffline === 0) return;
+    setSyncing(true);
+    setSyncMessage("");
+    try {
+      const result = await syncQueuedRecords(async (rec) => {
+        await api.post(`/api/communion/events/${rec.eventId}/records`, {
+          identityToken: rec.identityToken,
+          method: rec.method,
+          idempotencyKey: rec.idempotencyKey,
+          deviceId: rec.deviceId,
+          note: rec.note,
+        });
+      });
+      if (result.synced > 0) recentRefreshRef.current();
+      setSyncMessage(
+        result.synced > 0
+          ? `Synced ${result.synced} offline record${result.synced === 1 ? "" : "s"}${result.rejected ? `; ${result.rejected} rejected by the server` : ""}.`
+          : result.errors[0] ?? "",
+      );
+    } finally {
+      setSyncing(false);
+      refreshPendingOffline();
+    }
+  }, [syncing, pendingOffline, refreshPendingOffline]);
+
+  // Reconnect trigger: browsers fire `online` when connectivity returns.
+  useEffect(() => {
+    const onOnline = () => void syncOffline();
+    window.addEventListener("online", onOnline);
+    return () => window.removeEventListener("online", onOnline);
+  }, [syncOffline]);
+
   const verify = useCallback(
     async (token: string) => {
       if (!event || !token.trim()) return;
@@ -196,7 +259,15 @@ export default function CommunionScannerPage() {
         setVerifyResult(res.data?.data ?? null);
         setPhase("verified");
       } catch (e) {
-        showFailure(e, "Verification failed. Check the credential and try again.");
+        const noResponse = !((e as { response?: unknown } | null | undefined)?.response);
+        if (noResponse && offlineQueueAvailable()) {
+          // Offline: offer the queue instead of a dead end. Verification is deferred
+          // to sync — the server revalidates everything before recording.
+          setOfflineOffer(token.trim());
+          setError("Network unreachable — you can queue this scan for offline sync. The server will validate it on reconnect.");
+        } else {
+          showFailure(e, "Verification failed. Check the credential and try again.");
+        }
         setIdentityToken("");
         scanInputRef.current?.focus();
       } finally {
@@ -223,12 +294,34 @@ export default function CommunionScannerPage() {
         setPhase("recorded");
         recentRefreshRef.current();
       } catch (e) {
-        showFailure(e, "Recording failed.");
+        const noResponse = !((e as { response?: unknown } | null | undefined)?.response);
+        if (noResponse && offlineQueueAvailable() && identityToken) {
+          // Network dropped between verify and record: queue with the SAME idempotency
+          // key so the sync replay can never create a second record.
+          const queued = await enqueueOfflineRecord({
+            eventId: event.id,
+            identityToken,
+            method,
+            idempotencyKey,
+            deviceId: "web-scanner",
+            note: "",
+            memberIdHint: memberIdHintFromCredential(identityToken),
+            memberLabel: verifyResult.fullName,
+          });
+          if (queued) {
+            setOfflineQueuedName(verifyResult.fullName);
+            refreshPendingOffline();
+          } else {
+            setError("This member is already queued offline for this event.");
+          }
+        } else {
+          showFailure(e, "Recording failed.");
+        }
       } finally {
         setBusy(false);
       }
     },
-    [event, verifyResult, identityToken, method, showFailure]
+    [event, verifyResult, identityToken, method, showFailure, refreshPendingOffline]
   );
 
   const recordManual = useCallback(
@@ -397,13 +490,66 @@ export default function CommunionScannerPage() {
                 </div>
 
                 <div className="flex flex-wrap gap-2">
-                  <Button variant="outline" size="sm" disabled title="NFC hardware not configured — see docs/COMMUNION_SECURITY.md">
-                    <Nfc className="size-4" aria-hidden="true" /> NFC (not available)
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={!nfc.supported || busy}
+                    title={nfc.supported ? "Read the signed credential from an NFC tag (Web NFC)" : nfc.reason}
+                    onClick={async () => {
+                      try {
+                        const credential = await readNfcCredential();
+                        await verify(credential);
+                      } catch (e) {
+                        setError(e instanceof Error ? e.message : "NFC read failed.");
+                      }
+                    }}
+                  >
+                    <Nfc className="size-4" aria-hidden="true" /> {nfc.supported ? "NFC tap" : "NFC unavailable"}
                   </Button>
                   <Button variant="outline" size="sm" onClick={() => setManualOpen(true)}>
                     <Search className="size-4" aria-hidden="true" /> Search Member
                   </Button>
                 </div>
+                {offlineOffer && (
+                  <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-200">
+                    <p>Network unreachable — queue this scan for offline sync? The server will validate it on reconnect.</p>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="mt-2"
+                      onClick={async () => {
+                        const queued = await enqueueOfflineRecord({
+                          eventId: event?.id ?? "",
+                          identityToken: offlineOffer,
+                          method,
+                          idempotencyKey: newIdempotencyKey(),
+                          deviceId: "web-scanner",
+                          note: "",
+                          memberIdHint: memberIdHintFromCredential(offlineOffer),
+                          memberLabel: "Offline scan (unverified)",
+                        });
+                        setOfflineOffer(null);
+                        if (queued) {
+                          setOfflineQueuedName("Offline scan");
+                          refreshPendingOffline();
+                        } else {
+                          setError("Already queued offline for this event.");
+                        }
+                      }}
+                    >
+                      Queue for offline sync
+                    </Button>
+                  </div>
+                )}
+                {pendingOffline > 0 && (
+                  <div className="flex items-center justify-between gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-200">
+                    <span>⚠ {pendingOffline} queued offline — validated by the server on sync.</span>
+                    <Button size="sm" variant="outline" onClick={() => void syncOffline()} disabled={syncing}>
+                      {syncing ? "Syncing…" : "Sync now"}
+                    </Button>
+                  </div>
+                )}
+                {syncMessage && <p className="text-xs text-green-300">{syncMessage}</p>}
                 {error && <p className="text-sm text-red-400">{error}</p>}
               </>
             )}
@@ -471,7 +617,15 @@ export default function CommunionScannerPage() {
               </div>
             </div>
 
-            {verifyResult.recordable ? (
+            {offlineQueuedName ? (
+              <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-200">
+                ⚠ {offlineQueuedName} — queued offline. The server validates and records it on sync;
+                duplicate protection still applies.
+                <Button variant="outline" size="sm" className="mt-2" onClick={resetScan}>
+                  Scan Next Member
+                </Button>
+              </div>
+            ) : verifyResult.recordable ? (
               <Button className="w-full" size="lg" onClick={() => record(newIdempotencyKey())} disabled={busy}>
                 {busy ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <CheckCircle2 className="size-4" aria-hidden="true" />}
                 Record Communion

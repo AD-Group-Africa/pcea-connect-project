@@ -39,21 +39,23 @@ class EventController(private val service: EventService) {
 
     @PreAuthorize(Roles.STAFF_SPEL)
     @PutMapping("/{eventId}/publish")
-    fun publish(@PathVariable eventId: String) = ResponseEntity.ok(ApiResponse.success(
-        service.publishEvent(eventId).let { EventResponse(it.id, it.title, it.description, it.type.name,
+    fun publish(auth: Authentication, @PathVariable eventId: String) = ResponseEntity.ok(ApiResponse.success(
+        service.publishEvent(eventId, auth.name).let { EventResponse(it.id, it.title, it.description, it.type.name,
             it.location, it.startTime.toString(), it.endTime?.toString(), it.maxAttendees, it.status.name,
             it.recurrenceType.name, 0) }))
 
+    /** The authenticated user registers THEMSELVES — no client-supplied userId. */
     @PostMapping("/{eventId}/register")
-    fun register(@PathVariable eventId: String, @RequestBody req: RegisterRequest) =
-        ResponseEntity.ok(ApiResponse.success(service.registerForEvent(eventId, req.userId)
+    fun register(auth: Authentication, @PathVariable eventId: String) =
+        ResponseEntity.ok(ApiResponse.success(service.registerForEvent(eventId, auth.name)
             .let { RegistrationResponse(it.id, it.event?.id ?: "", it.userId, it.ticketCode, it.status.name, it.registeredAt.toString()) }))
 
     @PostMapping("/checkin")
     fun checkIn(@RequestParam ticketCode: String) = ResponseEntity.ok(ApiResponse.success(
         service.checkIn(ticketCode).let { RegistrationResponse(it.id, it.event?.id ?: "", it.userId, it.ticketCode, it.status.name, it.registeredAt.toString()) }))
 
+    @PreAuthorize(Roles.STAFF_SPEL)
     @GetMapping("/{eventId}/registrations")
-    fun getRegistrations(@PathVariable eventId: String) = ResponseEntity.ok(ApiResponse.success(
-        service.getRegistrationsForEvent(eventId).map { RegistrationResponse(it.id, it.event?.id ?: "", it.userId, it.ticketCode, it.status.name, it.registeredAt.toString()) }))
+    fun getRegistrations(auth: Authentication, @PathVariable eventId: String) = ResponseEntity.ok(ApiResponse.success(
+        service.getRegistrationsForEvent(eventId, auth.name).map { RegistrationResponse(it.id, it.event?.id ?: "", it.userId, it.ticketCode, it.status.name, it.registeredAt.toString()) }))
 }

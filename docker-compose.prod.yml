@@ -4,13 +4,23 @@ services:
     environment:
       POSTGRES_DB: pcea
       POSTGRES_USER: pcea
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env.prod}
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pcea -d pcea"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
     restart: always
 
   redis:
     image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
     restart: always
 
   backend:
@@ -20,24 +30,44 @@ services:
       SPRING_DATASOURCE_USERNAME: pcea
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
       SPRING_REDIS_HOST: redis
-      JWT_SECRET: ${JWT_SECRET}
-      MPESA_CONSUMER_KEY: ${MPESA_CONSUMER_KEY}
-      MPESA_CONSUMER_SECRET: ${MPESA_CONSUMER_SECRET}
-      MPESA_PASSKEY: ${MPESA_PASSKEY}
-      MPESA_SHORTCODE: ${MPESA_SHORTCODE}
-      MPESA_CALLBACK_URL: ${MPESA_CALLBACK_URL}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env.prod}
+      # M-Pesa remains OPTIONAL/unwired: leave unset until real credentials exist.
+      MPESA_CONSUMER_KEY: ${MPESA_CONSUMER_KEY:-}
+      MPESA_CONSUMER_SECRET: ${MPESA_CONSUMER_SECRET:-}
+      MPESA_PASSKEY: ${MPESA_PASSKEY:-}
+      MPESA_SHORTCODE: ${MPESA_SHORTCODE:-}
+      MPESA_CALLBACK_URL: ${MPESA_CALLBACK_URL:-}
+      # Cross-origin API use only; same-origin deployments can leave it unset.
+      APP_CORS_ALLOWED_ORIGINS: ${APP_CORS_ALLOWED_ORIGINS:-}
     depends_on:
-      - db
-      - redis
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8080/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
     restart: always
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        # Inlined into the browser bundle at build time (see frontend/Dockerfile).
+        # Must be the PUBLIC origin users hit — nginx serves both app and /api.
+        NEXT_PUBLIC_API_URL: https://pcea-connect.com
     environment:
-      # The frontend appends /api/... to this base itself (see src/lib/api.ts callers);
-      # nginx routes /api to the backend, everything else to this container.
-      # DO NOT add an /api suffix here — it would produce /api/api/... requests.
+      # Runtime copy kept for the SSR process; the browser bundle uses the build arg.
       NEXT_PUBLIC_API_URL: https://pcea-connect.com
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:3000/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
     restart: always
 
   nginx:
@@ -50,8 +80,15 @@ services:
       - ./certbot/www:/var/www/certbot
       - ./certbot/conf:/etc/letsencrypt
     depends_on:
-      - backend
-      - frontend
+      backend:
+        condition: service_started
+      frontend:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:80/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
     restart: always
 
 volumes:

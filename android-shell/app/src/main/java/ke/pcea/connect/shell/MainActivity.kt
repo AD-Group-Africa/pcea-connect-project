@@ -17,9 +17,9 @@ import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 
 /**
- * PCEA Connect Android demo shell.
+ * PCEA Church App Android demo shell.
  *
- * A deliberately small, secure WebView wrapper around the existing PCEA Connect
+ * A deliberately small, secure WebView wrapper around the existing PCEA Church App
  * web application. The web app is the product; this shell adds:
  *  - Android back-button navigation inside the web app
  *  - allow-listed navigation (only the demo host renders in-app; everything
@@ -113,7 +113,7 @@ class MainActivity : AppCompatActivity() {
             setPadding(pad, pad, pad, pad)
         }
         val title = TextView(this).apply {
-            text = "Cannot reach PCEA Connect"
+            text = "Cannot reach PCEA Church App"
             setTextColor(0xFFFFFFFF.toInt())
             textSize = 18f
             gravity = android.view.Gravity.CENTER
