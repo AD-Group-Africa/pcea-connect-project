@@ -26,7 +26,7 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     // The pre-rebrand dashboard URLs are kept working for existing links and
-    // bookmarks; the archived implementations live in /archive/legacy-dashboard.
+    // bookmarks. The old pages themselves were removed; git history keeps them.
     return [
       { source: "/dashboard", destination: "/", permanent: false },
       { source: "/livestream", destination: "/live", permanent: false },

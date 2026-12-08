@@ -502,6 +502,10 @@ The header in the app still shows the official PCEA crest, as before.
 | Every page, 3 roles, 4 screen sizes, light and dark (384 views) | 0 problems |
 | Frontend type check, lint, production build | Pass |
 
+## 36. Old archived pages removed
+
+The `archive/legacy-dashboard` folder held six pages from the old dark design (the old landing page, giving, ministries, profile and works). Nothing in the app used them, and because they sat outside the `frontend` folder, code editors such as VS Code showed them full of errors (their imports could not be found). The folder is removed; git history still has every file. The old addresses (`/dashboard`, `/livestream`, `/locator`, `/membership-card`, `/sermons`) still redirect to the new pages.
+
 ---
 
 ## Verification (Phase 1)
