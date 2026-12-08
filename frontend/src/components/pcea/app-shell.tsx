@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { PceaCrest } from "@/components/brand/pcea-crest";
 import { MoreMenu } from "@/components/pcea/more-menu";
+import { InstallPrompt } from "@/components/pwa/install-prompt";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { ROLES } from "@/lib/pcea/data";
 import { DEMO_MODE } from "@/lib/pcea/demo-mode";
@@ -466,6 +467,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           })}
         </ul>
       </nav>
+
+      <InstallPrompt />
     </div>
   );
 }

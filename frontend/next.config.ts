@@ -12,6 +12,18 @@ const nextConfig: NextConfig = {
   ],
   // Hide the floating Next.js dev-tools badge in all environments.
   devIndicators: false,
+  async headers() {
+    // Phones must always check for a newer service worker, never use a cached copy.
+    return [
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Service-Worker-Allowed", value: "/" },
+        ],
+      },
+    ];
+  },
   async redirects() {
     // The pre-rebrand dashboard URLs are kept working for existing links and
     // bookmarks; the archived implementations live in /archive/legacy-dashboard.

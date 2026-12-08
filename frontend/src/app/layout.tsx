@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Source_Serif_4 } from "next/font/google";
 import { ThemeProvider, ThemedToaster } from "@/components/theme/theme-provider";
 import { PceaSessionProvider } from "@/lib/pcea/session";
+import { ServiceWorkerRegistration } from "@/components/pwa/service-worker";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -17,14 +18,18 @@ const serif = Source_Serif_4({
   display: "swap",
 });
 
+const DESCRIPTION =
+  "The digital home of the Presbyterian Church of East Africa: find a church, join worship, give, belong to a fellowship and carry your membership with you.";
+
 export const metadata: Metadata = {
+  // Absolute base for link previews (WhatsApp, Facebook). Set NEXT_PUBLIC_SITE_URL per server.
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://pcea-connect.com"),
   title: {
     default: "PCEA - Presbyterian Church of East Africa",
     template: "%s · PCEA",
   },
-  description:
-    "The digital home of the Presbyterian Church of East Africa: find a church, join worship, give, belong to a fellowship and carry your membership with you.",
-  applicationName: "PCEA",
+  description: DESCRIPTION,
+  applicationName: "PCEA Connect",
   keywords: [
     "PCEA",
     "Presbyterian Church of East Africa",
@@ -35,14 +40,27 @@ export const metadata: Metadata = {
     "Women's Guild",
   ],
   manifest: "/manifest.webmanifest",
+  // The browser-tab icon comes from src/app/favicon.ico and src/app/icon.png.
   icons: {
-    icon: [{ url: "/pcea-crest.svg", type: "image/svg+xml" }],
-    apple: [{ url: "/pcea-crest.svg" }],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
   },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "PCEA",
+    title: "PCEA Connect",
+  },
+  openGraph: {
+    type: "website",
+    siteName: "PCEA Connect",
+    title: "PCEA Connect",
+    description: DESCRIPTION,
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "PCEA Connect" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "PCEA Connect",
+    description: DESCRIPTION,
+    images: ["/og-image.png"],
   },
 };
 
@@ -66,6 +84,7 @@ export default function RootLayout({
         <ThemeProvider>
           <PceaSessionProvider>{children}</PceaSessionProvider>
           <ThemedToaster />
+          <ServiceWorkerRegistration />
         </ThemeProvider>
       </body>
     </html>

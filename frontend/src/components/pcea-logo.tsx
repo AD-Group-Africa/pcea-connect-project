@@ -2,9 +2,9 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 /**
- * The PCEA Church App mark - the official symbol-only logo (church arch,
- * cross, congregation, outreach waves) served from /public and reused at
- * app-icon, navigation, splash, login and header sizes.
+ * The PCEA Connect app mark - the "Word and Flame" symbol (the burning bush
+ * rising from the open Bible, with the cross at its heart) on navy, served from
+ * /public and reused at app-icon, splash, error and loading-screen sizes.
  */
 export function PceaLogoMark({
   size = 28,

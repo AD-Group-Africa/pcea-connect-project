@@ -1,17 +1,24 @@
 {
-  "name": "PCEA - Presbyterian Church of East Africa",
-  "short_name": "PCEA",
+  "id": "/",
+  "name": "PCEA Connect",
+  "short_name": "PCEA Connect",
   "description": "Find a church, join worship, give and belong - the digital home of the Presbyterian Church of East Africa.",
+  "lang": "en",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#FBF8F1",
-  "theme_color": "#1B2E8C",
+  "background_color": "#01113F",
+  "theme_color": "#FBF8F1",
+  "categories": ["lifestyle", "social"],
   "icons": [
-    {
-      "src": "/pcea-crest.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
+    { "src": "/pcea-app-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/pcea-app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/pcea-app-icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/pcea-app-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Live services", "short_name": "Live", "url": "/live", "icons": [{ "src": "/pcea-app-icon-192.png", "sizes": "192x192" }] },
+    { "name": "Find a church", "short_name": "Explore", "url": "/explore", "icons": [{ "src": "/pcea-app-icon-192.png", "sizes": "192x192" }] },
+    { "name": "Give", "short_name": "Give", "url": "/giving", "icons": [{ "src": "/pcea-app-icon-192.png", "sizes": "192x192" }] }
   ]
 }

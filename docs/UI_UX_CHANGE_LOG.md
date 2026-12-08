@@ -478,6 +478,30 @@ Left alone on purpose: four comment lines inside database migrations V046, V047,
 | Frontend type check, lint, production build | Pass |
 | Browser tests | 3 of 3 pass |
 
+## 35. Installable app (PWA) with the new logo
+
+Harrison chose logo design 1, **Word and Flame**: the burning bush rising from the open Bible, with the cross at its heart, on navy. It was made in Canva and downloaded at 2048 x 2048, and every icon below is cut from that file.
+
+**Before:** the app had a manifest file but it pointed only at the crest SVG, so many Android phones would not offer "Install". There was no service worker, so with no signal the browser showed its own error page. Link previews (WhatsApp, Facebook) had no picture.
+
+**After:**
+
+1. **Icons.** The browser tab icon (16, 32, 48px), the iPhone home-screen icon (180px), the Android icons (192 and 512px) and Android's "maskable" versions, which leave room for phones that cut icons into circles. The loading, error and "page not found" screens use the same mark.
+2. **Manifest.** Named "PCEA Connect", opens full screen without the browser bar, navy launch screen, and long-press shortcuts to Live, Explore and Give.
+3. **Service worker** (`public/sw.js`). Pages already opened still open with no connection; any other page shows a branded "You are offline" page with a Try again button, which reloads by itself when the connection returns. It never stores member data: API responses, other sites and anything that is not a plain page load are always fetched fresh. It runs in production builds only.
+4. **Install card.** On phones that support it (Android Chrome, Edge), a small card offers "Install PCEA Connect". On iPhone it explains Share, then Add to Home Screen. It never shows inside the installed app, and "Not now" hides it for 30 days.
+5. **Link previews.** Sharing a PCEA Connect link on WhatsApp or Facebook shows the logo (1200 x 630). The site address for previews is set with `NEXT_PUBLIC_SITE_URL` (defaults to `https://pcea-connect.com`).
+
+The header in the app still shows the official PCEA crest, as before.
+
+| Check | Result |
+|---|---|
+| Chrome's own installability check | No errors |
+| New browser tests (`e2e/pwa.spec.ts`): manifest and icons, offline behaviour, install card | 3 of 3 pass |
+| All browser tests | 6 of 6 pass |
+| Every page, 3 roles, 4 screen sizes, light and dark (384 views) | 0 problems |
+| Frontend type check, lint, production build | Pass |
+
 ---
 
 ## Verification (Phase 1)

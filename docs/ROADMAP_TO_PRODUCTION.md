@@ -83,6 +83,7 @@ Progress: Phase 3 done. Backend 72 of 72 with no internet access, plus the Postg
 | 4.2 | Hide "Prepared" sign-in buttons (Google, phone OTP) in production until their keys are configured | 0.25 | |
 | 4.3 | SMS notifications through Africa's Talking (code exists): end to end test in sandbox | 0.5 | Africa's Talking sandbox key |
 | 4.4 | Two-factor sign-in (optional for launch) | 2 | |
+| 4.5 ✓ | Installable app (PWA): the chosen "Word and Flame" logo as the app icon, offline page, install card. Change log section 35. | 0.5 | |
 
 ## Phase 5: Production hardening (2 to 3 days)
 

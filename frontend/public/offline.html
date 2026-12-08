@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FBF8F1">
+<title>You are offline - PCEA Connect</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100dvh; display: flex; align-items: center; justify-content: center;
+    padding: 24px; background: #FBF8F1; color: #011958;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { width: 100%; max-width: 380px; text-align: center; }
+  .logo { background: #01113F; border-radius: 24px; padding: 28px 24px 22px; margin-bottom: 28px; }
+  .logo img { width: 170px; height: auto; display: block; margin: 0 auto; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-size: 1.75rem; margin: 0 0 10px; }
+  p { color: #4A5568; line-height: 1.6; margin: 0 0 24px; font-size: 0.95rem; }
+  button {
+    font: inherit; font-weight: 600; font-size: 0.95rem; color: #fff; background: #045DCA;
+    border: 0; border-radius: 10px; padding: 12px 28px; cursor: pointer;
+  }
+  button:hover { background: #034AA3; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #0B1220; color: #F4F1EA; }
+    p { color: #A9B3C4; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="logo"><img src="/pcea-logo-full.png" alt="PCEA Connect"></div>
+  <h1>You are offline</h1>
+  <p>This page needs an internet connection. Pages you have opened before still work. Check your data or Wi-Fi, then try again.</p>
+  <button type="button" onclick="location.reload()">Try again</button>
+</main>
+<script>window.addEventListener("online", function () { location.reload(); });</script>
+</body>
+</html>
