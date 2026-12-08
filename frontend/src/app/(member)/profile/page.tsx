@@ -19,7 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { PceaCrest } from "@/components/brand/pcea-crest";
+import { PceaMark } from "@/components/brand/pcea-mark";
 import { DemoTag, Pill } from "@/components/pcea/kit";
 import api, { apiErrorMessage } from "@/lib/api";
 import { ROLES, formatDate, formatKes } from "@/lib/pcea/data";
@@ -336,7 +336,7 @@ export default function ProfilePage() {
         {tab === "membership" ? (
           <div role="tabpanel" id="panel-membership" aria-labelledby="tab-membership" className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
             <section className="relative overflow-hidden rounded-2xl border border-border bg-card p-6">
-              <PceaCrest className="pointer-events-none absolute -right-4 -top-4 h-36 w-auto opacity-[0.07]" />
+              <PceaMark variant="symbol" className="pointer-events-none absolute -right-4 -top-2 h-32 w-auto opacity-[0.07]" />
               <p className="eyebrow mb-2">Membership record</p>
               <h2 className="font-display text-xl font-semibold text-foreground">{homeChurch.name}</h2>
               <p className="text-sm text-muted-foreground">

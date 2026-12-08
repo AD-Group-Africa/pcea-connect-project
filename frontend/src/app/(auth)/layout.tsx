@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PceaCrest } from "@/components/brand/pcea-crest";
+import { PceaMark } from "@/components/brand/pcea-mark";
 
 const POINTS = [
   "One account for worship, giving, fellowship and your membership card.",
@@ -13,9 +13,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       {/* Brand panel */}
       {/* Stays the height of the window while the form scrolls, so the quote never drifts away from the logo. */}
       <aside className="royal-panel relative hidden flex-col justify-between overflow-hidden p-10 lg:sticky lg:top-0 lg:flex lg:h-dvh xl:p-14">
-        <PceaCrest className="pointer-events-none absolute -bottom-16 -right-16 h-[26rem] w-auto opacity-[0.13]" />
+        <PceaMark variant="symbol" className="pointer-events-none absolute -bottom-12 -right-16 h-[22rem] w-auto opacity-[0.13]" />
         <Link href="/" className="relative flex items-center gap-3">
-          <PceaCrest className="h-11 w-auto" />
+          <PceaMark variant="symbol" className="h-12 w-auto" priority />
           <span className="flex flex-col leading-none">
             <span className="font-display text-xl font-semibold text-white">PCEA</span>
             <span className="mt-1 text-[0.55rem] font-semibold uppercase tracking-[0.18em] text-white/60">
@@ -53,7 +53,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="flex flex-1 items-start justify-center px-5 py-6 sm:px-8 sm:py-12 lg:items-center lg:py-6 [@media(min-height:820px)]:lg:py-10">
           <div className="w-full max-w-md">
             <div className="mb-6 flex items-center gap-3 lg:hidden">
-              <PceaCrest className="h-10 w-auto" />
+              <PceaMark className="h-10 w-auto" priority />
               <div>
                 <p className="font-display text-lg font-semibold leading-none text-foreground">PCEA</p>
                 <p className="mt-1 text-[0.55rem] uppercase tracking-[0.16em] text-muted-foreground">

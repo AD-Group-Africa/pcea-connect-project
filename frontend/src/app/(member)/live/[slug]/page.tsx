@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { notFound, useParams } from "next/navigation";
 import { ArrowLeft, BookOpen, Clock, Play, User } from "lucide-react";
-import { PceaCrest } from "@/components/brand/pcea-crest";
+import { PceaMark } from "@/components/brand/pcea-mark";
 import { DemoTag, IntegrationState, Pill } from "@/components/pcea/kit";
 import { formatDate } from "@/lib/pcea/data";
 import { toEmbedUrl, useServices } from "@/lib/pcea/directory";
@@ -55,7 +55,7 @@ export default function SermonPage() {
             className="relative flex aspect-video w-full flex-col items-center justify-center overflow-hidden rounded-2xl px-6 text-center"
             style={{ background: `linear-gradient(145deg, ${sermon.accent} 0%, #0B1733 100%)` }}
           >
-            <PceaCrest className="absolute right-4 top-4 h-20 w-auto opacity-20" />
+            <PceaMark variant="symbol" className="absolute right-4 top-4 h-16 w-auto opacity-20" />
             <span className="inline-flex size-14 items-center justify-center rounded-full bg-white/95 text-royal">
               <Play className="ml-1 size-6" fill="currentColor" aria-hidden="true" />
             </span>

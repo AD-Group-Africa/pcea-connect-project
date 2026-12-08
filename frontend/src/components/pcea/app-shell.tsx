@@ -17,7 +17,7 @@ import {
   RotateCcw,
   ShieldCheck,
 } from "lucide-react";
-import { PceaCrest } from "@/components/brand/pcea-crest";
+import { PceaMark } from "@/components/brand/pcea-mark";
 import { MoreMenu } from "@/components/pcea/more-menu";
 import { InstallPrompt } from "@/components/pwa/install-prompt";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
@@ -264,7 +264,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               aria-label="PCEA home"
               className="flex shrink-0 items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
             >
-              <PceaCrest className="h-10 w-auto" />
+              <PceaMark className="h-10 w-auto" priority />
               <span className="flex flex-col leading-none">
                 <span className="font-display text-[1.3rem] font-semibold tracking-tight text-foreground">
                   PCEA
@@ -387,7 +387,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
             <div className="max-w-xs">
               <div className="flex items-center gap-2.5">
-                <PceaCrest className="h-9 w-auto" />
+                <PceaMark className="h-9 w-auto" />
                 <div>
                   <p className="font-display text-lg font-semibold text-foreground">PCEA</p>
                   <p className="text-[0.65rem] uppercase tracking-[0.16em] text-muted-foreground">

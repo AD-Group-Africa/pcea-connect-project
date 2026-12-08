@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, CalendarClock, Play, Radio, Video } from "lucide-react";
 import { toast } from "sonner";
-import { PceaCrest } from "@/components/brand/pcea-crest";
+import { PceaMark } from "@/components/brand/pcea-mark";
 import { DemoTag, IntegrationState, Pill, SectionHeading } from "@/components/pcea/kit";
 import { formatDate } from "@/lib/pcea/data";
 import { to12h, toEmbedUrl, useServices } from "@/lib/pcea/directory";
@@ -108,7 +108,7 @@ export default function LivePage() {
                         "radial-gradient(90% 120% at 50% 0%, #243BA0 0%, #14236E 45%, #0B1733 100%)",
                     }}
                   >
-                    <PceaCrest className="absolute right-4 top-4 h-20 w-auto opacity-20" />
+                    <PceaMark variant="symbol" className="absolute right-4 top-4 h-16 w-auto opacity-20" />
                     {realData ? (
                       liveNow ? (
                         <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-white">

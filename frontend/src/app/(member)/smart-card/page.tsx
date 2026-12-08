@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import QRCode from "qrcode";
 import { toast } from "sonner";
-import { PceaCrest } from "@/components/brand/pcea-crest";
+import { PceaMark } from "@/components/brand/pcea-mark";
 import { DemoTag, IntegrationState, Pill } from "@/components/pcea/kit";
 import { usePceaSession } from "@/lib/pcea/session";
 import { useHomeChurch } from "@/lib/pcea/directory";
@@ -127,12 +127,12 @@ export default function SmartCardPage() {
                 }}
               >
                 <div className="absolute inset-0 opacity-[0.16] paper-texture" aria-hidden="true" />
-                <PceaCrest className="pointer-events-none absolute -bottom-28 -left-20 h-44 w-auto opacity-[0.07]" />
+                <PceaMark variant="symbol" className="pointer-events-none absolute -bottom-24 -left-20 h-40 w-auto opacity-[0.07]" />
 
                 <div className="relative flex h-full flex-col justify-between">
                   <div className="flex items-start justify-between">
                     <div className="flex items-center gap-2.5">
-                      <PceaCrest className="h-10 w-auto" />
+                      <PceaMark variant="symbol" className="h-10 w-auto" />
                       <div>
                         <p className="font-display text-lg font-semibold leading-none">PCEA</p>
                         <p className="mt-1 text-[0.5rem] font-semibold uppercase tracking-[0.18em] text-white/60">

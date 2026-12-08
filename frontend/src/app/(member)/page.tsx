@@ -12,7 +12,7 @@ import {
   Radio,
   Users,
 } from "lucide-react";
-import { PceaCrest } from "@/components/brand/pcea-crest";
+import { PceaMark } from "@/components/brand/pcea-mark";
 import { DemoTag, Pill, SectionHeading } from "@/components/pcea/kit";
 import { churchHref, useHomeChurch } from "@/lib/pcea/directory";
 import { usePceaSession } from "@/lib/pcea/session";
@@ -197,7 +197,7 @@ export default function HomePage() {
       {/* ── Next service + home church ───────────────────────────── */}
       <div className="mt-7 grid gap-4 lg:grid-cols-[1.55fr_1fr]">
         <section className="royal-panel relative overflow-hidden rounded-2xl p-6 sm:p-8">
-          <PceaCrest className="pointer-events-none absolute -right-8 -top-6 h-[15rem] w-auto opacity-[0.13]" />
+          <PceaMark variant="symbol" className="pointer-events-none absolute -right-8 -top-4 h-[13rem] w-auto opacity-[0.13]" />
           <div className="relative">
             <div className="flex items-center gap-2">
               <span className="live-dot size-2 rounded-full bg-[#FF5A4E]" aria-hidden="true" />
@@ -477,7 +477,7 @@ export default function HomePage() {
               background: `linear-gradient(150deg, ${featured.accent} 0%, #0B1733 100%)`,
             }}
           >
-            <PceaCrest className="absolute right-4 top-3 h-24 w-auto opacity-20" />
+            <PceaMark variant="symbol" className="absolute right-4 top-3 h-20 w-auto opacity-20" />
             <span className="inline-flex size-12 items-center justify-center rounded-full bg-white/95 text-royal shadow-lg transition-transform group-hover:scale-105">
               <Play className="ml-0.5 size-5" fill="currentColor" aria-hidden="true" />
             </span>

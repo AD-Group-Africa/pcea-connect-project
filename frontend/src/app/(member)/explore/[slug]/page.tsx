@@ -16,7 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { PceaCrest } from "@/components/brand/pcea-crest";
+import { PceaMark } from "@/components/brand/pcea-mark";
 import { DemoTag, Pill, SectionHeading } from "@/components/pcea/kit";
 import api, { apiErrorMessage } from "@/lib/api";
 import { EVENTS, MINISTRIES, formatDate } from "@/lib/pcea/data";
@@ -120,7 +120,7 @@ export default function ChurchProfilePage() {
           className="relative overflow-hidden"
           style={{ background: `linear-gradient(135deg, ${church.accent} 0%, #0B1733 78%)` }}
         >
-          <PceaCrest className="pointer-events-none absolute -right-6 top-2 h-56 w-auto opacity-[0.16]" />
+          <PceaMark variant="symbol" className="pointer-events-none absolute -right-6 top-3 h-48 w-auto opacity-[0.16]" />
           <div className="pcea-container relative py-7 sm:py-9">
             <Link
               href="/explore"

@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, Briefcase, CheckCircle2, FileText, Lock, Sparkles, UserRound } from "lucide-react";
-import { PceaCrest } from "@/components/brand/pcea-crest";
+import { PceaMark } from "@/components/brand/pcea-mark";
 import { DemoTag, IntegrationState, Pill, SectionHeading } from "@/components/pcea/kit";
 import { WORKS_PREVIEW } from "@/lib/pcea/data";
 
@@ -18,7 +18,7 @@ export default function WorksPage() {
   return (
     <>
       <div className="royal-panel relative overflow-hidden">
-        <PceaCrest className="pointer-events-none absolute -right-10 -top-8 h-[20rem] w-auto opacity-[0.1]" />
+        <PceaMark variant="symbol" className="pointer-events-none absolute -right-10 -top-6 h-[18rem] w-auto opacity-[0.1]" />
         <div className="pcea-container relative py-10 sm:py-14">
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full border border-[#E8B71B]/40 bg-[#E8B71B]/10 px-3 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-[#F3D682]">

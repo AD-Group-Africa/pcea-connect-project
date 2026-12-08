@@ -506,6 +506,23 @@ The header in the app still shows the official PCEA crest, as before.
 
 The `archive/legacy-dashboard` folder held six pages from the old dark design (the old landing page, giving, ministries, profile and works). Nothing in the app used them, and because they sat outside the `frontend` folder, code editors such as VS Code showed them full of errors (their imports could not be found). The folder is removed; git history still has every file. The old addresses (`/dashboard`, `/livestream`, `/locator`, `/membership-card`, `/sermons`) still redirect to the new pages.
 
+## 37. The new logo throughout the app
+
+**Before:** the installed app icon used the new Word and Flame logo (section 35), but inside the app the old drawn crest was still in the top bar, the footer, the sign-in pages, the membership card and the faint watermarks on banners.
+
+**After:** one logo everywhere, through one component, `PceaMark` (`frontend/src/components/brand/pcea-mark.tsx`):
+
+- **On light backgrounds** (top bar, footer, sign-in page on phones): the logo on its navy rounded square, the same as the installed app icon. On ivory the logo's white Bible and cross would disappear without the navy behind them.
+- **On navy backgrounds** (sign-in side panel, membership card, home, Live, church and Works banners, and their watermarks): the logo on a transparent background (`public/pcea-mark.png`), cut from the full-size Canva file.
+
+The old crest drawing (`pcea-crest.tsx`, `pcea-crest.svg`) and the one-off script that turned it into a picture are removed; git history keeps them.
+
+| Check | Result |
+|---|---|
+| Every page, 3 roles, 4 screen sizes, light and dark (384 views) | 0 problems |
+| Browser tests | 6 of 6 pass |
+| Frontend type check, lint, production build | Pass |
+
 ---
 
 ## Verification (Phase 1)
