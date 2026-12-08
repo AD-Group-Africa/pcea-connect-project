@@ -65,7 +65,7 @@ export default function SundaySchoolChildPage() {
   return (
     <PageTransition>
       <div className="space-y-6 text-foreground">
-        {/* Child header — light orange, warm, friendly */}
+        {/* Child header - light orange, warm, friendly */}
         <div className="rounded-lg p-6" style={{ background: `linear-gradient(135deg, ${theme.accent}, ${theme.accentLight})` }}>
           <div className="flex items-center gap-3">
             <Sun className="h-8 w-8 text-white" />

@@ -85,7 +85,7 @@ export default function AttendancePage() {
                     <TableCell className="text-foreground">{new Date(r.date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</TableCell>
                     <TableCell className="text-foreground capitalize">{r.type.replace("_"," ").toLowerCase()}</TableCell>
                     <TableCell><Badge variant={r.status==="PRESENT"?"default":"secondary"}>{r.status.replace(/_/g, " ").toLowerCase()}</Badge></TableCell>
-                    <TableCell className="text-foreground/80">{r.checkInTime ? new Date(r.checkInTime).toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit" }) : "—"}</TableCell>
+                    <TableCell className="text-foreground/80">{r.checkInTime ? new Date(r.checkInTime).toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit" }) : "-"}</TableCell>
                     <TableCell>
                       <div className="flex gap-2">
                         {!r.checkInTime && <Button size="sm" variant="outline" className="text-[hsl(var(--success))] border-[hsl(var(--success))]/60" onClick={() => handleCheckIn(r.id)}><UserCheck className="h-4 w-4" /> Check In</Button>}

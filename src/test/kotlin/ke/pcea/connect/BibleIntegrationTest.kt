@@ -5,7 +5,7 @@ import org.springframework.http.HttpStatus
 
 /**
  * Bible integration: translations + chapter endpoints.
- * Exercises the contract the reader depends on — version list, chapter text,
+ * Exercises the contract the reader depends on - version list, chapter text,
  * book-id resolution from the seeded catalogue, and safe failures for
  * unsupported translations / bad books / out-of-range chapters.
  *

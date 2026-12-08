@@ -30,7 +30,7 @@ class ChurchLocatorController(private val service: ChurchLocatorService) {
 
     /**
      * Adding a location is an administrative action. This endpoint was previously
-     * permitAll() (the whole locator request path was public) — anyone could create
+     * permitAll() (the whole locator request path was public) - anyone could create
      * arbitrary church entries. The public directory only needs read access.
      */
     @PostMapping

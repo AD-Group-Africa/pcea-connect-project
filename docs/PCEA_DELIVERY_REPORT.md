@@ -1,8 +1,8 @@
-# PCEA — Delivery Report
+# PCEA - Delivery Report
 
 **Date:** 4 November 2026
 **Scope:** PCEA rebranding, consolidation and demonstration build
-**Status:** Delivered — working demonstration, one canonical project
+**Status:** Delivered - working demonstration, one canonical project
 
 ---
 
@@ -14,10 +14,10 @@
 
 | Criterion | `Desktop\pcea-connect-git` | `Desktop\Flagship Projects\pcea-connect` |
 | --- | --- | --- |
-| Git repository | Yes — branch `release`, HEAD `1a0b7c6`, remote `AD-Group-Africa/pcea-connect-project` | **No** |
+| Git repository | Yes - branch `release`, HEAD `1a0b7c6`, remote `AD-Group-Africa/pcea-connect-project` | **No** |
 | Source files | Full monorepo (Kotlin/Spring backend, Next.js frontend, Android shell, nginx, docs) | **2 files** (Gradle wrapper JAR + `.freebuff/project-id`) |
 | Features | 22 backend domain modules, 40+ frontend routes, migrations to `V051` | None |
-| Uncommitted work | 136 entries (98 modified, 30+ untracked) — preserved | None |
+| Uncommitted work | 136 entries (98 modified, 30+ untracked) - preserved | None |
 | Buildable | Yes | No |
 
 The Flagship folder is an abandoned Gradle-wrapper stub, not a project. Nothing was copied from it because it contains no work. It was **not deleted**, and no backup was required since nothing was removed.
@@ -30,7 +30,7 @@ The Flagship folder is an abandoned Gradle-wrapper stub, not a project. Nothing 
 
 - The existing backend, schema, migrations, dependencies and API endpoints were **not changed**.
 - Existing uncommitted work was left in place. Nothing was staged, committed or pushed.
-- Four legacy dashboard route folders that collided with the new member routes (`giving`, `profile`, `ministries`, `works`) and the old marketing `app/page.tsx` were **moved — not deleted —** to `archive/legacy-dashboard/`, where the original implementations remain recoverable.
+- Four legacy dashboard route folders that collided with the new member routes (`giving`, `profile`, `ministries`, `works`) and the old marketing `app/page.tsx` were **moved - not deleted -** to `archive/legacy-dashboard/`, where the original implementations remain recoverable.
 - Legacy URLs that changed are redirected in `frontend/next.config.ts` (`/dashboard`, `/livestream`, `/locator`, `/membership-card`, `/sermons`).
 - No environment file, database, asset or migration was removed or replaced.
 
@@ -96,18 +96,18 @@ Eight roles with scope: Visitor, Member, Elder, Deacon, Minister, Church Adminis
 
 | Check | Result |
 | --- | --- |
-| `npm run build` (production) | **Passed** — compiled and type-checked; 53 routes emitted; `.next/BUILD_ID` written |
+| `npm run build` (production) | **Passed** - compiled and type-checked; 53 routes emitted; `.next/BUILD_ID` written |
 | `npx tsc --noEmit` | **Passed**, no errors |
 | Route sweep (24 URLs incl. redirects) | **All HTTP 200** |
 | Public ngrok URL returns app | **200** |
 | Browser console on key routes | No errors; only HMR/React DevTools notices |
 | Horizontal overflow | None at 1440px and 634px |
 | Mobile layout (390px) | Header, tab bar, cards, card flip verified |
-| Giving submit | Passed — creates pending reference, "Awaiting confirmation" |
-| Membership request | Passed — validation, success state, button state persists |
-| Ikobi pledge | Passed — quantity validation, session pledge list |
-| Smart card QR + flip | Passed — QR renders, verification face flips |
-| Role switching | Passed — Finance Officer + Ministry Leader change UI |
+| Giving submit | Passed - creates pending reference, "Awaiting confirmation" |
+| Membership request | Passed - validation, success state, button state persists |
+| Ikobi pledge | Passed - quantity validation, session pledge list |
+| Smart card QR + flip | Passed - QR renders, verification face flips |
+| Role switching | Passed - Finance Officer + Ministry Leader change UI |
 | Responsive screenshots | `frontend/screenshots/delivery/` (1440px and 390px) |
 
 ---
@@ -126,7 +126,7 @@ npm run build && npm start
 **Local URL:** http://localhost:3000
 **Public demonstration URL:** https://astylar-kory-uncontrived.ngrok-free.dev
 **Tunnel:** `ngrok http 3000` (binary at `%LOCALAPPDATA%\ngrok\ngrok.exe`, existing authtoken)
-**Intended backend port:** 8080 (Spring Boot) — not running for this demonstration.
+**Intended backend port:** 8080 (Spring Boot) - not running for this demonstration.
 
 The tunnel exposes port 3000 only. No database, admin console or backend port is public. Client bundles contain no secrets: only `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_STREAM_URL`, `NEXT_PUBLIC_STREAM_PROVIDER`.
 
@@ -141,7 +141,7 @@ The tunnel exposes port 3000 only. No database, admin console or backend port is
 5. **Google and phone OTP** are visually "Prepared", not functional.
 6. **NFC** not implemented; identifier field reserved.
 7. **Legacy authenticated modules** (Bible, catechism, communion, Sunday School, analytics, attendance, members, settings) remain in the codebase and reachable by URL but are outside the new navigation and still use the previous dark styling.
-8. **Ngrok free URL is ephemeral** — it changes if the tunnel restarts.
+8. **Ngrok free URL is ephemeral** - it changes if the tunnel restarts.
 9. **Crest is a vector reconstruction**, not the Church's master artwork file.
 10. **Backend tests not run** (no database/daemon); backend code was not modified.
 11. **No commits or pushes** were made, per change control.

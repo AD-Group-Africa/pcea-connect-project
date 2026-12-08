@@ -27,7 +27,7 @@ import {
 
 /**
  * Role-scoped workspace. Each role sees a different summary of its
- * responsibilities — presentation only in the demonstration session, but the
+ * responsibilities - presentation only in the demonstration session, but the
  * shape matches how production permissions will scope the home screen.
  */
 const ROLE_WORKSPACE: Record<

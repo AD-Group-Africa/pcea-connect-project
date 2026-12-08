@@ -53,7 +53,7 @@ function RoleSwitcher() {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-haspopup="true"
-        aria-label={`Change demonstration role — currently ${current.label}`}
+        aria-label={`Change demonstration role - currently ${current.label}`}
         disabled={authenticated}
         className={cn(
           "flex items-center gap-2 rounded-full border border-border bg-card py-1 pl-1 pr-3 text-left transition-colors",
@@ -63,7 +63,7 @@ function RoleSwitcher() {
         title={
           authenticated
             ? "Roles are issued by the server session"
-            : "Demonstration role switcher — presentation only"
+            : "Demonstration role switcher - presentation only"
         }
       >
         <span className="flex size-7 items-center justify-center rounded-full bg-navy text-white">
@@ -436,7 +436,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </footer>
 
-      {/* Mobile tab bar — the same five destinations as desktop */}
+      {/* Mobile tab bar - the same five destinations as desktop */}
       <nav
         aria-label="Main"
         className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"

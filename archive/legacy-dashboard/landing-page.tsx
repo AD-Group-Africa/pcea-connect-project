@@ -18,7 +18,7 @@ export default function LandingPage() {
         </h1>
         <p className="text-xl text-[#94a3b8] mb-1">The Digital Church</p>
         <p className="text-base text-[#64748b] max-w-lg mb-8 leading-relaxed">
-          Worship, community, ministries, giving and church life &mdash; connected in one secure platform.
+          Worship, community, ministries, giving and church life - connected in one secure platform.
         </p>
 
         <div className="flex gap-3 flex-wrap justify-center">
@@ -39,7 +39,7 @@ export default function LandingPage() {
         </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           <Feature icon={Church} title="Worship" desc="Today's service, preacher, scripture, bulletin and live stream in one place." />
-          <Feature icon={Users} title="Ministries" desc="PCMF, YPCMF, Guild, Youth, Choir, Mission and more &mdash; each with its own experience." />
+          <Feature icon={Users} title="Ministries" desc="PCMF, YPCMF, Guild, Youth, Choir, Mission and more - each with its own experience." />
           <Feature icon={GraduationCap} title="Sunday School" desc="Child, parent and teacher journeys with privacy-first, server-side access control." />
           <Feature icon={BookOpen} title="Catechism" desc="Structured courses, modules, lessons and progress tracking for learners." />
           <Feature icon={Heart} title="Giving" desc="Secure M-Pesa tithes and offerings with transparent records and receipts." />
@@ -58,7 +58,7 @@ export default function LandingPage() {
           <div>
             <Bell className="h-8 w-8 text-accent mb-3" />
             <h3 className="text-lg font-bold mb-1">Notifications</h3>
-            <p className="text-sm text-gray-400 leading-relaxed">Receive updates about services, events, ministry activities and announcements &mdash; in one inbox, not scattered across channels.</p>
+            <p className="text-sm text-gray-400 leading-relaxed">Receive updates about services, events, ministry activities and announcements - in one inbox, not scattered across channels.</p>
           </div>
         </div>
       </section>
@@ -68,7 +68,7 @@ export default function LandingPage() {
         <div className="text-center mb-8">
           <Shield className="mx-auto mb-3 h-12 w-12 text-blue-400" aria-hidden="true" />
           <h2 className="text-2xl font-bold mb-2">Security &amp; Privacy by Design</h2>
-          <p className="text-gray-400 text-sm max-w-xl mx-auto">PCEA Church App is designed to support applicable data-protection requirements and privacy-by-design practices. Child data is treated with special care &mdash; children have no login credentials, and access is enforced server-side.</p>
+          <p className="text-gray-400 text-sm max-w-xl mx-auto">PCEA Church App is designed to support applicable data-protection requirements and privacy-by-design practices. Child data is treated with special care - children have no login credentials, and access is enforced server-side.</p>
         </div>
         <div className="flex flex-wrap gap-3 justify-center text-sm">
           <Link href="/privacy" className="px-4 py-2 rounded-lg bg-white/5 text-gray-300 hover:text-white hover:bg-white/10 transition-colors">Privacy Policy</Link>

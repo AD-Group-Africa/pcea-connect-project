@@ -26,7 +26,7 @@ import java.time.LocalTime
  * domain: event lifecycle (DRAFT→OPEN→CLOSED / CANCELLED), the verify→confirm
  * recording pipeline (a scan NEVER auto-records), duplicate prevention via
  * idempotency keys + a unique active record per member per event, soft-void
- * correction, and the event report. Eligibility is a separate concept — it is
+ * correction, and the event report. Eligibility is a separate concept - it is
  * never derived from QR credential validity.
  */
 @Service
@@ -47,7 +47,7 @@ class CommunionService(
 
     /**
      * Records a member's communion participation without a tracker event (legacy
-     * pastoral note flow). The congregation is ALWAYS the recorded member's own —
+     * pastoral note flow). The congregation is ALWAYS the recorded member's own -
      * a client-supplied congregation id cannot select a different church.
      */
     fun record(recorderId: String, memberId: String, serviceDate: LocalDate, note: String): CommunionRecord {
@@ -60,7 +60,7 @@ class CommunionService(
             CommunionRecord(userId = memberId, congregationId = congregationId, serviceDate = serviceDate, note = note, recordedBy = recorderId)
         )
         // AUDIT: sacramental records are sensitive. The note itself is deliberately NOT
-        // logged — only the fact, date and actor (the record itself keeps the content).
+        // logged - only the fact, date and actor (the record itself keeps the content).
         audit.record(
             actorId = recorderId,
             action = "COMMUNION_RECORD",
@@ -147,12 +147,12 @@ class CommunionService(
         return eventRepo.findByCongregationIdOrderByServiceDateDesc(congregationId)
     }
 
-    /** Active (non-voided) record count for one event — used in event listings. */
+    /** Active (non-voided) record count for one event - used in event listings. */
     fun eventRecordedCount(eventId: String): Long =
         recordRepo.countByEventIdAndStatus(eventId, CommunionRecordStatus.RECORDED)
 
     /**
-     * All records for one event (RECORDED and VOIDED — history is never hidden).
+     * All records for one event (RECORDED and VOIDED - history is never hidden).
      * Staff of the event's congregation or SUPER_ADMIN only.
      */
     fun eventRecords(actorId: String, actorRoles: Collection<String>, eventId: String): List<CommunionRecordResponse> {
@@ -212,10 +212,10 @@ class CommunionService(
     // ── Verification pipeline (verify is read-only; recording is separate) ─
 
     /**
-     * Steps 1–12 of the verification pipeline. Authenticates + authorizes the actor,
+     * Steps 1-12 of the verification pipeline. Authenticates + authorizes the actor,
      * validates the event is OPEN, resolves and verifies the credential through the
      * [IdentityReaderRegistry], checks member status, congregation scope and
-     * eligibility, and detects duplicates — but NEVER writes a record.
+     * eligibility, and detects duplicates - but NEVER writes a record.
      * A scan alone never records communion.
      */
     fun verifyForEvent(actorId: String, actorRoles: Collection<String>, eventId: String, method: CommunionVerificationMethod, rawCredential: String): CommunionVerificationResponse {
@@ -281,7 +281,7 @@ class CommunionService(
     }
 
     /**
-     * Step 13–15: explicit record confirmation. ALL pipeline checks are re-run
+     * Step 13-15: explicit record confirmation. ALL pipeline checks are re-run
      * server-side (the earlier verification is never trusted); the idempotency key
      * makes retries, refreshes and multi-device double-submits safe.
      */
@@ -342,7 +342,7 @@ class CommunionService(
         return toResponse(saved)
     }
 
-    /** Manual fallback — no credential, but every security check still applies. */
+    /** Manual fallback - no credential, but every security check still applies. */
     fun recordManual(
         actorId: String, actorRoles: Collection<String>, eventId: String,
         memberId: String, reason: String, idempotencyKey: String, note: String
@@ -373,7 +373,7 @@ class CommunionService(
             recordRepo.save(
                 CommunionRecord(
                     userId = memberId, congregationId = event.congregationId, serviceDate = event.serviceDate,
-                    note = note.ifBlank { "Manual entry — $reason" }, recordedBy = actorId, recordedAt = now,
+                    note = note.ifBlank { "Manual entry - $reason" }, recordedBy = actorId, recordedAt = now,
                     eventId = eventId, verificationMethod = CommunionVerificationMethod.MANUAL,
                     status = CommunionRecordStatus.RECORDED, verifiedBy = actorId, verifiedAt = now,
                     idempotencyKey = idempotencyKey,
@@ -390,7 +390,7 @@ class CommunionService(
         return toResponse(saved)
     }
 
-    // ── Void (soft delete only — records are never hard-deleted) ───────────
+    // ── Void (soft delete only - records are never hard-deleted) ───────────
 
     fun voidRecord(actorId: String, actorRoles: Collection<String>, recordId: String, reason: String): CommunionRecord {
         if (reason.isBlank()) throw BusinessRuleException("A reason is required to void a communion record")
@@ -419,7 +419,7 @@ class CommunionService(
         val byMethod = CommunionVerificationMethod.values().associate { m ->
             m.name to recordRepo.countByEventIdAndVerificationMethod(eventId, m)
         }
-        // Blocked/failed attempts are reconstructed from the append-only audit log —
+        // Blocked/failed attempts are reconstructed from the append-only audit log -
         // they were deliberately never stored as records.
         val duplicatesBlocked = auditLogRepo.countByActionAndEntityTypeAndEntityId("COMMUNION_DUPLICATE_BLOCKED", "communion_event", eventId)
         val attempts = auditLogRepo.countByActionAndEntityTypeAndEntityId("COMMUNION_VERIFICATION_ATTEMPT", "communion_event", eventId)

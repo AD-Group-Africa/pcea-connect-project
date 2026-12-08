@@ -12,7 +12,7 @@ import java.util.concurrent.ConcurrentHashMap
  * External Bible text provider backed by getbible.net (v2 JSON API).
  *
  * Licensing: getbible.net distributes only freely redistributable translations
- * (public domain / GPL / free-distribution) — so KJV and Swahili are served
+ * (public domain / GPL / free-distribution) - so KJV and Swahili are served
  * legitimately. Copyrighted modern translations (NIV) and languages the provider
  * does not carry (Kikuyu, Kamba) are intentionally NOT offered here; the
  * translations endpoint exposes exactly what this provider can legally supply.
@@ -73,11 +73,11 @@ class BibleProviderService(
          * freely redistributable, and relevant to PCEA congregations (English + Kiswahili).
          */
         val TRANSLATIONS = listOf(
-            TranslationInfo("kjv", "King James Version", "English", "en", "KJV — King James Version"),
-            TranslationInfo("swahili", "Swahili", "Swahili", "sw", "Kiswahili — Swahili"),
-            TranslationInfo("akjv", "American King James Version", "English", "en", "AKJV — American King James Version"),
+            TranslationInfo("kjv", "King James Version", "English", "en", "KJV - King James Version"),
+            TranslationInfo("swahili", "Swahili", "Swahili", "sw", "Kiswahili - Swahili"),
+            TranslationInfo("akjv", "American King James Version", "English", "en", "AKJV - American King James Version"),
             TranslationInfo("shona", "Shona Bible", "Shona", "sn", "Shona Bible"),
-            TranslationInfo("aov", "Ou Vertaling", "Afrikaans", "af", "Ou Vertaling — Afrikaans")
+            TranslationInfo("aov", "Ou Vertaling", "Afrikaans", "af", "Ou Vertaling - Afrikaans")
         )
 
         private val BY_CODE = TRANSLATIONS.associateBy { it.code }
@@ -99,7 +99,7 @@ class BibleProviderService(
     @Volatile private var translationsFetchedAt: Instant = Instant.EPOCH
 
     /**
-     * Full chapters are immutable texts — cache for a day, and on upstream failure
+     * Full chapters are immutable texts - cache for a day, and on upstream failure
      * serve the previously cached copy (stale-while-revalidate) before erroring.
      */
     fun getChapter(translation: String, bookNr: Int, chapter: Int): ProviderChapter {
@@ -113,7 +113,7 @@ class BibleProviderService(
             fetched
         } catch (e: Exception) {
             if (cached != null) null else
-                throw BusinessRuleException("Bible text is temporarily unavailable — please try again shortly.")
+                throw BusinessRuleException("Bible text is temporarily unavailable - please try again shortly.")
         }
         return refreshed ?: cached!!.chapter
     }

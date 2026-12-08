@@ -15,7 +15,7 @@ class EventController(private val service: EventService) {
 
     /**
      * Creating/publishing events is a staff action. The organizer is ALWAYS the
-     * authenticated principal — a client-supplied organizerId would let any member
+     * authenticated principal - a client-supplied organizerId would let any member
      * forge events on behalf of others (IDOR).
      */
 
@@ -53,7 +53,7 @@ class EventController(private val service: EventService) {
             it.location, it.startTime.toString(), it.endTime?.toString(), it.maxAttendees, it.status.name,
             it.recurrenceType.name, 0) }))
 
-    /** The authenticated user registers THEMSELVES — no client-supplied userId. */
+    /** The authenticated user registers THEMSELVES - no client-supplied userId. */
     @PostMapping("/{eventId}/register")
     fun register(auth: Authentication, @PathVariable eventId: String) =
         ResponseEntity.ok(ApiResponse.success(service.registerForEvent(eventId, auth.name)

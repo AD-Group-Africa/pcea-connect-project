@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController
  * A translation is only ever advertised if the provider legitimately carries it;
  * the frontend renders exactly what these endpoints return and never fabricates text.
  *
- * Book identity stays with the existing `bible_books` table (seeded 1–66 in KJV
+ * Book identity stays with the existing `bible_books` table (seeded 1-66 in KJV
  * canon order): `order_index` maps directly onto the getbible.net `book_nr`,
  * so no second book catalogue is introduced.
  */

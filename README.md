@@ -1,4 +1,4 @@
-# PCEA Connect — The Digital Church
+# PCEA Connect - The Digital Church
 
 PCEA Connect is a comprehensive digital platform for PCEA congregations, connecting worship, ministries, giving, education, and church community in one secure application.
 
@@ -10,13 +10,13 @@ A product of **Afrika Digitalis**.
 
 - **Identity**: JWT auth, refresh tokens, email verification, password reset, BCrypt hashing
 - **RBAC**: Role-based access control with scoped ministry authorization (role + ministry + scope)
-- **Ministries**: Shared `Ministry` / `MinistryMember` / `MinistryEvent` / `MinistryProject` / `MinistryAnnouncement` framework — one person, many ministries
-- **Sunday School**: `SundaySchoolClass`, `ChildEnrollment`, `ParentGuardianLink`, `TeacherAssignment`, `SundaySchoolLesson`, `SundaySchoolAttendance`, `SundaySchoolProgress` — with server-side object-level authorization for child privacy
+- **Ministries**: Shared `Ministry` / `MinistryMember` / `MinistryEvent` / `MinistryProject` / `MinistryAnnouncement` framework - one person, many ministries
+- **Sunday School**: `SundaySchoolClass`, `ChildEnrollment`, `ParentGuardianLink`, `TeacherAssignment`, `SundaySchoolLesson`, `SundaySchoolAttendance`, `SundaySchoolProgress` - with server-side object-level authorization for child privacy
 - **Catechism**: `CatechismCourse` → `Module` → `Lesson` → `Enrollment` → `Progress` → `Assessment`
 - **Worship**: Service scheduling, digital bulletins, livestream integration
 - **Giving**: M-Pesa STK push, callback verification, idempotency, receipts, giving history
 - **Notifications**: In-app notification inbox
-- **Database**: Flyway migrations (V015–V049), PostgreSQL 16
+- **Database**: Flyway migrations (V015-V049), PostgreSQL 16
 
 ### Frontend (Next.js 16 + React 19 + TypeScript + Tailwind)
 
@@ -76,13 +76,13 @@ APP_BASE_URL=https://yourdomain.com
 
 ### Development Defaults
 
-Without SMTP configured, emails are logged to the application log (not sent). This is the explicit dev boundary — not a fake implementation.
+Without SMTP configured, emails are logged to the application log (not sent). This is the explicit dev boundary - not a fake implementation.
 
 Without Google credentials, Google Sign-In is disabled. No fake login is shown.
 
 ## Monetization Model
 
-PCEA Connect uses an **institutional SaaS model** — the church/congregation pays, members use for free.
+PCEA Connect uses an **institutional SaaS model** - the church/congregation pays, members use for free.
 
 ### Tiers (conceptual)
 
@@ -109,10 +109,10 @@ PCEA Connect uses an **institutional SaaS model** — the church/congregation pa
 2. Register (`/register`) or Sign In (`/login`)
 3. Dashboard shows today's worship, quick actions, ministries
 4. View worship service, preacher, scripture, bulletin (`/worship`)
-5. Explore ministries (`/ministries`) — PCMF, YPCMF, Guild, Youth, Choir, Mission
-6. Sunday School (`/sunday-school`) — child, parent, teacher views
-7. Catechism (`/catechism`) — courses and progress
-8. Give (`/giving`) — M-Pesa giving flow
+5. Explore ministries (`/ministries`) - PCMF, YPCMF, Guild, Youth, Choir, Mission
+6. Sunday School (`/sunday-school`) - child, parent, teacher views
+7. Catechism (`/catechism`) - courses and progress
+8. Give (`/giving`) - M-Pesa giving flow
 9. News & notifications
 10. Profile & privacy settings (`/profile`)
 

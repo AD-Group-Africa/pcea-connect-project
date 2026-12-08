@@ -80,7 +80,7 @@ export default function LivePage() {
             Worship with the Church, wherever you are.
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/70 sm:text-[0.95rem]">
-            Sunday services, mid-week teaching and the sermon library — one place to watch,
+            Sunday services, mid-week teaching and the sermon library - one place to watch,
             listen and catch up.
           </p>
         </div>
@@ -195,7 +195,7 @@ export default function LivePage() {
               <IntegrationState status={STREAM_URL ? "ready" : "prepared"}>
                 {STREAM_URL
                   ? "Authorised stream embed configured"
-                  : "YouTube / provider embed point prepared — credentials not configured"}
+                  : "YouTube / provider embed point prepared - credentials not configured"}
               </IntegrationState>
               <DemoTag label="No live signal" />
             </div>

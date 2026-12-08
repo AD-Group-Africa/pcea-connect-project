@@ -96,7 +96,7 @@ export default function SearchPage() {
                     <Card key={item.id} className="bg-card">
                       <CardContent className="p-4">
                         <p className="font-medium text-foreground">
-                          {item.name || item.title || item.fullName || (item.text || "").slice(0, 140) || "—"}
+                          {item.name || item.title || item.fullName || (item.text || "").slice(0, 140) || "-"}
                         </p>
                         {(item.description || item.location || item.email || item.type) && (
                           <p className="mt-0.5 truncate text-sm text-muted-foreground">

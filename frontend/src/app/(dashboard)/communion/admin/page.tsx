@@ -223,7 +223,7 @@ export default function CommunionAdminPage() {
                   {e.location ? <span className="text-muted-foreground"> · {e.location}</span> : null}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {e.serviceStartTime?.slice(0, 5)}{e.serviceEndTime ? `–${e.serviceEndTime.slice(0, 5)}` : ""} · {e.recordedCount} recorded
+                  {e.serviceStartTime?.slice(0, 5)}{e.serviceEndTime ? `-${e.serviceEndTime.slice(0, 5)}` : ""} · {e.recordedCount} recorded
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
@@ -275,7 +275,7 @@ export default function CommunionAdminPage() {
           </Card>
         ))}
         {events !== null && events.length === 0 && (
-          <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">No communion events yet — create the first one above.</CardContent></Card>
+          <Card><CardContent className="py-8 text-center text-sm text-muted-foreground">No communion events yet - create the first one above.</CardContent></Card>
         )}
       </div>
 
@@ -339,7 +339,7 @@ export default function CommunionAdminPage() {
 
       <p className="flex items-center gap-1.5 px-1 pb-2 text-xs text-muted-foreground">
         <XCircle className="size-3" aria-hidden="true" />
-        Records are never deleted — correction is done by voiding with a reason, which is audited.
+        Records are never deleted - correction is done by voiding with a reason, which is audited.
       </p>
     </div>
   );

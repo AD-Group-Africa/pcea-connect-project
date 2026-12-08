@@ -11,7 +11,7 @@ import api, { apiErrorMessage } from "@/lib/api"
 
 const accent = "#045DCA"
 const accentLight = "#3B82F6"
-// Semantic success (completion) — token value from globals.css, not a brand accent
+// Semantic success (completion) - token value from globals.css, not a brand accent
 const successColor = "hsl(152 58% 38%)"
 const lockedColor = "#6B7280"
 
@@ -90,7 +90,7 @@ export default function CatechismPage() {
   return (
     <PageTransition>
       <div className="space-y-6 text-foreground">
-        {/* Catechism header — calm, educational, blue/green */}
+        {/* Catechism header - calm, educational, blue/green */}
         <div className="rounded-lg p-6" style={{ background: `linear-gradient(135deg, ${accent}, ${accentLight})` }}>
           <div className="flex items-center gap-3">
             <GraduationCap className="h-8 w-8 text-white" />
@@ -103,7 +103,7 @@ export default function CatechismPage() {
 
         {enrollments.length === 0 ? (
           <>
-            {/* No enrollment — show available courses */}
+            {/* No enrollment - show available courses */}
             <p className="text-muted-foreground">Available courses:</p>
             {courses.length === 0 ? (
               <Card className="bg-card">

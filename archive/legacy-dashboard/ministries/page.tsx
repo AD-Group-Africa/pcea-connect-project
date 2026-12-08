@@ -24,7 +24,7 @@ interface JoinRequest {
   id: string; ministryId: string; ministryName: string; status: string; createdAt: string
 }
 
-/** Congregation-wide roles allowed to create ministries — everyone else just joins. */
+/** Congregation-wide roles allowed to create ministries - everyone else just joins. */
 const MINISTRY_ADMIN_ROLES = ["ADMIN", "SUPER_ADMIN", "ELDER"]
 
 export default function MinistriesPage() {
@@ -168,7 +168,7 @@ export default function MinistriesPage() {
           )}
         </div>
 
-        {/* My join requests — visible lifecycle, no silent voids */}
+        {/* My join requests - visible lifecycle, no silent voids */}
         {(pendingRequests.length > 0 || decidedRequests.length > 0) && (
           <div>
             <h2 className="text-xl font-semibold mb-3 flex items-center gap-2">

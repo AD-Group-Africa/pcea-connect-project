@@ -25,7 +25,7 @@ class GlobalExceptionHandler {
     fun handleAccessDenied(ex: AccessDeniedException) =
         ResponseEntity(ApiResponse.error("Access denied"), HttpStatus.FORBIDDEN)
 
-    /** Cross-congregation access attempt — same safe 403, details only in the log. */
+    /** Cross-congregation access attempt - same safe 403, details only in the log. */
     @ExceptionHandler(TenantViolationException::class)
     fun handleTenantViolation(ex: TenantViolationException) =
         ResponseEntity(ApiResponse.error("Access denied"), HttpStatus.FORBIDDEN)
@@ -34,17 +34,17 @@ class GlobalExceptionHandler {
     fun handleAuth(ex: org.springframework.security.core.AuthenticationException) =
         ResponseEntity(ApiResponse.error("Unauthorized"), HttpStatus.UNAUTHORIZED)
 
-    /** Malformed/unreadable request body — a client error, not a server fault. */
+    /** Malformed/unreadable request body - a client error, not a server fault. */
     @ExceptionHandler(org.springframework.http.converter.HttpMessageNotReadableException::class)
     fun handleUnreadableBody(ex: org.springframework.http.converter.HttpMessageNotReadableException) =
         ResponseEntity(ApiResponse.error("Malformed request body"), HttpStatus.BAD_REQUEST)
 
-    /** Bean-validation failures (@Valid) — 400 with no internal details. */
+    /** Bean-validation failures (@Valid) - 400 with no internal details. */
     @ExceptionHandler(org.springframework.web.bind.MethodArgumentNotValidException::class)
     fun handleValidation(ex: org.springframework.web.bind.MethodArgumentNotValidException) =
         ResponseEntity(ApiResponse.error("Invalid request"), HttpStatus.BAD_REQUEST)
 
-    /** Unknown routes/static resources — 404, not a logged server error. */
+    /** Unknown routes/static resources - 404, not a logged server error. */
     @ExceptionHandler(org.springframework.web.servlet.resource.NoResourceFoundException::class)
     fun handleNoResource(ex: org.springframework.web.servlet.resource.NoResourceFoundException) =
         ResponseEntity(ApiResponse.error("Not found"), HttpStatus.NOT_FOUND)
@@ -54,7 +54,7 @@ class GlobalExceptionHandler {
     fun handleMethodNotSupported(ex: org.springframework.web.HttpRequestMethodNotSupportedException) =
         ResponseEntity(ApiResponse.error("Method not allowed"), HttpStatus.METHOD_NOT_ALLOWED)
 
-    /** Missing required @RequestHeader (e.g. Authorization on /logout) — client error. */
+    /** Missing required @RequestHeader (e.g. Authorization on /logout) - client error. */
     @ExceptionHandler(org.springframework.web.bind.MissingRequestHeaderException::class)
     fun handleMissingHeader(ex: org.springframework.web.bind.MissingRequestHeaderException) =
         ResponseEntity(ApiResponse.error("Missing required header"), HttpStatus.BAD_REQUEST)

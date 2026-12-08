@@ -21,7 +21,7 @@ class RoleController(
     private val audit: ke.pcea.connect.shared.audit.AuditService
 ) {
 
-    // SUPER_ADMIN only, deliberately narrower than plain ADMIN — granting roles (including
+    // SUPER_ADMIN only, deliberately narrower than plain ADMIN - granting roles (including
     // granting ADMIN/SUPER_ADMIN itself) is the highest-privilege action in the system.
     @PreAuthorize("hasRole('SUPER_ADMIN')")
     @PostMapping("/{userId}/roles")
@@ -46,7 +46,7 @@ class RoleController(
         }
         user.roles.remove(role)
         userRepo.save(user)
-        // AUDIT: revocations matter equally — they are how compromised accounts get contained.
+        // AUDIT: revocations matter equally - they are how compromised accounts get contained.
         audit.record(actorId = auth.name, action = "ROLE_REVOKE", entityType = "user", entityId = user.id,
             detail = "role=$role", actorRoles = auth.authorities.map { it.authority.removePrefix("ROLE_") })
         return ResponseEntity.ok(ApiResponse.success(UserRolesResponse(user.id, user.roles.toList())))

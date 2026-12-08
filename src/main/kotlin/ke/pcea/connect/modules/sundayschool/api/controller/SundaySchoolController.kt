@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*
 import java.time.LocalDate
 
 /**
- * Sunday School REST API — child/parent/teacher journey.
+ * Sunday School REST API - child/parent/teacher journey.
  *
  * Every endpoint derives the requesting user from the JWT principal (auth.name = userId)
  * and the service layer enforces object-level authorization. No child data is exposed

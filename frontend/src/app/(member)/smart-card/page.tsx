@@ -94,7 +94,7 @@ export default function SmartCardPage() {
             PCEA Smart Card
           </h1>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
-            Your digital membership identity — one card for worship, fellowship, events and
+            Your digital membership identity - one card for worship, fellowship, events and
             authorised parish services.
           </p>
         </div>

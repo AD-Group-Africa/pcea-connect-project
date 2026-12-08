@@ -14,9 +14,9 @@ import org.springframework.stereotype.Service
  *
  *     OFFICE / RESPONSIBILITY  +  OBJECT  +  CONGREGATION SCOPE
  *
- * A person may combine several responsibilities at once — church member, elder,
+ * A person may combine several responsibilities at once - church member, elder,
  * committee chairperson (LEADER), committee secretary (COORDINATOR), executive
- * member — and all of them are evaluated together. Every one of them is scoped to
+ * member - and all of them are evaluated together. Every one of them is scoped to
  * the person's OWN congregation: an elder of congregation A does not gain control
  * over congregation B's committees, and an executive member may help run their
  * congregation's committees without holding any office.
@@ -95,7 +95,7 @@ class MinistryAuthorizationService(
 
     /**
      * Throws AccessDeniedException (mapped to 403) if the user cannot manage the
-     * ministry. Convenience for controllers — call BEFORE performing the action.
+     * ministry. Convenience for controllers - call BEFORE performing the action.
      */
     fun requireCanManageMinistry(userId: String, ministryId: String) {
         if (!canManageMinistry(userId, ministryId)) {

@@ -13,7 +13,7 @@ import java.util.UUID
 /**
  * Email verification service. Generates single-use, time-limited tokens.
  * When [EmailProvider] is not enabled (dev/local), the verification link is returned to
- * the controller so the dev UI can display it — this is the explicit dev boundary.
+ * the controller so the dev UI can display it - this is the explicit dev boundary.
  */
 @Service
 @Transactional

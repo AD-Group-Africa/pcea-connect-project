@@ -15,7 +15,7 @@
   </defs>
 
   <rect width="1240" height="640" fill="#FBF8F1"/>
-  <text x="620" y="52" text-anchor="middle" class="title">PCEA Digital Ecosystem — Architecture</text>
+  <text x="620" y="52" text-anchor="middle" class="title">PCEA Digital Ecosystem - Architecture</text>
   <text x="620" y="78" text-anchor="middle" class="eyebrow">TWO APPLICATIONS · ONE INSTITUTION · CONFIGURABLE ENTRY POINTS</text>
 
   <!-- PCEA Connect column -->
@@ -42,13 +42,13 @@
   <text x="730" y="280" class="item">• Messaging · Notifications · CV files</text>
   <text x="730" y="305" class="item">• React/Vite frontend · FastAPI backend</text>
   <text x="730" y="330" class="item">• PostgreSQL · Redis · MinIO · Mailpit</text>
-  <text x="730" y="390" class="live">● V1.0 demo live — 5 seeded accounts</text>
+  <text x="730" y="390" class="live">● V1.0 demo live - 5 seeded accounts</text>
   <text x="730" y="415" class="small">Frontend :5173 · API :8000 · Mailpit :8025</text>
 
   <!-- Ecosystem band -->
   <rect x="200" y="530" width="840" height="70" rx="12" fill="#0B1733"/>
-  <text x="620" y="560" text-anchor="middle" class="tag">ECOSYSTEM BOUNDARY — CONNECT ↔ WORKS ENTRY POINTS (env-configurable URLs)</text>
-  <text x="620" y="586" text-anchor="middle" fill="#FBF8F1" font-size="13" font-family="'Segoe UI', Arial, sans-serif">Shared identity, single giving stack and parish-linked employer scope arrive in later releases — not in V1.0</text>
+  <text x="620" y="560" text-anchor="middle" class="tag">ECOSYSTEM BOUNDARY - CONNECT ↔ WORKS ENTRY POINTS (env-configurable URLs)</text>
+  <text x="620" y="586" text-anchor="middle" fill="#FBF8F1" font-size="13" font-family="'Segoe UI', Arial, sans-serif">Shared identity, single giving stack and parish-linked employer scope arrive in later releases - not in V1.0</text>
 
   <!-- arrows -->
   <path d="M 540 300 C 620 240, 620 240, 700 300" fill="none" stroke="#E8B71B" stroke-width="4" marker-end="url(#arrow)"/>

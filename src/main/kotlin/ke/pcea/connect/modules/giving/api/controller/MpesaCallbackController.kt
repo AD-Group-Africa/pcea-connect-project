@@ -24,7 +24,7 @@ class MpesaCallbackController(
      * M-Pesa STK push callback webhook.
      *
      * SECURITY MODEL: This is the one route permitted without a JWT (Safaricom's servers
-     * cannot authenticate to us). Authentication here is a shared-secret path segment — NOT
+     * cannot authenticate to us). Authentication here is a shared-secret path segment - NOT
      * cryptographic proof of Safaricom origin. Anyone with the secret can POST a callback,
      * so the secret must be tightly controlled. Defense-in-depth: the path pattern in
      * SecurityConfig only permits the mpesa-callback path pattern, and the controller rejects

@@ -37,7 +37,7 @@ class SecurityConfig(
             .authorizeHttpRequests {
                 it.requestMatchers("/api/auth/**", "/api/locator/**", "/api/health").permitAll()
                 if (h2ConsoleEnabled) it.requestMatchers("/h2-console/**").permitAll()
-                // M-Pesa's servers call this webhook with no JWT, so it must stay public — but the
+                // M-Pesa's servers call this webhook with no JWT, so it must stay public - but the
                 // secret path segment (validated in MpesaCallbackController) is what stops anyone
                 // else from POSTing fake payment confirmations to it.
                 it.requestMatchers("/api/giving/mpesa-callback/*").permitAll()

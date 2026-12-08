@@ -1,18 +1,18 @@
 /**
  * Frontend identity-reader abstraction (spec: IdentityReader / QRReader / NFCReader).
  *
- * The Communion domain consumes a NORMALIZED credential string — the same signed
- * MC1 Church-ID credential regardless of how it was acquired — and the backend
+ * The Communion domain consumes a NORMALIZED credential string - the same signed
+ * MC1 Church-ID credential regardless of how it was acquired - and the backend
  * remains authoritative: verification, eligibility, duplicate and congregation
  * checks always happen server-side. NFC data alone never grants eligibility.
  *
  * Device support is DETECTED, never faked:
  *   - Web NFC exists only in Chromium browsers on Android, in a secure context.
- *   - iOS Safari has no Web NFC — a native wrapper (e.g. the Android shell in this
+ *   - iOS Safari has no Web NFC - a native wrapper (e.g. the Android shell in this
  *     repo gaining an NFC bridge, or a Capacitor plugin) is the documented
  *     integration boundary for those platforms.
  * Until validated against real hardware, NFC remains AMBER (device-validation
- * pending) — see docs/COMMUNION_SECURITY.md.
+ * pending) - see docs/COMMUNION_SECURITY.md.
  */
 
 export interface NfcSupport {
@@ -30,7 +30,7 @@ export function nfcSupport(): NfcSupport {
     return {
       supported: false,
       reason:
-        "Web NFC is unavailable in this browser — it requires Chrome on Android. iOS Safari does not support Web NFC.",
+        "Web NFC is unavailable in this browser - it requires Chrome on Android. iOS Safari does not support Web NFC.",
     };
   }
   if (!window.isSecureContext) {
@@ -51,7 +51,7 @@ interface NdefReaderLike {
 
 /**
  * Reads a signed MC1 Church-ID credential from an NFC tag (NDEF text record).
- * The tag must carry the SAME signed credential as the printed QR — never raw
+ * The tag must carry the SAME signed credential as the printed QR - never raw
  * member UUIDs or personal data. Resolves the credential string for the caller
  * to submit to the backend; rejects honestly when nothing valid is read.
  */
@@ -66,7 +66,7 @@ export function readNfcCredential(timeoutMs = 20000): Promise<string> {
     const controller = new AbortController();
     const timer = setTimeout(() => {
       controller.abort();
-      reject(new Error("NFC read timed out — hold the card steady against the reader and try again."));
+      reject(new Error("NFC read timed out - hold the card steady against the reader and try again."));
     }, timeoutMs);
     const finish = () => clearTimeout(timer);
 
@@ -81,14 +81,14 @@ export function readNfcCredential(timeoutMs = 20000): Promise<string> {
             return;
           }
         } catch {
-          /* unreadable record — keep looking through the rest */
+          /* unreadable record - keep looking through the rest */
         }
       }
       reject(new Error("The NFC tag does not carry a signed Church-ID credential (MC1)."));
     };
     reader.onreadingerror = () => {
       finish();
-      reject(new Error("NFC read failed — try holding the card steady against the reader."));
+      reject(new Error("NFC read failed - try holding the card steady against the reader."));
     };
     reader.scan({ signal: controller.signal }).catch((error: unknown) => {
       finish();

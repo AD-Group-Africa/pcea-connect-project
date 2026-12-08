@@ -282,7 +282,7 @@ function ProfileTab({
                       year: "numeric",
                       month: "long",
                     })
-                  : "—"}
+                  : "-"}
               </span>
             </div>
             <Link
@@ -432,7 +432,7 @@ function PrivacyTab() {
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <h2 className="font-display text-2xl font-semibold text-foreground">Privacy Policy</h2>
-        <p className="mt-1 text-sm text-muted-foreground">PCEA Church App — One Connected Church</p>
+        <p className="mt-1 text-sm text-muted-foreground">PCEA Church App - One Connected Church</p>
       </div>
       <Section title="Information We Collect">
         <ProseList
@@ -442,7 +442,7 @@ function PrivacyTab() {
             "Worship attendance records",
             "Giving and payment information (processed securely via M-Pesa)",
             "Pastoral care requests (visible only to authorized pastoral staff)",
-            "Sunday School enrollment data (children's records — see Child Privacy)",
+            "Sunday School enrollment data (children's records - see Child Privacy)",
             "Notification preferences",
           ]}
         />
@@ -514,7 +514,7 @@ function TermsTab() {
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <h2 className="font-display text-2xl font-semibold text-foreground">Terms of Service</h2>
-        <p className="mt-1 text-sm text-muted-foreground">PCEA Church App — One Connected Church</p>
+        <p className="mt-1 text-sm text-muted-foreground">PCEA Church App - One Connected Church</p>
       </div>
       <Section title="Acceptance of Terms">
         <p>
@@ -566,7 +566,7 @@ function ChildPrivacyTab() {
       <div>
         <h2 className="font-display text-2xl font-semibold text-foreground">Child Privacy Policy</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          PCEA Church App — Sunday School &amp; Children&apos;s Data
+          PCEA Church App - Sunday School &amp; Children&apos;s Data
         </p>
       </div>
       <Section title="Overview">
@@ -645,7 +645,7 @@ function SupportTab({ onSelectTab }: { onSelectTab: (tab: TabKey) => void }) {
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <h2 className="font-display text-2xl font-semibold text-foreground">Support</h2>
-        <p className="mt-1 text-sm text-muted-foreground">PCEA Church App — One Connected Church</p>
+        <p className="mt-1 text-sm text-muted-foreground">PCEA Church App - One Connected Church</p>
       </div>
       <Section title="Need Help?">
         <p>

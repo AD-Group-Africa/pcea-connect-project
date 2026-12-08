@@ -3,7 +3,7 @@ import { PceaCrest } from "@/components/brand/pcea-crest";
 
 const POINTS = [
   "One account for worship, giving, fellowship and your membership card.",
-  "Verified church membership is confirmed by your parish — never self-issued.",
+  "Verified church membership is confirmed by your parish - never self-issued.",
   "Shared identity with PCEA Works when it launches.",
 ];
 

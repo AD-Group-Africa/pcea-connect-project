@@ -6,7 +6,7 @@ data class CreatePostRequest(
     val content: String,
     val type: PostType = PostType.TEXT,
     val mediaUrl: String = "",
-    /** Deprecated: ignored by the server — congregation is always derived from the author. */
+    /** Deprecated: ignored by the server - congregation is always derived from the author. */
     val congregationId: String = "",
     val ministryId: String? = null
 )

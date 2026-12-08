@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 import org.springframework.http.HttpStatus
 
 /**
- * Multi-tenancy integration tests — the security boundary of the platform.
+ * Multi-tenancy integration tests - the security boundary of the platform.
  *
  * Covers:
  *  - congregation self-join (the membership primitive)
@@ -135,7 +135,7 @@ class MultiTenancyIntegrationTest : AbstractIntegrationTest() {
         val churchB = createCongregation("FeedB " + System.nanoTime())
         putRaw("/api/members/me/congregation", """{"congregationId":"$churchB"}""", authorB.token)
 
-        // authorB tries to post INTO churchA by supplying its congregationId — ignored by the server.
+        // authorB tries to post INTO churchA by supplying its congregationId - ignored by the server.
         val injected = post("/api/feed",
             """{"content":"injected?","type":"TEXT","mediaUrl":"","congregationId":"$churchA"}""", authorB.token)
         assertOk(injected)

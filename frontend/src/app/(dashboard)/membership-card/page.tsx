@@ -95,7 +95,7 @@ export default function MembershipCardPage() {
           </div>
           {!qrFailed && card.qrCode && (
             <p className="text-center text-xs text-muted-foreground">
-              Your Church ID — present this QR for membership and communion verification
+              Your Church ID - present this QR for membership and communion verification
             </p>
           )}
         </CardContent>

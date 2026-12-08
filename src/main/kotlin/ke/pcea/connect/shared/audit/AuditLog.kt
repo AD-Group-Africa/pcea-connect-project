@@ -13,7 +13,7 @@ import java.time.LocalDateTime
  * financial mutations, payment confirmations, role changes, membership/committee
  * changes and sensitive pastoral records.
  *
- * NEVER store secrets, raw payment credentials, tokens or pastoral note contents here —
+ * NEVER store secrets, raw payment credentials, tokens or pastoral note contents here -
  * `detail` is a short, non-sensitive summary for investigators, not a data dump.
  */
 @Entity
@@ -22,7 +22,7 @@ data class AuditLog(
     @Id @GeneratedValue(strategy = GenerationType.UUID) val id: String = "",
     /** The authenticated principal that performed the action ("mpesa-callback" for webhooks). */
     val actorId: String = "",
-    /** Comma-joined role names at action time — context only, never an authorization source. */
+    /** Comma-joined role names at action time - context only, never an authorization source. */
     @Column(length = 500) val actorRoles: String = "",
     /** Stable action identifier, e.g. GIVING_CONFIRM, ROLE_ASSIGN, COMMUNION_RECORD. */
     @Column(nullable = false, length = 100) val action: String = "",

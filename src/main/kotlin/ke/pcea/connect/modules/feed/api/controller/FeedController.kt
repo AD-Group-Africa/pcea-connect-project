@@ -17,7 +17,7 @@ class FeedController(
     private fun authorName(userId: String): String =
         userRepo.findById(userId).map { it.fullName }.orElse("Unknown")
 
-    /** Tenant-filtered feed: no client congregationId is accepted — the viewer's own church only. */
+    /** Tenant-filtered feed: no client congregationId is accepted - the viewer's own church only. */
     @GetMapping
     fun getFeed(
         auth: Authentication,
@@ -31,7 +31,7 @@ class FeedController(
         }
     ))
 
-    /** congregationId in the request is IGNORED — the server derives it from the author. */
+    /** congregationId in the request is IGNORED - the server derives it from the author. */
     @PostMapping
     fun createPost(auth: Authentication, @RequestBody req: CreatePostRequest) =
         ResponseEntity.ok(ApiResponse.success(

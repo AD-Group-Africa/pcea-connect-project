@@ -27,7 +27,7 @@ class GivingController(
         // request body. A client must not be able to record giving under another member's identity.
         val userId = auth.name
         // SECURITY: congregationId is derived server-side from the member's assigned congregation.
-        // The request value is ignored — a client must not be able to attribute giving to a
+        // The request value is ignored - a client must not be able to attribute giving to a
         // congregation it does not belong to.
         val congregationId = userRepo.findById(userId).map { it.congregation?.id ?: "" }.orElse("")
 
@@ -53,19 +53,19 @@ class GivingController(
             try {
                 val stkResponse = mpesaService.stkPush(req.phoneNumber, req.amount, c.id, req.description)
                 c = if (!stkResponse.CheckoutRequestID.isNullOrBlank() && stkResponse.ResponseCode == "0") {
-                    // Prompt accepted — now PENDING with the CheckoutRequestID as reference.
+                    // Prompt accepted - now PENDING with the CheckoutRequestID as reference.
                     service.markPending(c, stkResponse.CheckoutRequestID)
                 } else {
-                    // Safaricom reachable but rejected the request — surface the description verbatim.
+                    // Safaricom reachable but rejected the request - surface the description verbatim.
                     service.markFailed(c, stkResponse.ResponseDescription ?: "rejected by M-Pesa")
                 }
             } catch (e: Exception) {
-                // STK initiation threw (network/credentials) — outcome UNKNOWN, so stay INITIATED
+                // STK initiation threw (network/credentials) - outcome UNKNOWN, so stay INITIATED
                 // (finance can confirm if the money arrived) and record the reason for support.
                 c = service.recordInitiationError(c, e.message ?: "M-Pesa unavailable")
             }
         }
-        // M-Pesa with no phone number cannot initiate — stays INITIATED; finance can confirm manually.
+        // M-Pesa with no phone number cannot initiate - stays INITIATED; finance can confirm manually.
         return ResponseEntity.ok(ApiResponse.success(ContributionResponse.from(c)))
     }
 

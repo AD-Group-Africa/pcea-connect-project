@@ -26,11 +26,11 @@ import java.awt.image.BufferedImage
  * The memberId inside is intentionally NOT sensitive on its own: it is only meaningful
  * when presented to OUR verification endpoint, which requires the valid signature. The
  * signature proves the credential was issued by this system (not forged or tampered).
- * No personal data (name, phone, email) is embedded — verification is a server lookup,
+ * No personal data (name, phone, email) is embedded - verification is a server lookup,
  * not a decode.
  *
  * The QR IMAGE is rendered by this backend as a self-contained PNG data URI using
- * ZXing — no third-party QR service is contacted, so member identifiers never leave
+ * ZXing - no third-party QR service is contacted, so member identifiers never leave
  * our infrastructure.
  */
 @Service
@@ -60,7 +60,7 @@ class MemberCredentialService(
             throw BusinessRuleException(CommunionErrorCodes.TAMPERED_CREDENTIAL, "Credential signature is invalid")
         val ageSec = System.currentTimeMillis() / 1000 - issuedAt
         if (ageSec < 0 || ageSec > maxAgeDays * 86_400) throw BusinessRuleException(CommunionErrorCodes.INVALID_CREDENTIAL, "Credential has expired")
-        // The member must still exist and be enabled — a signed credential of a disabled
+        // The member must still exist and be enabled - a signed credential of a disabled
         // account verifies to nothing.
         val user = userRepo.findById(memberId).orElseThrow { BusinessRuleException(CommunionErrorCodes.INVALID_CREDENTIAL, "Unknown credential") }
         if (!user.enabled) throw BusinessRuleException(CommunionErrorCodes.UNAUTHORIZED, "Credential holder is not active")

@@ -33,7 +33,7 @@ const STAFF_ROLES = ["ADMIN", "SUPER_ADMIN", "ELDER", "CLERK", "PASTOR", "MINIST
 const MEDIA_ROLES = ["MEDIA_TEAM", "ADMIN", "SUPER_ADMIN", "ELDER", "CLERK", "PASTOR", "MINISTER", "SECRETARY"]
 
 /**
- * PROFILE — one of the five primary congregant destinations.
+ * PROFILE - one of the five primary congregant destinations.
  * Simple by default: identity, family, participation, personal links.
  * Leadership surfaces appear ONLY for the roles that need them.
  */
@@ -86,7 +86,7 @@ export default function ProfilePage() {
   const lastCommunion = communions[0]
   const pendingChildren = children.filter((c) => !c.approved)
 
-  /** The person's committee life — incl. positions they hold (chairperson/secretary). */
+  /** The person's committee life - incl. positions they hold (chairperson/secretary). */
   const committeeRoles = (responsibilities?.responsibilities || []).filter((r) => r.kind === "COMMITTEE")
 
   const addChild = async () => {
@@ -97,7 +97,7 @@ export default function ProfilePage() {
     setSavingChild(true)
     try {
       await api.post("/api/auth/children", { fullName: childName, email: childEmail, password: childPassword })
-      toast.success("Child account created — approve it below to let them sign in")
+      toast.success("Child account created - approve it below to let them sign in")
       setChildOpen(false); setChildName(""); setChildEmail(""); setChildPassword("")
       loadChildren()
     } catch (e) {
@@ -110,7 +110,7 @@ export default function ProfilePage() {
   const approveChild = async (childId: string) => {
     try {
       await api.post(`/api/auth/children/${childId}/approve`)
-      toast.success("Approved — they can sign in now")
+      toast.success("Approved - they can sign in now")
       loadChildren()
     } catch (e) {
       toast.error(apiErrorMessage(e, "Could not approve the account. Please try again."))
@@ -157,11 +157,11 @@ export default function ProfilePage() {
                     <ChurchIcon className="h-3.5 w-3.5" /> {card.congregationName}
                   </p>
                 ) : (
-                  <p className="text-xs text-gray-400 mt-0.5">No congregation yet — find one under Discover a Church</p>
+                  <p className="text-xs text-gray-400 mt-0.5">No congregation yet - find one under Discover a Church</p>
                 )}
               </div>
             </div>
-            {/* Combined responsibilities — one person, many roles (offices + committee positions). */}
+            {/* Combined responsibilities - one person, many roles (offices + committee positions). */}
             {responsibilities ? (
               (responsibilities.offices.length > 0 ||
                 responsibilities.responsibilities.some((r) => r.kind === "COMMITTEE" && r.position !== "Member")) && (
@@ -172,7 +172,7 @@ export default function ProfilePage() {
                   {responsibilities.responsibilities
                     .filter((r) => r.kind === "COMMITTEE" && r.position !== "Member")
                     .map((r) => (
-                      <Badge key={r.refId} variant="secondary" className="text-[10px]">{r.name} — {r.position}</Badge>
+                      <Badge key={r.refId} variant="secondary" className="text-[10px]">{r.name} - {r.position}</Badge>
                     ))}
                 </div>
               )
@@ -196,7 +196,7 @@ export default function ProfilePage() {
                   {ministries.map((m) => {
                     // Show any position the person holds (Chairperson/Secretary) beside the name.
                     const resp = committeeRoles.find((r) => r.refId === m.id)
-                    const label = resp && resp.position !== "Member" ? `${m.name} — ${resp.position}` : m.name
+                    const label = resp && resp.position !== "Member" ? `${m.name} - ${resp.position}` : m.name
                     return (
                       <Link key={m.id} href={`/ministries/${m.id}`}>
                         <Badge variant="outline" className="border-blue-700/50 text-blue-200 hover:bg-blue-950/40">{label}</Badge>
@@ -205,7 +205,7 @@ export default function ProfilePage() {
                   })}
                 </div>
               ) : (
-                <p className="text-sm text-gray-400">No ministries yet — <Link href="/ministries" className="text-blue-400 hover:underline">request to join one</Link>.</p>
+                <p className="text-sm text-gray-400">No ministries yet - <Link href="/ministries" className="text-blue-400 hover:underline">request to join one</Link>.</p>
               )}
             </CardContent>
           </Card>
@@ -224,7 +224,7 @@ export default function ProfilePage() {
           </Card>
         </div>
 
-        {/* Family — guardian-managed child accounts */}
+        {/* Family - guardian-managed child accounts */}
         <Card className="bg-card border-0 shadow-lg">
           <CardContent className="p-5">
             <div className="flex items-center justify-between mb-3">
@@ -239,7 +239,7 @@ export default function ProfilePage() {
                   <DialogHeader>
                     <DialogTitle>Add a child account</DialogTitle>
                     <p className="text-xs font-normal text-gray-400">
-                      You create and approve this account. Your child signs in with the email and password you set — but only after you approve them below.
+                      You create and approve this account. Your child signs in with the email and password you set - but only after you approve them below.
                     </p>
                   </DialogHeader>
                   <form
@@ -267,7 +267,7 @@ export default function ProfilePage() {
                         onChange={(e) => setChildEmail(e.target.value)}
                         placeholder="child@example.com"
                       />
-                      <p className="text-[11px] text-gray-500">Use an email the child can remember — they&apos;ll type it at every sign-in.</p>
+                      <p className="text-[11px] text-gray-500">Use an email the child can remember - they&apos;ll type it at every sign-in.</p>
                     </div>
                     <div className="space-y-1">
                       <Label htmlFor="child-password">Password (min 8 characters)</Label>
@@ -279,7 +279,7 @@ export default function ProfilePage() {
                         value={childPassword}
                         onChange={(e) => setChildPassword(e.target.value)}
                       />
-                      <p className="text-[11px] text-gray-500">Share it privately — the child signs in with it once you approve the account.</p>
+                      <p className="text-[11px] text-gray-500">Share it privately - the child signs in with it once you approve the account.</p>
                     </div>
                     <Button type="submit" className="w-full bg-primary hover:bg-primary/90" disabled={savingChild}>
                       {savingChild ? "Creating…" : "Create child account"}
@@ -289,12 +289,12 @@ export default function ProfilePage() {
               </Dialog>
             </div>
             {children.length === 0 ? (
-              <p className="text-sm text-gray-400">No child accounts yet. Add one to manage your child&apos;s access — you create it, approve it, and share the sign-in details with them.</p>
+              <p className="text-sm text-gray-400">No child accounts yet. Add one to manage your child&apos;s access - you create it, approve it, and share the sign-in details with them.</p>
             ) : (
               <div>
                 {pendingChildren.length > 0 && (
                   <p className="mb-3 rounded-lg border border-orange-500/30 bg-orange-500/10 px-3 py-2 text-xs text-orange-200">
-                    {pendingChildren.length} child account{pendingChildren.length === 1 ? "" : "s"} waiting for your approval — they can&apos;t sign in until you approve.
+                    {pendingChildren.length} child account{pendingChildren.length === 1 ? "" : "s"} waiting for your approval - they can&apos;t sign in until you approve.
                   </p>
                 )}
                 <div className="space-y-2">
@@ -341,7 +341,7 @@ export default function ProfilePage() {
           <ProfileLink href="/volunteer" icon={HeartHandshake} label="Volunteer" />
         </div>
 
-        {/* Leadership tools — only for the roles that need them */}
+        {/* Leadership tools - only for the roles that need them */}
         {(isStaff || isMedia) && (
           <Card className="bg-card border-0 shadow-lg">
             <CardContent className="p-5">

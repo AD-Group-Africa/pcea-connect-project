@@ -37,7 +37,7 @@ class MediaController(private val mediaService: MediaService) {
             it.toResponse()
         }))
 
-    /** Publishing sermons/media is a staff action — members consume, staff curate. */
+    /** Publishing sermons/media is a staff action - members consume, staff curate. */
     @PreAuthorize(Roles.MEDIA_SPEL)
     @PostMapping("/sermons")
     fun create(auth: Authentication, @RequestBody req: CreateSermonRequest) = ResponseEntity.ok(ApiResponse.success(

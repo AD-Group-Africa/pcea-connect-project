@@ -27,13 +27,13 @@ class MinistryService(
     fun getAllMinistries() = ministryRepo.findAll()
     fun getMinistriesByCongregation(congregationId: String) = ministryRepo.findByCongregationId(congregationId)
 
-    /** Returns all ministries a user is a member of — enables the "My Ministries" dashboard. */
+    /** Returns all ministries a user is a member of - enables the "My Ministries" dashboard. */
     fun getMyMinistries(userId: String): List<Ministry> {
         val memberships = memberRepo.findByUserId(userId)
         return memberships.mapNotNull { it.ministry }
     }
 
-    /** Returns ministries the user is NOT a member of — powers the "Explore Ministries" section. */
+    /** Returns ministries the user is NOT a member of - powers the "Explore Ministries" section. */
     fun getExploreMinistries(userId: String): List<Ministry> {
         val myMinistryIds = memberRepo.findByUserId(userId).mapNotNull { it.ministry?.id }.toSet()
         return ministryRepo.findAll().filter { it.id !in myMinistryIds && it.active }
@@ -82,7 +82,7 @@ class MinistryService(
     /**
      * Member-initiated request to join a ministry. The request is only accepted for
      * ministries in the caller's own congregation, and is decided later by a ministry
-     * leader or congregation staff — never auto-joined.
+     * leader or congregation staff - never auto-joined.
      */
     fun requestJoin(userId: String, ministryId: String, message: String): MinistryJoinRequest {
         val ministry = ministryRepo.findById(ministryId).orElseThrow { BusinessRuleException("Ministry not found") }

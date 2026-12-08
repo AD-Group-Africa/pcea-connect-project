@@ -16,7 +16,7 @@ export default function MinistriesPage() {
       <PageHeader
         eyebrow="Ministries & fellowships"
         title="One Church, many fellowships"
-        description="PCMF, the Women's Guild, Youth and the other PCEA organisations each keep their own identity, calendar and membership — while remaining unmistakably part of the Church."
+        description="PCMF, the Women's Guild, Youth and the other PCEA organisations each keep their own identity, calendar and membership - while remaining unmistakably part of the Church."
       >
         <div className="flex flex-wrap items-center gap-2">
           {!realData ? <DemoTag label="Sample ministry content" /> : null}
@@ -124,7 +124,7 @@ export default function MinistriesPage() {
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">
             Each fellowship is a configuration of the same ministry module: brand colour, logo,
             cover, description, membership rules, leadership roles, events, announcements, media
-            and contact details. Governance is not assumed to be identical — reporting and
+            and contact details. Governance is not assumed to be identical - reporting and
             appointment rules are configured per organisation and remain subject to church
             approval.
           </p>

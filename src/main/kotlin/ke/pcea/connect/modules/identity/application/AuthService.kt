@@ -37,7 +37,7 @@ class AuthService(
             termsAcceptedAt = if (termsAccepted) java.time.LocalDateTime.now() else null
         )
         val saved = userRepo.save(user)
-        // Send verification email — in dev mode the link is returned, not emailed
+        // Send verification email - in dev mode the link is returned, not emailed
         emailVerificationService.sendVerificationEmail(saved.id, saved.email, saved.fullName)
         return saved
     }
@@ -84,7 +84,7 @@ class AuthService(
             throw BusinessRuleException("Invalid credentials")
         // Child accounts cannot sign in until their guardian approves them.
         if (user.accountType == ke.pcea.connect.modules.identity.domain.AccountType.CHILD && !user.guardianApproved)
-            throw BusinessRuleException("This account is waiting for guardian approval — ask your parent or guardian to approve it in their app")
+            throw BusinessRuleException("This account is waiting for guardian approval - ask your parent or guardian to approve it in their app")
 
         val roles = user.roles.toList()
         val accessToken = tokenService.createAccessToken(user.id, roles)

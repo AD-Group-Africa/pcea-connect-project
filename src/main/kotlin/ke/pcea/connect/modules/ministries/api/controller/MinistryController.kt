@@ -24,14 +24,14 @@ class MinistryController(
         MinistryResponse(it.id, it.name, it.type.name, it.description, it.congregationId)
     }))
 
-    /** Returns all ministries the current user is a member of — powers the "My Ministries" hub. */
+    /** Returns all ministries the current user is a member of - powers the "My Ministries" hub. */
     @GetMapping("/me")
     fun getMyMinistries(auth: Authentication) = ResponseEntity.ok(ApiResponse.success(
         service.getMyMinistries(auth.name).map {
             MinistryResponse(it.id, it.name, it.type.name, it.description, it.congregationId)
         }))
 
-    /** Returns ministries the user is NOT a member of — powers the "Explore Ministries" section. */
+    /** Returns ministries the user is NOT a member of - powers the "Explore Ministries" section. */
     @GetMapping("/explore")
     fun getExploreMinistries(auth: Authentication) = ResponseEntity.ok(ApiResponse.success(
         service.getExploreMinistries(auth.name).map {
@@ -56,7 +56,7 @@ class MinistryController(
         MinistryMemberResponse(m.id, m.userId, users.findById(m.userId).map { it.fullName }.orElse(""), m.role.name, m.joinedAt.toString())
 
     /**
-     * Adding a member (with their position) is a leadership action — same authority
+     * Adding a member (with their position) is a leadership action - same authority
      * as approving a join request. Without this guard any authenticated user could
      * add themselves as LEADER of any committee (privilege escalation).
      */
@@ -80,7 +80,7 @@ class MinistryController(
     }
 
     /**
-     * Meetings are created by committee leadership — a chairperson/secretary of THIS
+     * Meetings are created by committee leadership - a chairperson/secretary of THIS
      * committee, or a congregation office in their OWN congregation. The scoped check
      * runs BEFORE any write; broad staff @PreAuthorize would wrongly exclude
      * committee chairs who hold no office.
@@ -101,7 +101,7 @@ class MinistryController(
             MinistryEventResponse(it.id, it.title, it.description, it.startTime.toString(), it.endTime?.toString(), it.location)
         }))
 
-    /** Activities — same leadership rule as meetings: scoped check BEFORE the write. */
+    /** Activities - same leadership rule as meetings: scoped check BEFORE the write. */
     @PreAuthorize("isAuthenticated()")
     @PostMapping("/{ministryId}/projects")
     fun createProject(auth: Authentication, @PathVariable ministryId: String, @RequestBody req: CreateProjectRequest): ResponseEntity<ApiResponse<MinistryProjectResponse>> {
@@ -124,7 +124,7 @@ class MinistryController(
             MinistryAnnouncementResponse(it.id, it.ministry?.id ?: "", it.title, it.content, it.authorId, it.createdAt.toString(), it.pinned)
         }))
 
-    /** Records — same leadership rule: scoped check (already) BEFORE the write. */
+    /** Records - same leadership rule: scoped check (already) BEFORE the write. */
     @PreAuthorize("isAuthenticated()")
     @PostMapping("/{ministryId}/announcements")
     fun createAnnouncement(auth: Authentication, @PathVariable ministryId: String, @RequestBody req: CreateAnnouncementRequest): ResponseEntity<ApiResponse<MinistryAnnouncementResponse>> {
@@ -153,19 +153,19 @@ class MinistryController(
     fun myJoinRequests(auth: Authentication) = ResponseEntity.ok(ApiResponse.success(
         service.getMyJoinRequests(auth.name).map { toJoinRequestResponse(it) }))
 
-    /** Pending join requests for a ministry — ministry leaders/staff only. */
+    /** Pending join requests for a ministry - ministry leaders/staff only. */
     @GetMapping("/{ministryId}/join-requests")
     fun pendingJoinRequests(auth: Authentication, @PathVariable ministryId: String): ResponseEntity<ApiResponse<List<JoinRequestResponse>>> {
         authz.requireCanManageMinistry(auth.name, ministryId)
         return ResponseEntity.ok(ApiResponse.success(service.getPendingJoinRequests(ministryId).map { toJoinRequestResponse(it) }))
     }
 
-    /** Approve a join request — ministry leaders/staff only. Approval creates the membership. */
+    /** Approve a join request - ministry leaders/staff only. Approval creates the membership. */
     @PostMapping("/join-requests/{requestId}/approve")
     fun approveJoinRequest(auth: Authentication, @PathVariable requestId: String) =
         ResponseEntity.ok(ApiResponse.success(toJoinRequestResponse(service.decideJoinRequest(auth.name, requestId, approve = true))))
 
-    /** Decline a join request — ministry leaders/staff only. */
+    /** Decline a join request - ministry leaders/staff only. */
     @PostMapping("/join-requests/{requestId}/decline")
     fun declineJoinRequest(auth: Authentication, @PathVariable requestId: String) =
         ResponseEntity.ok(ApiResponse.success(toJoinRequestResponse(service.decideJoinRequest(auth.name, requestId, approve = false))))

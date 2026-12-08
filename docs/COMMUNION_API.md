@@ -1,6 +1,6 @@
-# Communion Tracker — API Reference
+# Communion Tracker - API Reference
 
-All endpoints are JSON over `/api` (ApiResponse envelope: `success/message/data`, plus an optional machine-readable `code` on business-rule rejections — see the failure-codes table below). Auth = JWT bearer. Staff endpoints are gated `STAFF_OR_CLERK` and tenant-scoped by `TenantGuard` unless noted. 403 = cross-tenant or insufficient role; 400 = validation/lifecycle/business-rule rejection.
+All endpoints are JSON over `/api` (ApiResponse envelope: `success/message/data`, plus an optional machine-readable `code` on business-rule rejections - see the failure-codes table below). Auth = JWT bearer. Staff endpoints are gated `STAFF_OR_CLERK` and tenant-scoped by `TenantGuard` unless noted. 403 = cross-tenant or insufficient role; 400 = validation/lifecycle/business-rule rejection.
 
 Base paths: staff/event endpoints under `/api/communion/**`; membership-card endpoints under `/api/membership-card/**`.
 
@@ -23,7 +23,7 @@ CLOSED/CANCELLED events reject verify/record with **400**.
 |---|---|---|
 | POST | `/api/communion/events/{id}/verify` | Body `{ identityToken, method: "QR"\|"MEMBER_APP", idempotencyKey? }`. Read-only pipeline (12 steps, see architecture doc). Returns member identity + eligibility + previous-communion count and `requiresConfirmation: true`. **Does not record.** |
 | POST | `/api/communion/events/{id}/records` | Explicit confirm `{ identityToken, method, idempotencyKey }`. Re-runs every check; idempotent on `idempotencyKey` (replay returns original record); duplicate → 400; race-safe via unique `active_slot`. Audits `COMMUNION_RECORD`. |
-| GET | `/api/communion/events/{id}/records` | **Spec §19** — all records for one event (RECORDED + VOIDED), newest first, each with the resolved `memberName`. Staff of the event's congregation or SUPER_ADMIN; 403 otherwise. |
+| GET | `/api/communion/events/{id}/records` | **Spec §19** - all records for one event (RECORDED + VOIDED), newest first, each with the resolved `memberName`. Staff of the event's congregation or SUPER_ADMIN; 403 otherwise. |
 | POST | `/api/communion/events/{id}/records/manual` | Manual fallback `{ memberId, reason, note? }`. `reason` required; method = `MANUAL`; **all security checks still apply** (duplicate/eligibility/scope). Audited. |
 | POST | `/api/communion/records/{recordId}/void` | Soft-void `{ reason }` (required). Frees the `active_slot` (member may be re-recorded). Both rows kept forever; audited `COMMUNION_VOIDED`. |
 | GET | `/api/communion/events/{id}/report` | Recorded/voided/duplicates-blocked/attempt counts + method breakdown + congregation member count + **spec §33 additions**: `rejectedAttempts` (audit-derived), `pendingEligibility`, `restrictedMembers`, `suspendedMembers` |
@@ -40,9 +40,9 @@ CLOSED/CANCELLED events reject verify/record with **400**.
 
 | Method | Path | Notes |
 |---|---|---|
-| POST | `/api/communion/record` | Original congregation-wide record (staff) — **unchanged** |
-| GET | `/api/communion/me` | Member's own communion history — **unchanged** |
-| GET | `/api/communion/congregation` | Staff view — **unchanged** |
+| POST | `/api/communion/record` | Original congregation-wide record (staff) - **unchanged** |
+| GET | `/api/communion/me` | Member's own communion history - **unchanged** |
+| GET | `/api/communion/congregation` | Staff view - **unchanged** |
 
 ## Membership card / credential (extended, not replaced)
 
@@ -67,7 +67,7 @@ CLOSED/CANCELLED events reject verify/record with **400**.
 
 ## Machine-readable failure codes (spec §31 / STEP 12)
 
-Business-rule rejections carry a stable `code` in the envelope (`{ success:false, message, data:null, code }`). The scanner UI keys off these so every failure state renders its distinct §31 message — never a generic error. Pastoral states (duplicate/pending/restricted/closed) show amber; security states (invalid/tampered/inactive/wrong congregation/unauthorized) show red.
+Business-rule rejections carry a stable `code` in the envelope (`{ success:false, message, data:null, code }`). The scanner UI keys off these so every failure state renders its distinct §31 message - never a generic error. Pastoral states (duplicate/pending/restricted/closed) show amber; security states (invalid/tampered/inactive/wrong congregation/unauthorized) show red.
 
 | Code | Meaning | HTTP |
 |---|---|---|
@@ -82,7 +82,7 @@ Business-rule rejections carry a stable `code` in the envelope (`{ success:false
 | `REASON_REQUIRED` | Manual record without a reason | 400 |
 | `UNAUTHORIZED` | Account disabled at credential verification | 400 |
 
-Legacy string-only violations keep `code = null` — existing consumers see no shape change.
+Legacy string-only violations keep `code = null` - existing consumers see no shape change.
 
 ## Rate limits
 

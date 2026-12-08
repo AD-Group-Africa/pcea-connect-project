@@ -23,7 +23,7 @@ import androidx.appcompat.app.AppCompatActivity
  * web application. The web app is the product; this shell adds:
  *  - Android back-button navigation inside the web app
  *  - allow-listed navigation (only the demo host renders in-app; everything
- *    else — YouTube livestreams, mailto:, tel: — opens in the browser/app)
+ *    else - YouTube livestreams, mailto:, tel: - opens in the browser/app)
  *  - a branded splash and a friendly offline/retry state
  *  - file-chooser support so web forms (uploads) still work
  *

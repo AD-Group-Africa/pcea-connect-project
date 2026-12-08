@@ -1,5 +1,5 @@
 /**
- * Minimal offline queue for Communion recording — server-authoritative design.
+ * Minimal offline queue for Communion recording - server-authoritative design.
  *
  * Offline, the device NEVER decides eligibility. It only queues a scan attempt
  * (the signed credential + event + idempotency key). On reconnect the SAME
@@ -9,7 +9,7 @@
  * authority. A replay can therefore never create a second record.
  *
  * Storage: AES-GCM encrypted JSON in localStorage (key generated per device and
- * kept beside it — at-rest obfuscation consistent with the app's existing token
+ * kept beside it - at-rest obfuscation consistent with the app's existing token
  * storage model; NOT protection against a compromised device. Lost-device
  * mitigation: 24h retention, 200-item cap, operator account revocation, and
  * server-side idempotency). Design rationale: docs/COMMUNION_OFFLINE_DESIGN.md.
@@ -24,7 +24,7 @@ export interface QueuedCommunionRecord {
   idempotencyKey: string;
   deviceId: string;
   note: string;
-  /** Parsed from MC1.<memberId>… — LOCAL duplicate guard only, never trusted. */
+  /** Parsed from MC1.<memberId>… - LOCAL duplicate guard only, never trusted. */
   memberIdHint: string;
   /** Best-effort display label ("Offline scan" when the member could not be resolved). */
   memberLabel: string;
@@ -172,7 +172,7 @@ export async function syncQueuedRecords(
         result.errors.push(response.data?.message ?? "Rejected on sync");
       } else {
         keep.push({ ...record, attempts: record.attempts + 1, lastError: "network" });
-        result.errors.push("Still offline — queued records kept");
+        result.errors.push("Still offline - queued records kept");
         break; // stop at the first network failure; stay quiet until reconnected
       }
     }

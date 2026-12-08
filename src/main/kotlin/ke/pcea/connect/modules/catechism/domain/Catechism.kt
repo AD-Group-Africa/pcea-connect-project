@@ -5,13 +5,13 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 
 /**
- * Catechism foundation — a reusable learning structure built on the shared Ministry
+ * Catechism foundation - a reusable learning structure built on the shared Ministry
  * framework (a Catechism course belongs to a congregation). The hierarchy is:
  *
  *   COURSE → MODULE → LESSON → ENROLLMENT → PROGRESS → ASSESSMENT
  *
  * Confirmation criteria and theological progression rules are deliberately NOT
- * hard-coded — the workflow is configurable through the [status] and [sequenceOrder]
+ * hard-coded - the workflow is configurable through the [status] and [sequenceOrder]
  * fields. This is a foundation, not a full LMS.
  */
 @Entity
@@ -52,7 +52,7 @@ data class CatechismLesson(
 
 /**
  * A learner (user) enrolled in a catechism course. Enrollment is the gateway to
- * progress and assessment — only enrolled learners (or their teacher) see their
+ * progress and assessment - only enrolled learners (or their teacher) see their
  * own progress. Object-level authorization enforced in the service layer.
  */
 @Entity
@@ -82,7 +82,7 @@ data class CatechismProgress(
 )
 
 /**
- * Assessment result for a lesson — records a score. Only the learner and authorized
+ * Assessment result for a lesson - records a score. Only the learner and authorized
  * teachers see assessment results.
  */
 @Entity

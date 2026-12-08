@@ -403,8 +403,8 @@ export default function ChurchProfilePage() {
               <h2 className="font-display text-lg font-semibold text-foreground">Becoming a member</h2>
             </div>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              A request is reviewed by the parish. The exact steps — catechism, interview or
-              session approval — vary by parish and are configurable, subject to church approval.
+              A request is reviewed by the parish. The exact steps - catechism, interview or
+              session approval - vary by parish and are configurable, subject to church approval.
             </p>
             <ol className="mt-3 space-y-1.5 text-xs text-muted-foreground">
               <li>1. Submit a membership request</li>
@@ -459,7 +459,7 @@ export default function ChurchProfilePage() {
                 <p className="mt-2 font-display text-lg font-semibold text-foreground">Request recorded</p>
                 <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
                   This demonstration saved your request locally. In production the parish office
-                  receives it and confirms membership — the app never grants membership by itself.
+                  receives it and confirms membership - the app never grants membership by itself.
                 </p>
                 <button
                   type="button"

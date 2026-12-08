@@ -9,11 +9,11 @@ import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
 
 /**
- * Catechism service — enforces object-level authorization.
+ * Catechism service - enforces object-level authorization.
  *
  * A learner sees only their own enrollment, progress and assessment results.
  * A CATECHISM_TEACHER sees learners enrolled in courses they can access (via
- * congregation-wide roles). The workflow is configurable — no hard-coded
+ * congregation-wide roles). The workflow is configurable - no hard-coded
  * confirmation criteria or theological progression rules.
  */
 @Service

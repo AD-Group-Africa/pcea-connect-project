@@ -220,7 +220,7 @@ bullet_slide(
     "Institutional digital transformation vision",
     "Why the Church is building this",
     [
-        ("Presence. ", "Meet the Church where members already are — on the phone in their pocket."),
+        ("Presence. ", "Meet the Church where members already are - on the phone in their pocket."),
         ("Membership. ", "A trustworthy member experience: identity, belonging and pastoral care in one place."),
         ("Livelihoods. ", "Turn Church community into economic opportunity through a trusted employment network."),
         ("Stewardship. ", "Digital giving that is transparent, accountable and settled only on verified confirmation."),
@@ -294,8 +294,8 @@ text(s, 5.9, 4.62, 1.6, 0.4, "VISIT", size=10, color=GREY, bold=True, align=PP_A
 band(
     s, 0.55, 5.9, 12.2, 0.8, NAVY,
     [
-        "Configurable cross-application entry points (environment URLs) — verified live in both apps",
-        "Single identity, unified giving and parish-scoped employer accounts arrive in later releases — not in V1.0",
+        "Configurable cross-application entry points (environment URLs) - verified live in both apps",
+        "Single identity, unified giving and parish-scoped employer accounts arrive in later releases - not in V1.0",
     ],
     size=12,
 )
@@ -305,7 +305,7 @@ s.notes_slide.notes_text_frame.text = "The two applications remain separated in 
 # ── 5 · Connect intro ────────────────────────────────────────────────────────
 content_slide(
     5,
-    "PCEA Connect — the member home",
+    "PCEA Connect - the member home",
     "Institutional church & membership platform",
     CONNECT / "home-1440.png",
     "Member dashboard with next service, announcements, giving snapshot, fellowship spotlights and role-scoped workspace.",
@@ -345,13 +345,13 @@ content_slide(
     "Giving and digital engagement",
     "Tithes · offerings · development · appeals",
     CONNECT / "giving-1440.png",
-    "Amount, category, church and M-Pesa readiness with phone validation; submissions produce pending references only — never a simulated success.",
+    "Amount, category, church and M-Pesa readiness with phone validation; submissions produce pending references only - never a simulated success.",
 )
 
 # ── 10 · Works intro ────────────────────────────────────────────────────────
 content_slide(
     10,
-    "PCEA Works — where members find work",
+    "PCEA Works - where members find work",
     "V1.0 demonstration · separate application",
     WORKS / "00-signin-ecosystem.png",
     "Institutional sign-in with the PCEA identity line and a configurable entry point back to PCEA Connect.",
@@ -371,7 +371,7 @@ content_slide(
 s = slide()
 bg(s)
 gold_rule(s, 0.55, 0.72)
-eyebrow(s, 0.55, 0.86, 6.0, "Job seeker demonstration — Grace Wanjiru", color=GREEN)
+eyebrow(s, 0.55, 0.86, 6.0, "Job seeker demonstration - Grace Wanjiru", color=GREEN)
 text(s, 0.55, 1.08, 8.0, 0.7, "From sign-in to saved applications", size=26, color=NAVY, bold=True)
 picture(s, WORKS / "01-grace-home.png", 0.55, 1.95, w=6.1)
 picture(s, WORKS / "12-peter-profile.png", 6.95, 1.95, w=5.8)
@@ -409,7 +409,7 @@ footer(s, 13)
 s = slide()
 bg(s)
 gold_rule(s, 0.55, 0.72)
-eyebrow(s, 0.55, 0.86, 7.5, "Employer demonstration — David Mwangi, AD Group Africa", color=GREEN)
+eyebrow(s, 0.55, 0.86, 7.5, "Employer demonstration - David Mwangi, AD Group Africa", color=GREEN)
 text(s, 0.55, 1.08, 9.5, 0.7, "Managing applications with dignity and speed", size=26, color=NAVY, bold=True)
 picture(s, WORKS / "16-david-applicants-inbox.png", 0.55, 1.95, w=5.9)
 picture(s, WORKS / "17-david-applicant-view.png", 6.85, 1.95, w=5.9)
@@ -443,7 +443,7 @@ bullet_slide(
     "How the ecosystem fits together",
     [
         ("Separate codebases. ", "Connect and Works remain independent repositories with independent releases."),
-        ("Entry points, not rewrites. ", "Each app links to the other through configurable environment URLs — verified in both directions today."),
+        ("Entry points, not rewrites. ", "Each app links to the other through configurable environment URLs - verified in both directions today."),
         ("Works stack. ", "FastAPI + PostgreSQL + Redis; Vite/React frontend; 335 backend and 81 frontend tests passing on the demo branch."),
         ("Connect stack. ", "Existing Kotlin/Spring Boot backend and Next.js frontend preserved; new member experience runs a labelled demonstration session until the backend is started."),
         ("Planned convergence. ", "Shared member identity, one giving stack and parish-scoped employer accounts are designed but intentionally not built into V1.0."),
@@ -469,7 +469,7 @@ bullet_slide(
 # ── 18 · Readiness ───────────────────────────────────────────────────────────
 bullet_slide(
     18,
-    "Current readiness — verified capabilities",
+    "Current readiness - verified capabilities",
     "What demonstrably works today",
     [
         ("Connect. ", "Production build passing; 24 routes verified over local + public tunnel; giving, membership request, pledge, QR and role flows exercised live."),

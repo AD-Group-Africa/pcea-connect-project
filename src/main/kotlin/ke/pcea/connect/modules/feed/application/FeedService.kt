@@ -18,7 +18,7 @@ class FeedService(
     private val userRepo: UserRepository
 ) {
     /**
-     * Creates a post. The congregation is ALWAYS the author's own — a client-supplied
+     * Creates a post. The congregation is ALWAYS the author's own - a client-supplied
      * congregationId is ignored, so content can never be injected into another church.
      * Posts default to CONGREGATION visibility (kept inside the author's church).
      */

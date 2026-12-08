@@ -118,7 +118,7 @@ export default function VolunteerPage() {
       await api.post(`/api/volunteer/signups?scheduleId=${scheduleId}`, { userId, role: "" });
       toast.success("You're signed up. Thank you for serving!");
     } catch (e) {
-      toast.error(apiErrorMessage(e, "Could not sign you up — you may already be signed up."));
+      toast.error(apiErrorMessage(e, "Could not sign you up - you may already be signed up."));
     }
   };
 
@@ -190,7 +190,7 @@ export default function VolunteerPage() {
                 <Card key={h.id} className="border-0 bg-card p-4 shadow-lg">
                   <Clock className="mr-2 inline h-4 w-4 text-royal" aria-hidden="true" />
                   <span className="text-foreground">{h.hours} {h.hours === 1 ? "hour" : "hours"}</span>
-                  <span className="text-muted-foreground"> — {new Date(h.date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span>
+                  <span className="text-muted-foreground"> - {new Date(h.date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span>
                 </Card>
               ))
             )}
@@ -201,7 +201,7 @@ export default function VolunteerPage() {
       {/* Schedule dialog */}
       <Dialog open={schedTeam !== null} onOpenChange={(open) => { if (!open) setSchedTeam(null) }}>
         <DialogContent className="sm:max-w-md">
-          <DialogHeader><DialogTitle>Schedule Service{schedTeam ? ` — ${schedTeam.name}` : ""}</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>Schedule Service{schedTeam ? ` - ${schedTeam.name}` : ""}</DialogTitle></DialogHeader>
           <div className="space-y-3">
             <div><Label htmlFor="sched-event">Event / Activity</Label>
               <Input id="sched-event" value={eventName} onChange={(e) => setEventName(e.target.value)} placeholder="Sunday ushering, cleaning day…" required /></div>
@@ -216,7 +216,7 @@ export default function VolunteerPage() {
       <Dialog open={signupTeam !== null} onOpenChange={(open) => { if (!open) setSignupTeam(null) }}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Sign Up to Serve{signupTeam ? ` — ${signupTeam.name}` : ""}</DialogTitle>
+            <DialogTitle>Sign Up to Serve{signupTeam ? ` - ${signupTeam.name}` : ""}</DialogTitle>
           </DialogHeader>
           {loadingSchedules ? (
             <Skeleton className="h-24 w-full" />

@@ -6,7 +6,7 @@ export default function PrivacyPage() {
     <div style={{ minHeight: "100vh", backgroundColor: "#FBF8F1", color: "#0B1733", fontFamily: "var(--font-jakarta), system-ui, sans-serif" }}>
       <div style={{ maxWidth: "800px", margin: "0 auto", padding: "3rem 1.5rem" }}>
         <h1 style={{ fontSize: "2rem", fontWeight: 700, color: "#0B1733", marginBottom: "0.5rem" }}>Privacy Policy</h1>
-        <p style={{ color: "#5A6478", fontSize: "0.875rem", marginBottom: "2rem" }}>PCEA &mdash; One Connected Church</p>
+        <p style={{ color: "#5A6478", fontSize: "0.875rem", marginBottom: "2rem" }}>PCEA - One Connected Church</p>
 
         <Section title="Information We Collect">
           <p>PCEA collects information you provide directly, including:</p>
@@ -16,7 +16,7 @@ export default function PrivacyPage() {
             <li>Worship attendance records</li>
             <li>Giving and payment information (processed securely via M-Pesa)</li>
             <li>Pastoral care requests (visible only to authorized pastoral staff)</li>
-            <li>Sunday School enrollment data (children's records — see <Link href="/child-privacy" style={{ color: "#1B2E8C" }}>Child Privacy</Link>)</li>
+            <li>Sunday School enrollment data (children's records - see <Link href="/child-privacy" style={{ color: "#1B2E8C" }}>Child Privacy</Link>)</li>
             <li>Notification preferences</li>
           </ul>
         </Section>

@@ -1,6 +1,6 @@
-# Sacrament Lifecycle — Design & Roadmap
+# Sacrament Lifecycle - Design & Roadmap
 
-**Scope of this phase:** Communion Tracker MVP only. This document defines the intended lifecycle and the configurable foundation — nothing theological is hard-coded into the application, and no large catechism/confirmation implementation was invented here.
+**Scope of this phase:** Communion Tracker MVP only. This document defines the intended lifecycle and the configurable foundation - nothing theological is hard-coded into the application, and no large catechism/confirmation implementation was invented here.
 
 ## 1. Intended lifecycle
 
@@ -17,16 +17,16 @@ Membership (active, congregation-scoped)
 
 The `catechism` module already provides (migrations through V048):
 
-- `courses`, `modules`, `lessons` — teaching structure with `CATECHISM_TEACHER` role
-- `enrollments`, `progress`, `assessments` — per-member learning records
+- `courses`, `modules`, `lessons` - teaching structure with `CATECHISM_TEACHER` role
+- `enrollments`, `progress`, `assessments` - per-member learning records
 - congregation scoping + authorization consistent with the rest of the system
 
-**Decision:** do not rewrite or extend it in this milestone. Future work links catechism *completion events* to the eligibility/requirements layer below — not by auto-granting communion eligibility, but by surfacing completion as one (configurable) requirement.
+**Decision:** do not rewrite or extend it in this milestone. Future work links catechism *completion events* to the eligibility/requirements layer below - not by auto-granting communion eligibility, but by surfacing completion as one (configurable) requirement.
 
 ## 3. What this milestone delivered
 
 - `communion_eligibility` per member: `ELIGIBLE / PENDING / RESTRICTED / SUSPENDED`, note + set-by/set-at, audited changes (`COMMUNION_ELIGIBILITY_CHANGED`), defaults to PENDING, never persisted on read.
-- Eligibility is deliberately **independent of QR validity** — identity ≠ communion standing.
+- Eligibility is deliberately **independent of QR validity** - identity ≠ communion standing.
 
 ## 4. Configurable sacrament requirements (next milestone design)
 
@@ -40,13 +40,13 @@ sacrament_requirements
 
 Semantics:
 - Each congregation configures which requirements apply to `COMMUNION` (default template seeded per congregation, freely editable by authorized administrators).
-- Requirement evaluation happens **in addition to** the pastoral `CommunionEligibility` flag — pastoral override always wins (a pastor may grant or restrict regardless of engine output).
+- Requirement evaluation happens **in addition to** the pastoral `CommunionEligibility` flag - pastoral override always wins (a pastor may grant or restrict regardless of engine output).
 - Every evaluation result and every configuration change is audited.
 - The engine returns PENDING + missing-requirements list; the member-facing page shows what's outstanding (e.g. "Confirmation pending").
 
 ## 5. Confirmation records (next milestone design)
 
-A small `confirmation_records` table (member, congregation, date, officiant, notes, audited) — enough to satisfy the CONFIRMATION requirement key. Intentionally minimal; full rites-of-passage module is out of scope.
+A small `confirmation_records` table (member, congregation, date, officiant, notes, audited) - enough to satisfy the CONFIRMATION requirement key. Intentionally minimal; full rites-of-passage module is out of scope.
 
 ## 6. Non-goals
 

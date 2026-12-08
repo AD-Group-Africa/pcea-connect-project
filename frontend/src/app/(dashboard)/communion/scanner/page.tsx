@@ -31,7 +31,7 @@ import {
 /**
  * Elder Communion scanner. Optimized for repeated use during a service:
  *   VERIFY → (recordable) RECORD COMMUNION → SCAN NEXT MEMBER
- * A scan NEVER auto-records — the elder confirms every record explicitly.
+ * A scan NEVER auto-records - the elder confirms every record explicitly.
  * Duplicate, ineligible, wrong-congregation and closed-event cases are all
  * server-checked again at record time.
  */
@@ -199,7 +199,7 @@ export default function CommunionScannerPage() {
     setError(communionErrorMessage(e, fallback));
   }, []);
 
-  // NFC capability is device/browser truth — detect it once on the client; never faked.
+  // NFC capability is device/browser truth - detect it once on the client; never faked.
   useEffect(() => {
     setNfc(nfcSupport());
   }, []);
@@ -262,9 +262,9 @@ export default function CommunionScannerPage() {
         const noResponse = !((e as { response?: unknown } | null | undefined)?.response);
         if (noResponse && offlineQueueAvailable()) {
           // Offline: offer the queue instead of a dead end. Verification is deferred
-          // to sync — the server revalidates everything before recording.
+          // to sync - the server revalidates everything before recording.
           setOfflineOffer(token.trim());
-          setError("Network unreachable — you can queue this scan for offline sync. The server will validate it on reconnect.");
+          setError("Network unreachable - you can queue this scan for offline sync. The server will validate it on reconnect.");
         } else {
           showFailure(e, "Verification failed. Check the credential and try again.");
         }
@@ -420,7 +420,7 @@ export default function CommunionScannerPage() {
                     {new Date(e.serviceDate).toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" })}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {e.serviceStartTime?.slice(0, 5)}{e.serviceEndTime ? `–${e.serviceEndTime.slice(0, 5)}` : ""}{e.location ? ` · ${e.location}` : ""}
+                    {e.serviceStartTime?.slice(0, 5)}{e.serviceEndTime ? `-${e.serviceEndTime.slice(0, 5)}` : ""}{e.location ? ` · ${e.location}` : ""}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -512,7 +512,7 @@ export default function CommunionScannerPage() {
                 </div>
                 {offlineOffer && (
                   <div className="rounded-lg border border-amber-500/30 bg-gold-soft p-3 text-sm text-gold-ink">
-                    <p>Network unreachable — queue this scan for offline sync? The server will validate it on reconnect.</p>
+                    <p>Network unreachable - queue this scan for offline sync? The server will validate it on reconnect.</p>
                     <Button
                       variant="outline"
                       size="sm"
@@ -543,7 +543,7 @@ export default function CommunionScannerPage() {
                 )}
                 {pendingOffline > 0 && (
                   <div className="flex items-center justify-between gap-2 rounded-lg border border-amber-500/30 bg-gold-soft p-3 text-sm text-gold-ink">
-                    <span>⚠ {pendingOffline} queued offline — validated by the server on sync.</span>
+                    <span>⚠ {pendingOffline} queued offline - validated by the server on sync.</span>
                     <Button size="sm" variant="outline" onClick={() => void syncOffline()} disabled={syncing}>
                       {syncing ? "Syncing…" : "Sync now"}
                     </Button>
@@ -578,7 +578,7 @@ export default function CommunionScannerPage() {
                       <XCircle className="size-4 shrink-0 text-gold-ink" aria-hidden="true" />
                     )}
                     <span className="text-foreground">{entry.displayName}</span>
-                    <span className="text-xs text-muted-foreground">— {entry.detail}</span>
+                    <span className="text-xs text-muted-foreground">- {entry.detail}</span>
                   </li>
                 ))}
               </ul>
@@ -619,7 +619,7 @@ export default function CommunionScannerPage() {
 
             {offlineQueuedName ? (
               <div className="rounded-lg border border-amber-500/30 bg-gold-soft p-3 text-sm text-gold-ink">
-                ⚠ {offlineQueuedName} — queued offline. The server validates and records it on sync;
+                ⚠ {offlineQueuedName} - queued offline. The server validates and records it on sync;
                 duplicate protection still applies.
                 <Button variant="outline" size="sm" className="mt-2" onClick={resetScan}>
                   Scan Next Member
@@ -669,7 +669,7 @@ export default function CommunionScannerPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-label="Manual member recording">
           <Card className="w-full max-w-md">
             <CardHeader>
-              <CardTitle className="text-base">Manual Recording — Search Member</CardTitle>
+              <CardTitle className="text-base">Manual Recording - Search Member</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               <Input
@@ -702,7 +702,7 @@ export default function CommunionScannerPage() {
                   id="manual-reason"
                   value={manualReason}
                   onChange={(e) => setManualReason(e.target.value)}
-                  placeholder="e.g. Card damaged — identity confirmed from the roll"
+                  placeholder="e.g. Card damaged - identity confirmed from the roll"
                 />
               </div>
               <div>

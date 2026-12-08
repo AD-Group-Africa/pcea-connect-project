@@ -93,7 +93,7 @@ class WorshipService(
         givingInformation: String, livestreamUrl: String, specialEvents: String
     ): Bulletin {
         val b = Bulletin(
-            title = title.ifBlank { "Weekly Bulletin — $serviceDate" },
+            title = title.ifBlank { "Weekly Bulletin - $serviceDate" },
             congregationId = congregationId, churchServiceId = churchServiceId, serviceDate = serviceDate,
             welcomeMessage = welcomeMessage, orderOfService = orderOfService, scriptureRef = scriptureRef,
             preacher = preacher, sermonTheme = sermonTheme, announcements = announcements,

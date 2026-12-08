@@ -40,7 +40,7 @@ interface LivestreamProvider {
 }
 
 /**
- * YouTube implementation — handles URL parsing and embed generation.
+ * YouTube implementation - handles URL parsing and embed generation.
  *
  * INTEGRITY: Does NOT call the YouTube Data API. Live-status is NOT fabricated.
  * The LivestreamService determines live-status from the persisted StreamStatus enum,

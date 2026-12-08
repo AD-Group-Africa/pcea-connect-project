@@ -1,10 +1,10 @@
-# Communion Tracker — Security
+# Communion Tracker - Security
 
-All controls below were **verified** by the integration suite (`CommunionTrackerIntegrationTest`, full suite 62 tests / 0 failures / 1 skipped) and by live Journey-4 security probes (11 PASS / 0 FAIL — see `COMMUNION_E2E.md`).
+All controls below were **verified** by the integration suite (`CommunionTrackerIntegrationTest`, full suite 62 tests / 0 failures / 1 skipped) and by live Journey-4 security probes (11 PASS / 0 FAIL - see `COMMUNION_E2E.md`).
 
 ## 1. Identity credential (preserved & extended)
 
-- Format `MC1.<memberId>.<issuedAtEpochSec>.<hmac>` — HMAC-SHA256 over memberId + issuedAt, key = `app.credential-secret` (fallback `jwt.secret`), max age 1095 days. **No PII in the QR payload** — only opaque member id + timestamp + signature.
+- Format `MC1.<memberId>.<issuedAtEpochSec>.<hmac>` - HMAC-SHA256 over memberId + issuedAt, key = `app.credential-secret` (fallback `jwt.secret`), max age 1095 days. **No PII in the QR payload** - only opaque member id + timestamp + signature.
 - Rendering stays in-backend via ZXing (no external QR services, no hand-rolled encoder).
 - `verify()` rejects: tampered signature, expired, unknown member, disabled (revoked) account.
 - NEW: `POST /api/membership-card/{memberId}/revoke` (SUPER_ADMIN) disables the account and audits `IDENTITY_CREDENTIAL_REVOKED`; the credential then fails verification (probe-verified: revoke → 200, subsequent verify → 400).
@@ -38,22 +38,22 @@ A valid signature proves *identity only*. Recording additionally requires `Commu
 
 ## 6. Audit trail (append-only)
 
-Shared `AuditLog` (append-only, REQUIRES_NEW transaction — audit failure never blocks the business action). Communion actions audited:
+Shared `AuditLog` (append-only, REQUIRES_NEW transaction - audit failure never blocks the business action). Communion actions audited:
 
 `COMMUNION_RECORD` · `COMMUNION_RECORD_MANUAL` · `COMMUNION_VOIDED` · `COMMUNION_ELIGIBILITY_CHANGED` · `COMMUNION_VERIFICATION_ATTEMPT` (including REJECTED outcomes) · `COMMUNION_DUPLICATE_BLOCKED` · `IDENTITY_CREDENTIAL_REVOKED`.
 
 No secrets, tokens, or pastoral note contents are written to audit detail.
 
-## 7. NFC — adapter implemented, device validation pending (AMBER)
+## 7. NFC - adapter implemented, device validation pending (AMBER)
 
-The `IdentityReaderRegistry` abstraction maps methods to readers; NFC still has no registered reader and requests with `method=NFC` get an explicit HTTP 400 (never faked). The frontend adapter (`frontend/src/lib/identity-readers.ts`) detects Web NFC and only enables the NFC control where the browser genuinely supports it (Chrome on Android, secure context); unsupported platforms show the reason (verified live: "NFC unavailable" on desktop Chrome). A tag must carry the same signed MC1 credential as the printed QR — never raw member UUIDs or personal data — and NFC data alone never grants eligibility (the server pipeline is identical). **GREEN requires real-device validation** (tag → reader → backend → record → audit) per the execution-gate policy.
+The `IdentityReaderRegistry` abstraction maps methods to readers; NFC still has no registered reader and requests with `method=NFC` get an explicit HTTP 400 (never faked). The frontend adapter (`frontend/src/lib/identity-readers.ts`) detects Web NFC and only enables the NFC control where the browser genuinely supports it (Chrome on Android, secure context); unsupported platforms show the reason (verified live: "NFC unavailable" on desktop Chrome). A tag must carry the same signed MC1 credential as the printed QR - never raw member UUIDs or personal data - and NFC data alone never grants eligibility (the server pipeline is identical). **GREEN requires real-device validation** (tag → reader → backend → record → audit) per the execution-gate policy.
 
 ## 7b. Offline queue security
 
-Encrypted at rest (AES-GCM, per-device key) with a 24h/200-item bound; the device never evaluates eligibility or trust — it only replays scans through the idempotent endpoint where the server revalidates everything (credential HMAC, account status, congregation scope, eligibility, duplicates, event state). Rejections are dropped with reasons; network failures keep items queued. Device clocks are display-only (the server stamps records and audit times). Lost-device exposure is bounded by retention and operator revocation (revocation blocks sync). Full threat register: `COMMUNION_OFFLINE_DESIGN.md` §13.
+Encrypted at rest (AES-GCM, per-device key) with a 24h/200-item bound; the device never evaluates eligibility or trust - it only replays scans through the idempotent endpoint where the server revalidates everything (credential HMAC, account status, congregation scope, eligibility, duplicates, event state). Rejections are dropped with reasons; network failures keep items queued. Device clocks are display-only (the server stamps records and audit times). Lost-device exposure is bounded by retention and operator revocation (revocation blocks sync). Full threat register: `COMMUNION_OFFLINE_DESIGN.md` §13.
 
 ## 8. Known limitations
 
 - Offline queue is implemented for single-device operation (AMBER); two-device reconciliation rehearsal and real-device airplane-mode testing remain.
 - Multi-congregation administration UX is deferred; tenant scoping itself is enforced and tested.
-- Rate limits are per-instance (in-memory) — horizontal deployments should move counters to a shared store before scale-out.
+- Rate limits are per-instance (in-memory) - horizontal deployments should move counters to a shared store before scale-out.

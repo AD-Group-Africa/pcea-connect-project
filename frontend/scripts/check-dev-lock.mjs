@@ -28,7 +28,7 @@ if (alive) {
   process.exit(1);
 }
 
-// Stale lock from a dead process — safe to remove so the new server can start.
+// Stale lock from a dead process - safe to remove so the new server can start.
 try { unlinkSync(lockPath); } catch { /* raced away */ }
 console.log("[dev] Removed stale Next.js dev lock (previous server is gone). Starting fresh.");
 process.exit(0);

@@ -11,7 +11,7 @@ import { CalendarDays, CheckCircle2, CupSoda, Lock, ShieldCheck } from "lucide-r
 
 /**
  * Member-facing Communion page: eligibility status + the member's own communion
- * history (only their own records — the API scopes /me to the JWT principal).
+ * history (only their own records - the API scopes /me to the JWT principal).
  */
 export default function CommunionPage() {
   const [records, setRecords] = useState<CommunionRecordRow[] | null>(null);
@@ -55,7 +55,7 @@ export default function CommunionPage() {
             <Badge variant={eligibility.status === "ELIGIBLE" ? "default" : "secondary"}>{eligibility.status}</Badge>
             {eligibility.reason && <p className="pt-1 text-xs text-muted-foreground">{eligibility.reason}</p>}
             <p className="text-[11px] text-muted-foreground">
-              Eligibility is a pastoral decision recorded by your congregation — it is independent of your Church ID QR code.
+              Eligibility is a pastoral decision recorded by your congregation - it is independent of your Church ID QR code.
             </p>
           </CardContent>
         </Card>
@@ -77,7 +77,7 @@ export default function CommunionPage() {
             <CalendarDays className="size-8 text-royal" aria-hidden="true" />
             <div>
               <p className="text-sm font-semibold text-foreground">
-                {active[0] ? new Date(active[0].serviceDate).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "—"}
+                {active[0] ? new Date(active[0].serviceDate).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "-"}
               </p>
               <p className="text-xs text-muted-foreground">Most recent</p>
             </div>

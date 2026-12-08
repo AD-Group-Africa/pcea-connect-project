@@ -1,4 +1,4 @@
-# PCEA Connect — Deployment Runbook
+# PCEA Connect - Deployment Runbook
 
 Public target: `https://pcea-connect.com` (Hetzner, Docker Compose).
 
@@ -6,7 +6,7 @@ Status legend: `READY` = tested and passing · `BLOCKED BY EXTERNAL ACCESS` = im
 
 ---
 
-## STEP 1 — DNS (currently BLOCKED BY EXTERNAL ACCESS: domain does not resolve)
+## STEP 1 - DNS (currently BLOCKED BY EXTERNAL ACCESS: domain does not resolve)
 
 1. At the registrar, point the domain at the Hetzner server:
    - `A` record: `pcea-connect.com` → `<SERVER_IPV4>`
@@ -23,9 +23,9 @@ dig +short pcea-connect.com A
 
 ---
 
-## STEP 2 — Hetzner server
+## STEP 2 - Hetzner server
 
-> Server existence/access is NOT CONFIGURED in this repository — create it and note the IP above.
+> Server existence/access is NOT CONFIGURED in this repository - create it and note the IP above.
 
 Requirements: Ubuntu 22.04/24.04, Docker Engine + Compose plugin, ports **80, 443** open (Hetzner Cloud Firewall), SSH on 22.
 
@@ -34,7 +34,7 @@ Requirements: Ubuntu 22.04/24.04, Docker Engine + Compose plugin, ports **80, 44
 sudo apt update && sudo apt install -y docker.io docker-compose-v2
 git clone <YOUR_REPO_URL> pcea-connect && cd pcea-connect
 
-# secrets — never committed (.env is gitignored)
+# secrets - never committed (.env is gitignored)
 cat > .env <<'EOF'
 DB_PASSWORD=<strong password>
 JWT_SECRET=<256-bit random secret>
@@ -58,14 +58,14 @@ Logs: `sudo docker compose -f docker-compose.prod.yml logs -f backend`
 
 ---
 
-## STEP 3 — HTTPS (Let's Encrypt via webroot + bootstrap compose)
+## STEP 3 - HTTPS (Let's Encrypt via webroot + bootstrap compose)
 
 TLS is fully wired: `nginx/nginx.conf` serves the 443 block with HTTP→HTTPS redirect, and `docker-compose.bootstrap.yml` handles the first-boot chicken-and-egg (certbot needs a reachable ACME challenge endpoint before any certificate exists).
 
 1. Start the stack, bootstrap HTTP-only nginx, issue the cert, switch to full TLS:
 
 ```bash
-# app services first (nginx not started — no certs yet)
+# app services first (nginx not started - no certs yet)
 sudo docker compose -f docker-compose.prod.yml up -d db redis backend frontend
 
 # bootstrap: HTTP-only nginx serving /.well-known/acme-challenge/
@@ -98,7 +98,7 @@ HTTPS remains `BLOCKED BY EXTERNAL ACCESS` until DNS is live and the certificate
 
 ---
 
-## STEP 4 — Smoke test after public deployment
+## STEP 4 - Smoke test after public deployment
 
 ```text
 Open https://pcea-connect.com
@@ -108,7 +108,7 @@ Open https://pcea-connect.com
 → Logout → Login again
 ```
 
-Repeat from the Android APK (`PCEA-Connect-Demo-v0.1.apk` — points at this domain by default).
+Repeat from the Android APK (`PCEA-Connect-Demo-v0.1.apk` - points at this domain by default).
 
 Then seed demo content if a demo church is wanted (local demo only, clearly synthetic):
 `npm run seed` inside `frontend/` with `SEED_API_URL=https://pcea-connect.com` and an admin account. Demo emails are `*@demo.local`.
@@ -121,7 +121,7 @@ Then seed demo content if a demo church is wanted (local demo only, clearly synt
 # 1. Backend (H2 in-memory + Flyway, port 8090)
 ./gradlew bootRun --args="--spring.profiles.active=local --server.port=8090"
 
-# 2. Seed demo data (idempotent — safe to re-run)
+# 2. Seed demo data (idempotent - safe to re-run)
 cd frontend && npm install && npm run seed
 
 # 3. Frontend (predev guard checks the dev lock; pin the port)
@@ -139,5 +139,5 @@ Environment: `frontend/.env.local` sets `NEXT_PUBLIC_API_URL=http://localhost:80
 
 Build: `cd android-shell && gradlew.bat assembleRelease`
 Output: `PCEA-Connect-Demo-v0.1.apk` (signed with the local demo keystore, gitignored).
-Embedded URL: `https://pcea-connect.com` (override locally with the `PCEA_SHELL_URL` env var — debug/loopback testing only).
-APK build is READY; end-to-end against the public domain is BLOCKED BY EXTERNAL ACCESS until Steps 1–3 are done.
+Embedded URL: `https://pcea-connect.com` (override locally with the `PCEA_SHELL_URL` env var - debug/loopback testing only).
+APK build is READY; end-to-end against the public domain is BLOCKED BY EXTERNAL ACCESS until Steps 1-3 are done.

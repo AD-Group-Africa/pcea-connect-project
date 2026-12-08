@@ -36,7 +36,7 @@ class ChildAccountController(
         return ResponseEntity.ok(ApiResponse.success(children))
     }
 
-    /** Guardian approval — lets the child sign in. */
+    /** Guardian approval - lets the child sign in. */
     @PostMapping("/children/{childId}/approve")
     @PreAuthorize("isAuthenticated()")
     fun approveChild(auth: Authentication, @PathVariable childId: String): ResponseEntity<ApiResponse<ChildAccountResponse>> {

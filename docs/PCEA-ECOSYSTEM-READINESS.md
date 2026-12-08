@@ -1,4 +1,4 @@
-# PCEA Digital Ecosystem — Readiness Report
+# PCEA Digital Ecosystem - Readiness Report
 
 **Date:** 4 November 2026 · **Scope:** PCEA Connect + PCEA Works final demonstration sprint
 **Status:** Both applications running, tested and presentation-ready
@@ -50,16 +50,16 @@ Tunnels expose **frontend ports only**; Postgres, Redis, MinIO admin and Mailpit
 ## 3. Modified files (complete list, with reasons)
 
 Connect (`pcea-connect-git`):
-1. `frontend/src/app/(member)/works/page.tsx` — updated to real V1.0 status; added env-configured demo link; removed dead register-interest form.
-2. `frontend/.env.local` — appended `NEXT_PUBLIC_WORKS_URL` (existing `NEXT_PUBLIC_API_URL` preserved).
-3. `docs/tools/build_ecosystem_presentation.py`, `docs/architecture/pcea-ecosystem.svg`, `docs/presentation-assets/*`, `docs/PCEA-Ecosystem-Demo.pptx`, `docs/PCEA-ECOSYSTEM-READINESS.md` (this file) — deliverables.
-4. `frontend/scripts/crest-png.mjs` — one-shot helper that renders the crest SVG to PNG for the deck.
+1. `frontend/src/app/(member)/works/page.tsx` - updated to real V1.0 status; added env-configured demo link; removed dead register-interest form.
+2. `frontend/.env.local` - appended `NEXT_PUBLIC_WORKS_URL` (existing `NEXT_PUBLIC_API_URL` preserved).
+3. `docs/tools/build_ecosystem_presentation.py`, `docs/architecture/pcea-ecosystem.svg`, `docs/presentation-assets/*`, `docs/PCEA-Ecosystem-Demo.pptx`, `docs/PCEA-ECOSYSTEM-READINESS.md` (this file) - deliverables.
+4. `frontend/scripts/crest-png.mjs` - one-shot helper that renders the crest SVG to PNG for the deck.
 
 Works (`.demo-v1` worktree):
-5. `apps/web/src/components/layout/AuthLayout.tsx` — institutional Connect entry point + PCEA identity line (gated on `VITE_CONNECT_URL`, so nothing changes when unset).
-6. `apps/web/vite.config.ts` — `server.allowedHosts: [".trycloudflare.com"]` so the public tunnel can reach the dev server.
-7. `apps/web/.env.local` — `VITE_CONNECT_URL` (Connect public URL).
-8. `apps/api/.env` — appended `S3_PUBLIC_BASE_URL` so CV download links are signed against the public MinIO host (verified live: downloads now work through the tunnel, not just localhost).
+5. `apps/web/src/components/layout/AuthLayout.tsx` - institutional Connect entry point + PCEA identity line (gated on `VITE_CONNECT_URL`, so nothing changes when unset).
+6. `apps/web/vite.config.ts` - `server.allowedHosts: [".trycloudflare.com"]` so the public tunnel can reach the dev server.
+7. `apps/web/.env.local` - `VITE_CONNECT_URL` (Connect public URL).
+8. `apps/api/.env` - appended `S3_PUBLIC_BASE_URL` so CV download links are signed against the public MinIO host (verified live: downloads now work through the tunnel, not just localhost).
 
 Nothing was committed, pushed, reset or rebased in either repository.
 
@@ -81,5 +81,5 @@ Nothing was committed, pushed, reset or rebased in either repository.
 
 ## 6. Presentation deliverable
 
-- `docs/PCEA-Ecosystem-Demo.pptx` — 20 slides built per the requested structure, using live screenshots from this session, the crest render and honest labelling; regeneration via `python docs/tools/build_ecosystem_presentation.py`.
+- `docs/PCEA-Ecosystem-Demo.pptx` - 20 slides built per the requested structure, using live screenshots from this session, the crest render and honest labelling; regeneration via `python docs/tools/build_ecosystem_presentation.py`.
 - Architecture diagram: `docs/architecture/pcea-ecosystem.svg` (same content appears as a native slide).

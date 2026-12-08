@@ -310,7 +310,7 @@ class CommunionTrackerIntegrationTest : AbstractIntegrationTest() {
             """{"identityToken":"$credential","method":"QR","idempotencyKey":"test-elg-${System.nanoTime()}"}""", elder.token)
         check(confirm.statusCode == HttpStatus.BAD_REQUEST) { "expected 400 ineligible record, got ${confirm.statusCode}" }
 
-        // Elder marks ELIGIBLE (audited) — now recordable.
+        // Elder marks ELIGIBLE (audited) - now recordable.
         makeMemberEligible(elder, member.id)
         // entityId is the eligibility row id, so search by action across the recent audit trail:
         val all = auditLogRepo.findTop50ByOrderByCreatedAtDesc()
@@ -373,7 +373,7 @@ class CommunionTrackerIntegrationTest : AbstractIntegrationTest() {
         // Valid manual record.
         val key = "test-man3-${System.nanoTime()}"
         val manual = post("/api/communion/events/$eventId/records/manual",
-            """{"memberId":"${member.id}","reason":"Card damaged — identity confirmed from the roll","idempotencyKey":"$key"}""", elder.token)
+            """{"memberId":"${member.id}","reason":"Card damaged - identity confirmed from the roll","idempotencyKey":"$key"}""", elder.token)
         assertOk(manual)
         check(manual.path("data").path("verificationMethod").asText() == "MANUAL") { "manual method: $manual" }
 
@@ -384,7 +384,7 @@ class CommunionTrackerIntegrationTest : AbstractIntegrationTest() {
 
         // Manual is idempotent too.
         val replay = post("/api/communion/events/$eventId/records/manual",
-            """{"memberId":"${member.id}","reason":"Card damaged — identity confirmed from the roll","idempotencyKey":"$key"}""", elder.token)
+            """{"memberId":"${member.id}","reason":"Card damaged - identity confirmed from the roll","idempotencyKey":"$key"}""", elder.token)
         assertOk(replay)
         check(replay.path("data").path("id").asText() == manual.path("data").path("id").asText()) { "manual replay idempotent" }
     }

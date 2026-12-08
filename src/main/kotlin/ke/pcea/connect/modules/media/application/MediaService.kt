@@ -53,7 +53,7 @@ class MediaService(
             .mapNotNull { item -> sermonRepo.findById(item.sermonId).orElse(null) }
     }
 
-    /** Playlists are personal — only the creator may read or extend them. */
+    /** Playlists are personal - only the creator may read or extend them. */
     private fun requirePlaylistOwner(playlistId: String, userId: String) {
         val playlist = playlistRepo.findById(playlistId).orElseThrow { BusinessRuleException("Playlist not found") }
         if (playlist.createdBy != userId) throw TenantViolationException()

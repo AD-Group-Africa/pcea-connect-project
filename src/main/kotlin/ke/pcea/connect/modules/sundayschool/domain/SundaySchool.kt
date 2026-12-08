@@ -6,7 +6,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 
 /**
- * Sunday School domain — a genuinely different user journey (child / parent / teacher)
+ * Sunday School domain - a genuinely different user journey (child / parent / teacher)
  * built on the shared Ministry framework. A SundaySchoolClass belongs to a Ministry of
  * type CHURCH_SCHOOL so it reuses the same membership, events and announcement machinery
  * without duplicating identities.
@@ -41,7 +41,7 @@ data class TeacherAssignment(
 )
 
 /**
- * A child enrolled in Sunday School. Children are NOT stored as users — they have no
+ * A child enrolled in Sunday School. Children are NOT stored as users - they have no
  * login credentials. Their profile is deliberately minimal and is only visible to
  * their linked parents/guardians and assigned teachers.
  */
@@ -60,7 +60,7 @@ data class ChildEnrollment(
 
 /**
  * Links a child to a parent/guardian user account. A parent can only see children
- * linked to their userId — enforced server-side, never just in the frontend.
+ * linked to their userId - enforced server-side, never just in the frontend.
  */
 @Entity
 @Table(name = "sunday_school_parent_links")
@@ -91,7 +91,7 @@ data class SundaySchoolLesson(
 )
 
 /**
- * Sunday School attendance — scoped to a class and a child. Only assigned teachers
+ * Sunday School attendance - scoped to a class and a child. Only assigned teachers
  * and authorized admins can record or view attendance for a class.
  */
 @Entity
@@ -110,7 +110,7 @@ data class SundaySchoolAttendance(
 )
 
 /**
- * Teacher notes / progress observations on a child — scoped. Only the child's
+ * Teacher notes / progress observations on a child - scoped. Only the child's
  * assigned teacher and linked parent can see these notes.
  */
 @Entity

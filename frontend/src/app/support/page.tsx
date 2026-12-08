@@ -6,7 +6,7 @@ export default function SupportPage() {
     <div style={{ minHeight: "100vh", backgroundColor: "#FBF8F1", color: "#0B1733", fontFamily: "var(--font-jakarta), system-ui, sans-serif" }}>
       <div style={{ maxWidth: "800px", margin: "0 auto", padding: "3rem 1.5rem" }}>
         <h1 style={{ fontSize: "2rem", fontWeight: 700, color: "#0B1733", marginBottom: "0.5rem" }}>Support</h1>
-        <p style={{ color: "#5A6478", fontSize: "0.875rem", marginBottom: "2rem" }}>PCEA — One Connected Church</p>
+        <p style={{ color: "#5A6478", fontSize: "0.875rem", marginBottom: "2rem" }}>PCEA - One Connected Church</p>
 
         <div style={{ marginBottom: "2rem" }}>
           <h2 style={{ fontSize: "1.15rem", fontWeight: 600, color: "#0B1733", marginBottom: "0.5rem" }}>Need Help?</h2>

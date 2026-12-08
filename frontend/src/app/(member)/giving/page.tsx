@@ -147,7 +147,7 @@ export default function GivingPage() {
     setSubmitting(false);
     setLastRecord(record);
     if (status === "confirmed") {
-      toast.info("Simulation complete — no money moved and no M-Pesa request was sent.");
+      toast.info("Simulation complete - no money moved and no M-Pesa request was sent.");
     } else if (status === "failed") {
       toast.error("Simulation returned a failed outcome. Nothing was charged.");
     } else {
@@ -157,7 +157,7 @@ export default function GivingPage() {
 
   const downloadReceipt = (record: GivingRecord) => {
     const text = [
-      "PCEA — DEMONSTRATION RECEIPT",
+      "PCEA - DEMONSTRATION RECEIPT",
       "==============================================",
       "This is NOT a valid financial receipt.",
       "No payment was processed and no funds were transferred.",
@@ -191,7 +191,7 @@ export default function GivingPage() {
       <PageHeader
         eyebrow="Giving"
         title="Give with confidence"
-        description="Tithes, offerings and approved appeals for your parish. Every request receives a reference; settlement is confirmed by the payment provider and reconciled by the finance office — never assumed by the app."
+        description="Tithes, offerings and approved appeals for your parish. Every request receives a reference; settlement is confirmed by the payment provider and reconciled by the finance office - never assumed by the app."
       >
         <div className="flex flex-wrap items-center gap-2">
           {!realData ? <DemoTag label="Demonstration payments" /> : null}
@@ -440,7 +440,7 @@ export default function GivingPage() {
                   You are giving
                 </p>
                 <p className="mt-1 font-display text-2xl font-semibold text-foreground">
-                  {Number.isFinite(numericAmount) ? formatKes(numericAmount) : "—"}
+                  {Number.isFinite(numericAmount) ? formatKes(numericAmount) : "-"}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   {selectedCategory.label} · {selectedChurch?.name}

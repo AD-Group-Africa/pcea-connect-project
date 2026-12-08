@@ -60,7 +60,7 @@ export default function FeedPage() {
     }
     setPosting(true)
     try {
-      // congregationId is derived server-side from membership — the value here is ignored.
+      // congregationId is derived server-side from membership - the value here is ignored.
       await api.post("/api/feed", { content: content.trim(), type: "TEXT", mediaUrl, congregationId: "", ministryId: null })
       setNewPostOpen(false)
       setContent("")
@@ -79,7 +79,7 @@ export default function FeedPage() {
       await api.post(`/api/feed/${postId}/react`, { type })
       setRefresh(refresh + 1)
     } catch (e) {
-      toast.error(apiErrorMessage(e, "Reaction not added — you may have already reacted to this post."))
+      toast.error(apiErrorMessage(e, "Reaction not added - you may have already reacted to this post."))
     }
   }
 

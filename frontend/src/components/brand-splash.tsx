@@ -2,7 +2,7 @@ import { PceaLogoMark } from "@/components/pcea-logo";
 import { cn } from "@/lib/utils";
 
 /**
- * Branded loading/splash state — the finalized app icon with a gentle pulse,
+ * Branded loading/splash state - the finalized app icon with a gentle pulse,
  * used as the route-level loading treatment so every async navigation shows
  * PCEA identity instead of a blank screen or a generic spinner.
  *

@@ -16,7 +16,7 @@ class TenantViolationException : RuntimeException("Access denied")
  *
  * Derives the caller's congregation from the authenticated principal (users.congregation_id)
  * and compares it against the congregation that owns the target resource. Client-supplied
- * congregation/member/group ids are treated as untrusted references — ownership is always
+ * congregation/member/group ids are treated as untrusted references - ownership is always
  * resolved server-side here.
  *
  * Staff roles are congregation-scoped too: an admin of congregation A does not gain

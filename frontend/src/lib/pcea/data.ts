@@ -1,7 +1,7 @@
 /**
  * PCEA demonstration content.
  *
- * IMPORTANT — provenance of this data:
+ * IMPORTANT - provenance of this data:
  *   • Church names, presbyteries and towns are drawn from public PCEA
  *     structure. Service times, contacts and leadership are SAMPLE values.
  *   • Everything here is labelled "Demonstration data" in the interface and
@@ -277,12 +277,12 @@ export const SERMONS: Sermon[] = [
     title: "The Fire That Leads",
     speaker: "Sample Preacher",
     role: "Parish Minister",
-    scripture: "Exodus 13:21–22",
+    scripture: "Exodus 13:21-22",
     date: "2026-11-01",
     duration: "38 min",
     series: "Rooted in the Wilderness",
     summary:
-      "God's presence does not remove the desert — it accompanies us through it. A reflection on the flame that led Israel and the Spirit that leads the Church.",
+      "God's presence does not remove the desert - it accompanies us through it. A reflection on the flame that led Israel and the Spirit that leads the Church.",
     provider: "demo",
     accent: "#1B2E8C",
   },
@@ -292,7 +292,7 @@ export const SERMONS: Sermon[] = [
     title: "One Bread, One Body",
     speaker: "Sample Preacher",
     role: "Parish Minister",
-    scripture: "1 Corinthians 10:16–17",
+    scripture: "1 Corinthians 10:16-17",
     date: "2026-10-25",
     duration: "32 min",
     series: "The Communion Table",
@@ -322,12 +322,12 @@ export const SERMONS: Sermon[] = [
     title: "The Dove and the Deep",
     speaker: "Sample Preacher",
     role: "Parish Minister",
-    scripture: "Genesis 8:8–11",
+    scripture: "Genesis 8:8-11",
     date: "2026-10-11",
     duration: "35 min",
     series: "Rooted in the Wilderness",
     summary:
-      "Waiting is a spiritual discipline. The dove returned twice before it found dry ground — and so do we.",
+      "Waiting is a spiritual discipline. The dove returned twice before it found dry ground - and so do we.",
     provider: "demo",
     accent: "#155E75",
   },
@@ -351,7 +351,7 @@ export const EVENTS: ChurchEvent[] = [
     title: "Sunday Worship & Holy Communion",
     date: "2026-11-08",
     time: "9:00 AM",
-    venue: "PCEA St. Andrew's — Main Sanctuary",
+    venue: "PCEA St. Andrew's - Main Sanctuary",
     category: "Worship",
     description:
       "The Lord's Supper is celebrated at the main service. Elders will serve the congregation by district.",
@@ -390,12 +390,12 @@ export const EVENTS: ChurchEvent[] = [
     ministry: "Youth",
     category: "Youth",
     description:
-      "A morning on skills, applications and enterprise — the first PCEA Works community session.",
+      "A morning on skills, applications and enterprise - the first PCEA Works community session.",
     status: "demonstration",
   },
   {
     id: "ev-005",
-    title: "Community Food Collection — Ikobi ria gai",
+    title: "Community Food Collection - Ikobi ria gai",
     date: "2026-11-30",
     time: "8:00 AM",
     venue: "Church grounds",
@@ -420,7 +420,7 @@ export interface Announcement {
 export const ANNOUNCEMENTS: Announcement[] = [
   {
     id: "an-001",
-    title: "Communion Sunday — 8 November",
+    title: "Communion Sunday - 8 November",
     body:
       "Holy Communion will be celebrated at both services. Elders will assist with district arrangements; please arrive by 8:40 AM.",
     date: "2026-11-03",
@@ -498,7 +498,7 @@ export const MINISTRIES: MinistryTheme[] = [
     accentSoft: "#FBEDEE",
     coverPattern: "weave",
     members: "Men of the congregation, 18 years and above",
-    meeting: "Second Saturday, 4:00 PM — Church Hall",
+    meeting: "Second Saturday, 4:00 PM - Church Hall",
     activities: [
       "Monthly Bible study and family-life session",
       "Ikobi ria gai foodstuff collection and distribution",
@@ -542,7 +542,7 @@ export const MINISTRIES: MinistryTheme[] = [
     accentSoft: "#F5ECF4",
     coverPattern: "rays",
     members: "Women of the congregation, 18 years and above",
-    meeting: "First Sunday after second service — Guild Hall",
+    meeting: "First Sunday after second service - Guild Hall",
     activities: [
       "Covenant service and annual renewal",
       "Household visits and mercy ministry",
@@ -582,8 +582,8 @@ export const MINISTRIES: MinistryTheme[] = [
     onColour: "#FFFFFF",
     accentSoft: "#E8F4EE",
     coverPattern: "rays",
-    members: "Young people aged 13–35",
-    meeting: "Sunday 10:30 AM — Youth Centre",
+    members: "Young people aged 13-35",
+    meeting: "Sunday 10:30 AM - Youth Centre",
     activities: ["Youth service", "Career and skills mornings", "Sports and arts", "Peer mentorship"],
     leadershipNotice: "Youth leadership structures are configurable per parish. Demonstration only.",
     leaderRoles: [
@@ -604,7 +604,7 @@ export const MINISTRIES: MinistryTheme[] = [
     onColour: "#FFFFFF",
     accentSoft: "#E6F3FB",
     coverPattern: "weave",
-    members: "Young men aged 18–35",
+    members: "Young men aged 18-35",
     meeting: "Third Saturday, 3:00 PM",
     activities: ["Mentorship with PCMF", "Bible study", "Community service"],
     leadershipNotice: "Demonstration roles only; appointments rest with the parish session.",
@@ -643,7 +643,7 @@ export const MINISTRIES: MinistryTheme[] = [
     accentSoft: "#FDF1E3",
     coverPattern: "harvest",
     members: "Children and teachers of the parish",
-    meeting: "Sunday 9:00 AM — Education wing",
+    meeting: "Sunday 9:00 AM - Education wing",
     activities: ["Sunday classes", "Teachers' training", "Children's worship"],
     leadershipNotice: "Child safeguarding rules apply. Demonstration only.",
     leaderRoles: [{ role: "Church School Coordinator", scope: "Parish" }],
@@ -662,7 +662,7 @@ export const MINISTRIES: MinistryTheme[] = [
     accentSoft: "#E7F5F8",
     coverPattern: "rays",
     members: "Catechists, teachers and learners",
-    meeting: "Quarterly — Parish office",
+    meeting: "Quarterly - Parish office",
     activities: ["Catechism classes", "Teacher training", "Adult formation"],
     leadershipNotice: "Committee roles are demonstration placeholders.",
     leaderRoles: [{ role: "Committee Chairperson", scope: "Parish" }],
@@ -694,7 +694,7 @@ export const MINISTRIES: MinistryTheme[] = [
     slug: "evangelism",
     name: "Evangelism",
     shortName: "Evangelism",
-    tagline: "Going out — presence, proclamation and welcome.",
+    tagline: "Going out - presence, proclamation and welcome.",
     description:
       "The evangelism committee coordinates outreach, visitations and welcome for new members and visitors.",
     colour: "#2D7A6C",
@@ -703,7 +703,7 @@ export const MINISTRIES: MinistryTheme[] = [
     accentSoft: "#E7F2F0",
     coverPattern: "rays",
     members: "Volunteers across the parish",
-    meeting: "Monthly — Parish office",
+    meeting: "Monthly - Parish office",
     activities: ["Community outreach", "New member welcome", "Visitation"],
     leadershipNotice: "Demonstration roles only.",
     leaderRoles: [{ role: "Chairperson", scope: "Parish" }],
@@ -865,7 +865,7 @@ export const ROLES: RoleDefinition[] = [
     id: "VISITOR",
     label: "Visitor",
     scope: "Public",
-    summary: "Discover churches, watch, read and explore — no membership claimed.",
+    summary: "Discover churches, watch, read and explore - no membership claimed.",
     can: ["Browse church directory", "Watch live and recorded services", "Request membership"],
     cannot: ["View member records", "Give as a member", "Access leadership tools"],
   },
@@ -880,7 +880,7 @@ export const ROLES: RoleDefinition[] = [
   {
     id: "ELDER",
     label: "Elder",
-    scope: "Parish — pastoral district",
+    scope: "Parish - pastoral district",
     summary: "Pastoral oversight of a district within the parish.",
     can: ["View district members", "Communion service support", "Pastoral care follow-up"],
     cannot: ["Change financial records", "Appoint leaders"],
@@ -888,7 +888,7 @@ export const ROLES: RoleDefinition[] = [
   {
     id: "DEACON",
     label: "Deacon",
-    scope: "Parish — mercy ministry",
+    scope: "Parish - mercy ministry",
     summary: "Mercy ministry, welfare and congregational care.",
     can: ["Welfare cases", "Home visits", "Care requests"],
     cannot: ["Modify giving records", "Publish announcements"],
@@ -912,7 +912,7 @@ export const ROLES: RoleDefinition[] = [
   {
     id: "FINANCE_OFFICER",
     label: "Finance Officer",
-    scope: "Parish — finance",
+    scope: "Parish - finance",
     summary: "Records and reconciles giving for the parish.",
     can: ["View giving ledger", "Issue receipts", "Reconcile M-Pesa"],
     cannot: ["Publish pastoral content", "Change membership status"],

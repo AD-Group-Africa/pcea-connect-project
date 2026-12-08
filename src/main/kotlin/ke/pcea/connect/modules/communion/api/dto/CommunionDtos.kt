@@ -18,7 +18,7 @@ data class CommunionRecordResponse(
     val verificationMethod: String = "MANUAL",
     val status: String = "RECORDED",
     val voidReason: String? = null,
-    /** Resolved member display name — populated for event record listings (§29 Recent panel). */
+    /** Resolved member display name - populated for event record listings (§29 Recent panel). */
     val memberName: String = ""
 )
 

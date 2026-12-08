@@ -23,7 +23,7 @@ class MembershipController(
 ) {
 
     /**
-     * Assigns a user to a congregation — the operation that makes multi-tenancy real.
+     * Assigns a user to a congregation - the operation that makes multi-tenancy real.
      * Self-join covers the common member journey; staff may place any user into their
      * own congregation (transfers/new-member intake). SUPER_ADMIN may place anyone.
      */
@@ -38,7 +38,7 @@ class MembershipController(
             throw BusinessRuleException("Already a member of another congregation")
         user.congregation = congregation
         users.save(user)
-        // Deliberately independent of the (lazily created) MemberProfile —
+        // Deliberately independent of the (lazily created) MemberProfile -
         // joining must work for a brand-new account.
         return ResponseEntity.ok(ApiResponse.success(mapOf(
             "userId" to user.id,

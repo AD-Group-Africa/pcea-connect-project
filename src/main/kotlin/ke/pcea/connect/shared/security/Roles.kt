@@ -12,7 +12,7 @@ object Roles {
     val ALL: Set<String> = setOf(
         // Core / congregation administration
         "MEMBER", "ELDER", "CLERK", "TREASURER", "ADMIN", "SUPER_ADMIN",
-        // Congregational Executive — separate responsibility from any office.
+        // Congregational Executive - separate responsibility from any office.
         // Grants meeting/ministry-management reach within the person's own congregation
         // only; it is never a system-wide administrative power.
         "EXECUTIVE_MEMBER",

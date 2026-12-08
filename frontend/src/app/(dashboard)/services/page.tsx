@@ -28,7 +28,7 @@ interface Sermon {
 }
 
 /**
- * SERVICES — one of the five primary congregant destinations.
+ * SERVICES - one of the five primary congregant destinations.
  *
  * Members see: what is live, what is next, recent services and sermons.
  * They never see media-management tooling here; authorised roles get a single

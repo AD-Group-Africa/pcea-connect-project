@@ -11,7 +11,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 
 /**
- * Sunday School service — enforces object-level authorization on EVERY method.
+ * Sunday School service - enforces object-level authorization on EVERY method.
  *
  * Privacy rules (non-negotiable, server-side):
  *  - Parent sees only children linked to their userId

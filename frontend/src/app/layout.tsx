@@ -19,7 +19,7 @@ const serif = Source_Serif_4({
 
 export const metadata: Metadata = {
   title: {
-    default: "PCEA — Presbyterian Church of East Africa",
+    default: "PCEA - Presbyterian Church of East Africa",
     template: "%s · PCEA",
   },
   description:

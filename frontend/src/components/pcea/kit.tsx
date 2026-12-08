@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { BadgeCheck, FlaskConical } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** Marks sample content. Deliberately visible — never disguised as verified data. */
+/** Marks sample content. Deliberately visible - never disguised as verified data. */
 export function DemoTag({ label = "Demonstration data", className }: { label?: string; className?: string }) {
   return (
     <span

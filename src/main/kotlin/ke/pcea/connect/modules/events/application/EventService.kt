@@ -43,7 +43,7 @@ class EventService(
     fun getPublishedEvents(): List<Event> = eventRepo.findByStatus(EventStatus.PUBLISHED)
     fun getEvent(id: String): Event = eventRepo.findById(id).orElseThrow { BusinessRuleException("Event not found") }
 
-    /** Publish is a mutation on a tenant resource — caller must be staff of the owning church. */
+    /** Publish is a mutation on a tenant resource - caller must be staff of the owning church. */
     fun publishEvent(eventId: String, moderatorId: String): Event {
         val event = getEvent(eventId)
         requireStaffOfTenant(moderatorId, event)
@@ -51,7 +51,7 @@ class EventService(
         return eventRepo.save(event)
     }
 
-    /** userId is ALWAYS the authenticated principal — the request body cannot register anyone else. */
+    /** userId is ALWAYS the authenticated principal - the request body cannot register anyone else. */
     fun registerForEvent(eventId: String, userId: String): EventRegistration {
         val event = getEvent(eventId)
         if (event.status != EventStatus.PUBLISHED) throw BusinessRuleException("Event not open for registration")
@@ -73,7 +73,7 @@ class EventService(
         return regRepo.save(reg)
     }
 
-    /** Registration rosters include ticket codes (check-in secrets) — staff of the owning church only. */
+    /** Registration rosters include ticket codes (check-in secrets) - staff of the owning church only. */
     fun getRegistrationsForEvent(eventId: String, requesterId: String): List<EventRegistration> {
         val event = getEvent(eventId)
         requireStaffOfTenant(requesterId, event)

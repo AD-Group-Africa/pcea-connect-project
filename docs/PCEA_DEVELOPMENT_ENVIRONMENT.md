@@ -13,7 +13,7 @@ The system drive (`C:`) is a 238 GB NVMe with **under 400 MB free**. It cannot h
 | Location | Contents |
 |---|---|
 | `P:\PCEA-Workspace\pcea-connect` | PCEA Connect repository (backend, frontend, Android shell, nginx, docs) |
-| `P:\PCEA-Workspace\pcea-works` | PCEA Works repository — main tree `integration/demo` |
+| `P:\PCEA-Workspace\pcea-works` | PCEA Works repository - main tree `integration/demo` |
 | `P:\PCEA-Workspace\pcea-works\.demo-v1` | Linked worktree, branch `v1.0-demo` (the demonstration build) |
 | `P:\PCEA-Workspace\scripts` | Start/stop, health, environment validation, migration verification |
 | `P:\PCEA-Workspace\backups` | Copy logs, hash manifests, parity reports, build logs |
@@ -54,10 +54,10 @@ powershell -ExecutionPolicy Bypass -File P:\PCEA-Workspace\scripts\start-connect
 | Service | URL | Notes |
 |---|---|---|
 | Frontend (Next.js dev) | http://localhost:3000 | Port pinned; `predev` refuses a second instance |
-| Backend (Spring Boot, `local` profile) | http://localhost:8090 | **In-memory H2** — data is lost on restart |
-| Health | http://localhost:8090/api/health | Ready ~60–90 s after start |
+| Backend (Spring Boot, `local` profile) | http://localhost:8090 | **In-memory H2** - data is lost on restart |
+| Health | http://localhost:8090/api/health | Ready ~60-90 s after start |
 
-**Port 8080 is not usable** — a Windows `portproxy` rule already listens there. The backend uses 8090 everywhere (scripts, docs, `frontend/.env.local`).
+**Port 8080 is not usable** - a Windows `portproxy` rule already listens there. The backend uses 8090 everywhere (scripts, docs, `frontend/.env.local`).
 
 After a backend restart the H2 database is empty; re-seed before demonstrating:
 
@@ -72,7 +72,7 @@ cd P:/PCEA-Workspace/pcea-connect
 GRADLE_USER_HOME=P:/pcea-build-cache/gradle ./gradlew.bat bootRun   # default profile -> jdbc:postgresql://localhost:5433/pcea
 ```
 
-Requires `DB_PASSWORD` and `JWT_SECRET` in `.env`. On first boot Flyway applies **V051–V057**, which the `pcea` database has not yet received (it stops at `V050`, baseline 43).
+Requires `DB_PASSWORD` and `JWT_SECRET` in `.env`. On first boot Flyway applies **V051-V057**, which the `pcea` database has not yet received (it stops at `V050`, baseline 43).
 
 ### 3.3 PCEA Works
 
@@ -121,10 +121,10 @@ bash P:/PCEA-Workspace/scripts/verify-parity.sh  # re-prove the migration copy (
 
 | Goal | Command | Last result |
 |---|---|---|
-| Backend compile | `GRADLE_USER_HOME=P:/pcea-build-cache/gradle ./gradlew.bat compileKotlin` | PASS — 4 m 46 s |
-| Backend tests | `GRADLE_USER_HOME=P:/pcea-build-cache/gradle ./gradlew.bat test --rerun-tasks` | PASS — 62 tests, 0 failures, 1 skipped |
+| Backend compile | `GRADLE_USER_HOME=P:/pcea-build-cache/gradle ./gradlew.bat compileKotlin` | PASS - 4 m 46 s |
+| Backend tests | `GRADLE_USER_HOME=P:/pcea-build-cache/gradle ./gradlew.bat test --rerun-tasks` | PASS - 62 tests, 0 failures, 1 skipped |
 | Frontend typecheck | `cd frontend && npx tsc --noEmit` | PASS (exit 0) |
-| Frontend production build | `cd frontend && NODE_OPTIONS=--max-old-space-size=6144 npm run build` | PASS — 49 pages, `.next/BUILD_ID` written |
+| Frontend production build | `cd frontend && NODE_OPTIONS=--max-old-space-size=6144 npm run build` | PASS - 49 pages, `.next/BUILD_ID` written |
 | E2E | `cd frontend && E2E_BASE_URL=http://localhost:3000 npx playwright test` | Not run since migration |
 
 **Always set `GRADLE_USER_HOME=P:\pcea-build-cache\gradle`.** Without it Gradle writes a fresh dependency cache to `C:`, which fills the system disk.
@@ -140,7 +140,7 @@ The working trees carry **uncommitted work that exists in no commit**: 154 entri
 - Never run `git reset --hard`, `git clean`, `git checkout -- .`, `git stash` or `git pull --rebase` in these trees without Harrison's explicit instruction.
 - Never commit, merge, push or deploy without authorization.
 - Two local-only commits exist on `release` (`dd87d52`, `1a0b7c6`); they are not on the remote.
-- The originals on `C:` are **still intact**. Do not delete them until Harrison approves — re-verify with `verify-parity.sh` first.
+- The originals on `C:` are **still intact**. Do not delete them until Harrison approves - re-verify with `verify-parity.sh` first.
 - Works has a second branch checked out as a worktree. Its `.git` pointer was repaired for `P:`; if the repository is ever re-copied, check it:
 
   ```bash
@@ -182,5 +182,5 @@ The working trees carry **uncommitted work that exists in no commit**: 154 entri
 1. `Dockerfile` runs `./gradlew build -x test`, but the repository contains only `gradlew.bat`. **The production image cannot build** until a POSIX `gradlew` is added (needs approval to commit).
 2. Docker Desktop is `AutoStart: false`, and the `docker-desktop` WSL distro appears only while Docker runs. Document this for Alvin rather than changing system settings.
 3. `C:` remains at ~100 % capacity. It is off the build path now, but Windows updates and IDE caches are at risk.
-4. The `pcea` PostgreSQL database still needs V051–V057 applied, plus a backup and restore drill before any pilot.
+4. The `pcea` PostgreSQL database still needs V051-V057 applied, plus a backup and restore drill before any pilot.
 5. The Playwright E2E suite has not been re-run since the migration; run it with both servers up before the first demonstration.

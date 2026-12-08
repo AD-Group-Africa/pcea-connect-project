@@ -25,7 +25,7 @@ interface Devotional { title: string; verseRef: string; content: string; author:
 /**
  * KJV-canon chapter counts keyed by book NAME. Book ids differ between
  * environments (local H2 seeds UUIDs; the Postgres migration seeds stable
- * `book-xxx` ids), but book names are identical everywhere — so the reader
+ * `book-xxx` ids), but book names are identical everywhere - so the reader
  * resolves ids from the catalogue and never assumes an id format.
  */
 const CHAPTER_COUNTS: Record<string, number> = {
@@ -58,7 +58,7 @@ export default function BiblePage() {
   const [mounted, setMounted] = useState(false)
   const [userId, setUserId] = useState<string | null>(null)
 
-  // Reading location — ids always come from the catalogue, never hardcoded.
+  // Reading location - ids always come from the catalogue, never hardcoded.
   const [books, setBooks] = useState<Book[]>([])
   const [translations, setTranslations] = useState<Translation[]>([])
   const [translation, setTranslation] = useState("kjv")
@@ -95,7 +95,7 @@ export default function BiblePage() {
     try {
       const raw = localStorage.getItem(LS_KEY)
       if (raw) saved = JSON.parse(raw)
-    } catch { /* corrupt storage — fall back to defaults */ }
+    } catch { /* corrupt storage - fall back to defaults */ }
     if (saved?.translation) setTranslation(saved.translation)
 
     Promise.all([api.get("/api/bible/books"), api.get("/api/bible/translations")])
@@ -129,7 +129,7 @@ export default function BiblePage() {
     api.get("/api/bible/reading-streak").then(r => setStreak(r.data.data?.streak || 0)).catch(() => {})
   }, [])
 
-  // Chapter loading — preserves location when switching translation, cancels stale
+  // Chapter loading - preserves location when switching translation, cancels stale
   // responses, and surfaces real errors with a retry path.
   const loadChapter = useCallback(async (id: string, ch: number, tr: string) => {
     if (!getUserId() || !id) return
@@ -149,7 +149,7 @@ export default function BiblePage() {
     } finally {
       if (seq === requestSeq.current) setLoading(false)
     }
-    // Reading streak — fire and forget.
+    // Reading streak - fire and forget.
     api.post("/api/bible/reading-streak").then(r => setStreak(r.data.data?.streak || 0)).catch(() => {})
   }, [])
 
@@ -158,7 +158,7 @@ export default function BiblePage() {
     loadChapter(selectedBookId, chapter, translation)
     try {
       localStorage.setItem(LS_KEY, JSON.stringify({ translation, bookId: selectedBookId, chapter }))
-    } catch { /* storage unavailable — non-essential */ }
+    } catch { /* storage unavailable - non-essential */ }
   }, [mounted, userId, selectedBookId, chapter, translation, loadChapter])
 
   const goToBook = (id: string) => {
@@ -210,7 +210,7 @@ export default function BiblePage() {
 
   const handleShareVerse = async (v: Verse) => {
     const reference = `${bookName} ${chapter}:${v.verse}`
-    const payload = `"${v.text}" — ${reference} (${chapterData?.translation ?? ""})`
+    const payload = `"${v.text}" - ${reference} (${chapterData?.translation ?? ""})`
     try {
       if (navigator.share) {
         await navigator.share({ title: reference, text: payload })
@@ -310,7 +310,7 @@ export default function BiblePage() {
             </div>
           </div>
 
-          {/* Passage header — book/chapter + current translation, from the provider itself */}
+          {/* Passage header - book/chapter + current translation, from the provider itself */}
           {chapterData && !loading && !error && (
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-border pb-3">
               <h2 className="font-display text-2xl font-semibold">{chapterData.bookName} {chapter}</h2>
@@ -321,7 +321,7 @@ export default function BiblePage() {
             </div>
           )}
 
-          {/* Loading — reading-shaped skeleton */}
+          {/* Loading - reading-shaped skeleton */}
           {loading && (
             <div className="space-y-3 py-2" aria-live="polite" aria-busy="true">
               <span className="sr-only">Loading chapter…</span>
@@ -334,7 +334,7 @@ export default function BiblePage() {
             </div>
           )}
 
-          {/* Error — safe message + retry */}
+          {/* Error - safe message + retry */}
           {!loading && error && (
             <Card className="border-flame/40 bg-card">
               <CardContent className="flex flex-col items-start gap-3 p-6">
@@ -350,7 +350,7 @@ export default function BiblePage() {
             </Card>
           )}
 
-          {/* Empty — chapter exists but the provider has no text for it */}
+          {/* Empty - chapter exists but the provider has no text for it */}
           {!loading && !error && chapterData && chapterData.verses.length === 0 && (
             <Card className="bg-card">
               <CardContent className="p-8 text-center">
@@ -459,7 +459,7 @@ export default function BiblePage() {
               <CardContent className="p-8 text-center">
                 <Calendar className="mx-auto mb-3 h-8 w-8 text-muted-foreground/80" aria-hidden />
                 <p className="font-medium">No reading plans available</p>
-                <p className="mt-1 text-sm text-muted-foreground">Check back soon — plans are curated by your church.</p>
+                <p className="mt-1 text-sm text-muted-foreground">Check back soon - plans are curated by your church.</p>
               </CardContent>
             </Card>
           ) : (
@@ -499,7 +499,7 @@ export default function BiblePage() {
               <CardContent>
                 <p className="text-sm font-medium text-muted-foreground">{devotional.verseRef}</p>
                 <p className="mt-2 text-muted-foreground">{devotional.content}</p>
-                <p className="text-xs text-muted-foreground/80 mt-4">— {devotional.author}, {devotional.date}</p>
+                <p className="text-xs text-muted-foreground/80 mt-4">- {devotional.author}, {devotional.date}</p>
               </CardContent>
             </Card>
           ) : (

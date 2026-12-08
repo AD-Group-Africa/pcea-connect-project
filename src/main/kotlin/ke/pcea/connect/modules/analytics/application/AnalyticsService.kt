@@ -59,7 +59,7 @@ class AnalyticsService(
             TrendPoint(monthStart.format(DateTimeFormatter.ofPattern("MMM yyyy")), count.toDouble())
         }
 
-        // Member count is cumulative — approximate from total users registered by that point.
+        // Member count is cumulative - approximate from total users registered by that point.
         // H2 doesn't support date-trunc on createdAt reliably; use total as the flat line.
         val totalMembers = userRepo.count()
         val memberPoints = months.map { monthStart ->

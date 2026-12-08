@@ -82,7 +82,7 @@ export default function ExplorePage() {
       <PageHeader
         eyebrow="Find a church"
         title="Discover PCEA near you"
-        description="Search the PCEA directory by church, parish, town or fellowship. Discovering a church never makes you a member — membership is requested separately and confirmed by the parish."
+        description="Search the PCEA directory by church, parish, town or fellowship. Discovering a church never makes you a member - membership is requested separately and confirmed by the parish."
       >
         <div className="flex flex-col gap-3 sm:flex-row">
           <div className="relative flex-1">

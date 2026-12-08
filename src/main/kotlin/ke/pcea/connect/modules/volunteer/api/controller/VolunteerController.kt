@@ -11,7 +11,7 @@ import java.time.LocalDateTime
 
 /**
  * Volunteer teams, schedules and signups. Tenancy is derived from the authenticated
- * principal via [TenantGuard] — the same congregation-scoped model as congregation-ops.
+ * principal via [TenantGuard] - the same congregation-scoped model as congregation-ops.
  */
 @RestController
 @RequestMapping("/api/volunteer")
@@ -39,7 +39,7 @@ class VolunteerController(
     @PreAuthorize(Roles.STAFF_SPEL)
     @PostMapping("/teams")
     fun createTeam(auth: Authentication, @RequestBody req: Map<String, String>): ResponseEntity<ApiResponse<Map<String, Any?>>> {
-        // congregationId is always the caller's own — client-supplied values are ignored.
+        // congregationId is always the caller's own - client-supplied values are ignored.
         val congregationId = tenant.requireCongregationContext(auth.name)
         val team = service.createTeam(req["name"] ?: "", req["description"] ?: "", congregationId)
         return ResponseEntity.ok(ApiResponse.success(mapOf("id" to team.id, "name" to team.name)))

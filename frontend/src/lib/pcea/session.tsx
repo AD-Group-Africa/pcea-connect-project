@@ -33,7 +33,7 @@ import { loadLiveData, type LiveData, type LiveNotification } from "./live";
  * this interface, so the app runs a clearly-labelled DEMONSTRATION session:
  *
  *   • the identity is sample data, never a real member;
- *   • the role switcher is local presentation state only — it grants no
+ *   • the role switcher is local presentation state only - it grants no
  *     authority the server would honour and is disabled when a real JWT is
  *     present;
  *   • nothing here is a production privilege-escalation path, because no
@@ -222,7 +222,7 @@ export function PceaSessionProvider({ children }: { children: React.ReactNode })
       // left in storage must not lock the demonstration role switcher.
       syncAuth();
     } catch {
-      /* first run, storage blocked, or malformed state — use demo defaults */
+      /* first run, storage blocked, or malformed state - use demo defaults */
     }
     setReady(true);
   }, [syncAuth]);

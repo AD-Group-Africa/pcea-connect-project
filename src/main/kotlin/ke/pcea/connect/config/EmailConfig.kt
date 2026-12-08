@@ -9,7 +9,7 @@ import org.springframework.context.annotation.Configuration
 /**
  * Email provider configuration. In production, when SMTP_HOST is set, this should
  * return an SMTP-backed provider. In dev/local with no SMTP configured, returns
- * LogEmailProvider which logs emails instead of sending them — the explicit dev boundary.
+ * LogEmailProvider which logs emails instead of sending them - the explicit dev boundary.
  */
 @Configuration
 class EmailConfig {

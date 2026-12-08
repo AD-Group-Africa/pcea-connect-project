@@ -4,8 +4,8 @@ import java.time.LocalDateTime
 
 /**
  * Ministry and committee types. PCEA congregational committees (Development, JPRC,
- * Finance, Media) are modelled on the same Ministry framework — members, positions,
- * events (meetings), projects (activities) and announcements (records) — so a person
+ * Finance, Media) are modelled on the same Ministry framework - members, positions,
+ * events (meetings), projects (activities) and announcements (records) - so a person
  * can hold ordinary membership plus committee responsibility in one place.
  */
 enum class MinistryType { PCMF, YPCMF, WOMANS_GUILD, YOUTH_FELLOWSHIP, CHURCH_SCHOOL, BOYS_BRIGADE, GIRLS_BRIGADE, CHOIR, MISSION_EVANGELISM, DEVELOPMENT_COMMITTEE, JPRC_COMMITTEE, FINANCE_COMMITTEE, MEDIA_COMMITTEE, OTHER }

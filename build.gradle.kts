@@ -37,7 +37,7 @@ kotlin { compilerOptions { freeCompilerArgs.add("-Xjsr305=strict") } }
 tasks.withType<Test> {
     useJUnitPlatform()
     // Forward the Docker-gated Postgres migration flag to the forked test JVM
-    // (run: gradlew test -Dpostgres.tests=true — requires a running Docker daemon).
+    // (run: gradlew test -Dpostgres.tests=true - requires a running Docker daemon).
     systemProperty("postgres.tests", System.getProperty("postgres.tests") ?: "false")
 }
 

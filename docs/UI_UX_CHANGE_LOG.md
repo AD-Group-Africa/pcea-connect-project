@@ -464,6 +464,20 @@ The member journey browser test still passes.
 | Every page, 3 roles, 4 screen sizes, light and dark (384 views) | 0 problems |
 | Grace's Live, Explore and Home pages | Her church only. Church B's live stream does not mark her church "Live" |
 
+## 34. Plain hyphens instead of long dashes
+
+**Before:** the browser tab read "PCEA [long dash] Presbyterian Church of East Africa", and long dashes (em and en dashes) appeared in the installed app's name, page text, backend messages, comments and docs.
+**After:** every one is a plain hyphen "-". The tab now reads "PCEA - Presbyterian Church of East Africa". 742 replacements in 144 files, including two written as `&mdash;` code on the privacy page and the old dashboard.
+
+Left alone on purpose: four comment lines inside database migrations V046, V047, V048 and V057. Flyway checks each migration file byte for byte, so editing an applied one stops an existing database from starting. Members never see these lines.
+
+| Check | Result |
+|---|---|
+| Text on screen, page title, button labels and hints on 48 pages (visitor, member, admin) | No long dash left |
+| Backend tests | 72 of 72 pass |
+| Frontend type check, lint, production build | Pass |
+| Browser tests | 3 of 3 pass |
+
 ---
 
 ## Verification (Phase 1)

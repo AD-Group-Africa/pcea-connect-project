@@ -6,7 +6,7 @@ export default function ChildPrivacyPage() {
     <div style={{ minHeight: "100vh", backgroundColor: "#FBF8F1", color: "#0B1733", fontFamily: "var(--font-jakarta), system-ui, sans-serif" }}>
       <div style={{ maxWidth: "800px", margin: "0 auto", padding: "3rem 1.5rem" }}>
         <h1 style={{ fontSize: "2rem", fontWeight: 700, color: "#0B1733", marginBottom: "0.5rem" }}>Child Privacy Policy</h1>
-        <p style={{ color: "#5A6478", fontSize: "0.875rem", marginBottom: "2rem" }}>PCEA — Sunday School &amp; Children's Data</p>
+        <p style={{ color: "#5A6478", fontSize: "0.875rem", marginBottom: "2rem" }}>PCEA - Sunday School &amp; Children's Data</p>
 
         <div style={{ marginBottom: "2rem" }}>
           <h2 style={{ fontSize: "1.15rem", fontWeight: 600, color: "#0B1733", marginBottom: "0.5rem" }}>Overview</h2>
@@ -33,7 +33,7 @@ export default function ChildPrivacyPage() {
         <div style={{ marginBottom: "2rem" }}>
           <h2 style={{ fontSize: "1.15rem", fontWeight: 600, color: "#0B1733", marginBottom: "0.5rem" }}>Who Can See Child Data</h2>
           <ul style={{ marginLeft: "1.5rem", fontSize: "0.9rem", color: "#3F4A5F" }}>
-            <li><strong>Parents/Guardians:</strong> Can see only their own linked children. This is enforced server-side — a parent cannot query another family's child.</li>
+            <li><strong>Parents/Guardians:</strong> Can see only their own linked children. This is enforced server-side - a parent cannot query another family's child.</li>
             <li><strong>Teachers:</strong> Can see only children in classes they are assigned to. A teacher cannot access other classes.</li>
             <li><strong>Church Administrators:</strong> Can manage classes, assign teachers, and link parents. This is a privileged role.</li>
             <li><strong>Ministry Leaders:</strong> Do <strong>not</strong> automatically see child data. They must be explicitly assigned as a teacher or hold an admin role.</li>

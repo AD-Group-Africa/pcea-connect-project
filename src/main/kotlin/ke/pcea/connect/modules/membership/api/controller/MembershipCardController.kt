@@ -42,7 +42,7 @@ class MembershipCardController(
             "gender" to (profile?.gender ?: ""),
             "credential" to credential,
             "qrCode" to credentials.qrDataUri(credential),
-            // Product language: the credential layer is the PCEA Church ID — the identity
+            // Product language: the credential layer is the PCEA Church ID - the identity
             // used by membership, communion and (future) sacraments. The signed payload
             // format is UNCHANGED (MC1.<memberId>.<issuedAt>.<hmac>).
             "productName" to "PCEA Church ID",
@@ -70,7 +70,7 @@ class MembershipCardController(
 
     /**
      * Revoke a member's Church ID credential by disabling the account. The signed QR
-     * becomes permanently unusable (verify() rejects disabled accounts) — revocation
+     * becomes permanently unusable (verify() rejects disabled accounts) - revocation
      * is instantaneous and needs no credential list. Audited as
      * IDENTITY_CREDENTIAL_REVOKED. SUPER_ADMIN only: disabling an account is a
      * platform-level administrative action.
@@ -80,7 +80,7 @@ class MembershipCardController(
     fun revokeCredential(auth: Authentication, @PathVariable memberId: String): ResponseEntity<ApiResponse<Map<String, Any?>>> {
         val user = userRepo.findById(memberId).orElseThrow { BusinessRuleException("Member not found") }
         if (!user.enabled) throw BusinessRuleException("Credential is already revoked")
-        // User.enabled is val — replace the instance (true → false) and save.
+        // User.enabled is val - replace the instance (true → false) and save.
         userRepo.save(user.copy(enabled = false))
         audit.record(
             actorId = auth.name,

@@ -53,10 +53,10 @@ async function captureBible(page, dir) {
   await page.waitForSelector('[data-slot="select-trigger"], button', { timeout: 30000 }).catch(() => {});
   await page.waitForTimeout(2500); // allow the provider fetch to land
 
-  // 01 — reader home (persisted/default passage)
+  // 01 - reader home (persisted/default passage)
   await page.screenshot({ path: join(OUT, dir, "01-bible-home.png") });
 
-  // 02 — version selector open
+  // 02 - version selector open
   const triggers = page.locator('[data-slot="select-trigger"]');
   if (await triggers.count()) {
     await triggers.first().click();
@@ -73,7 +73,7 @@ async function captureBible(page, dir) {
     }
   }
 
-  // 08 — book selector open (Old Testament group visible)
+  // 08 - book selector open (Old Testament group visible)
   const bookTrigger = page.locator('[data-slot="select-trigger"]').nth(1);
   if (await bookTrigger.isVisible().catch(() => false)) {
     await bookTrigger.click();
@@ -84,7 +84,7 @@ async function captureBible(page, dir) {
       await matthew.click();
       await page.waitForTimeout(2500);
       await page.screenshot({ path: join(OUT, dir, "03-kjv-reading.png") });
-      // 09 — chapter selector
+      // 09 - chapter selector
       const chTrigger = page.locator('[data-slot="select-trigger"]').nth(2);
       if (await chTrigger.isVisible().catch(() => false)) {
         await chTrigger.click();
@@ -118,7 +118,7 @@ async function main() {
       hasTouch: vp.isMobile,
       deviceScaleFactor: 2,
     });
-    // Seed the JWT exactly where the app looks for it — no dev-only backdoors.
+    // Seed the JWT exactly where the app looks for it - no dev-only backdoors.
     await context.addInitScript(([t]) => {
       window.localStorage.setItem("token", t);
     }, [token]);
@@ -136,11 +136,11 @@ async function main() {
         await page.screenshot({ path: join(OUT, dir, fileName.replace(".png", `${suffix}.png`)), fullPage: false });
         console.log(`[ok] ${dir}/${fileName.replace(".png", `${suffix}.png`)}`);
       } catch (e) {
-        console.log(`[FAIL] ${dir}/${fileName} — ${String(e).slice(0, 120)}`);
+        console.log(`[FAIL] ${dir}/${fileName} - ${String(e).slice(0, 120)}`);
       }
     }
 
-    // Bible interactive captures (desktop only — the reader is verified at both sizes)
+    // Bible interactive captures (desktop only - the reader is verified at both sizes)
     if (vp.name === "desktop") {
       const dir = "03-bible/desktop";
       mkdirSync(join(OUT, dir), { recursive: true });
@@ -148,7 +148,7 @@ async function main() {
         await captureBible(page, dir);
         console.log("[ok] bible interactive set");
       } catch (e) {
-        console.log(`[FAIL] bible interactive — ${String(e).slice(0, 160)}`);
+        console.log(`[FAIL] bible interactive - ${String(e).slice(0, 160)}`);
       }
     }
     await context.close();

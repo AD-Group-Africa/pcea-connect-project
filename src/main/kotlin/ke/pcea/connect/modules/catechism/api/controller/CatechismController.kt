@@ -9,7 +9,7 @@ import org.springframework.security.core.Authentication
 import org.springframework.web.bind.annotation.*
 
 /**
- * Catechism REST API — course → module → lesson → enrollment → progress → assessment.
+ * Catechism REST API - course → module → lesson → enrollment → progress → assessment.
  *
  * Learners see only their own enrollment, progress and assessment results.
  * Teachers/admins can create content and view all enrollments for a course.

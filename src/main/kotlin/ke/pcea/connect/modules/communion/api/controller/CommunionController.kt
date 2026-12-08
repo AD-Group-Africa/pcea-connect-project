@@ -37,9 +37,9 @@ class CommunionController(private val service: CommunionService) {
         recordedCount = recordedCount
     )
 
-    // ── Original routes (preserved exactly — additive response fields only) ─
+    // ── Original routes (preserved exactly - additive response fields only) ─
 
-    /** Record participation — pastoral roles only (PASTOR/MINISTER/ELDER/CLERK/ADMIN). */
+    /** Record participation - pastoral roles only (PASTOR/MINISTER/ELDER/CLERK/ADMIN). */
     @PreAuthorize(Roles.PASTORAL_SPEL)
     @PostMapping("/records")
     fun record(auth: Authentication, @RequestBody req: CommunionRecordRequest) =
@@ -47,12 +47,12 @@ class CommunionController(private val service: CommunionService) {
             service.record(auth.name, req.userId, java.time.LocalDate.parse(req.serviceDate), req.note)
         )))
 
-    /** The caller's own communion record — always visible to them, nothing else. */
+    /** The caller's own communion record - always visible to them, nothing else. */
     @GetMapping("/me")
     fun mine(auth: Authentication) = ResponseEntity.ok(ApiResponse.success(
         service.myRecords(auth.name).map { toResponse(it) }))
 
-    /** Congregation participation list — pastoral roles only, scoped to their own congregation. */
+    /** Congregation participation list - pastoral roles only, scoped to their own congregation. */
     @PreAuthorize(Roles.PASTORAL_SPEL)
     @GetMapping("/records")
     fun congregationRecords(auth: Authentication) = ResponseEntity.ok(ApiResponse.success(
@@ -115,7 +115,7 @@ class CommunionController(private val service: CommunionService) {
             service.verifyForEvent(auth.name, roles(auth), id, method, req.identityToken)))
     }
 
-    /** Explicit record confirmation (steps 13–15). Requires an idempotency key. */
+    /** Explicit record confirmation (steps 13-15). Requires an idempotency key. */
     @PreAuthorize(Roles.STAFF_OR_CLERK_SPEL)
     @PostMapping("/events/{id}/records")
     fun recordConfirmed(auth: Authentication, @PathVariable id: String, @RequestBody req: CommunionRecordConfirmRequest): ResponseEntity<ApiResponse<CommunionRecordResponse>> {
@@ -139,7 +139,7 @@ class CommunionController(private val service: CommunionService) {
 
     // ── Report ──────────────────────────────────────────────────────────────
 
-    /** Spec §19: event record list (RECORDED + VOIDED — history is never hidden). */
+    /** Spec §19: event record list (RECORDED + VOIDED - history is never hidden). */
     @PreAuthorize(Roles.STAFF_OR_CLERK_SPEL)
     @GetMapping("/events/{id}/records")
     fun eventRecords(auth: Authentication, @PathVariable id: String): ResponseEntity<ApiResponse<List<CommunionRecordResponse>>> =
@@ -167,7 +167,7 @@ class CommunionController(private val service: CommunionService) {
             CommunionEligibilityResponse(e.userId, e.status.name, e.reason, e.updatedBy, e.updatedAt.toString())))
     }
 
-    /** Administrative change — audited (COMMUNION_ELIGIBILITY_CHANGED). */
+    /** Administrative change - audited (COMMUNION_ELIGIBILITY_CHANGED). */
     @PreAuthorize(Roles.STAFF_OR_CLERK_SPEL)
     @PutMapping("/eligibility/{memberId}")
     fun setEligibility(auth: Authentication, @PathVariable memberId: String, @RequestBody req: CommunionEligibilityRequest): ResponseEntity<ApiResponse<CommunionEligibilityResponse>> {

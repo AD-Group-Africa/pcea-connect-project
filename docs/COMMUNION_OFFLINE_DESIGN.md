@@ -1,6 +1,6 @@
-# Communion Tracker — Offline Recording Design
+# Communion Tracker - Offline Recording Design
 
-**Status: AMBER — implemented (minimal, safe) but the full release gate (§14 of the master spec) requires real disconnect/reconnect and two-device testing that this environment cannot fully stage. See "Release gate evidence" below.**
+**Status: AMBER - implemented (minimal, safe) but the full release gate (§14 of the master spec) requires real disconnect/reconnect and two-device testing that this environment cannot fully stage. See "Release gate evidence" below.**
 
 Server-authoritative principle: the device NEVER decides eligibility or validity. Offline, the device only *queues a scan attempt*; on reconnect the server revalidates everything and its constraints are the final authority.
 
@@ -12,7 +12,7 @@ Server-authoritative principle: the device NEVER decides eligibility or validity
 |---|---|---|
 | Queued scan attempts (credential, event id, idempotency key, device id, timestamps) | AES-GCM-encrypted JSON in `localStorage` (`communion.offline.queue.v1`) | 24h retention, max 200 items, pruned on read |
 | Device encryption key (256-bit AES-GCM) | `localStorage` (`communion.offline.key.v1`), generated on first use | Until cleared/lost-device cleanup |
-| Nothing else | — | No member directory, no eligibility list, no report data is cached |
+| Nothing else | - | No member directory, no eligibility list, no report data is cached |
 
 Queued entry fields: `operationId, eventId, identityToken, method, idempotencyKey, deviceId, note, memberIdHint, memberLabel, queuedAt, attempts, lastError`. `memberIdHint` is parsed from the MC1 credential **for the local duplicate guard only** and is never trusted for eligibility.
 
@@ -27,7 +27,7 @@ Queued entry fields: `operationId, eventId, identityToken, method, idempotencyKe
 
 ## 4. How is identity verified offline?
 
-**It is not — and the design does not pretend otherwise.** The device stores the signed MC1 credential exactly as scanned. Cryptographic verification (HMAC) happens on the server at sync. Locally, only the credential's *format* and a member-id hint are used (duplicate guard). The UI labels queued scans "unverified" explicitly.
+**It is not - and the design does not pretend otherwise.** The device stores the signed MC1 credential exactly as scanned. Cryptographic verification (HMAC) happens on the server at sync. Locally, only the credential's *format* and a member-id hint are used (duplicate guard). The UI labels queued scans "unverified" explicitly.
 
 ## 5. How is eligibility determined offline?
 
@@ -67,7 +67,7 @@ The replay is rejected with `EVENT_CLOSED`; the queue item is dropped and report
 
 ## 12. Conflict auditing
 
-Every sync outcome is auditable server-side: accepted records create `COMMUNION_RECORDED`; duplicate collisions create `COMMUNION_DUPLICATE_BLOCKED`; rejected attempts (verification stage) create `COMMUNION_VERIFICATION_ATTEMPT result=REJECTED`. The queue itself keeps `attempts`/`lastError` per item for operator visibility. Client-side queue history is ephemeral by design — the server audit log is the durable record.
+Every sync outcome is auditable server-side: accepted records create `COMMUNION_RECORDED`; duplicate collisions create `COMMUNION_DUPLICATE_BLOCKED`; rejected attempts (verification stage) create `COMMUNION_VERIFICATION_ATTEMPT result=REJECTED`. The queue itself keeps `attempts`/`lastError` per item for operator visibility. Client-side queue history is ephemeral by design - the server audit log is the durable record.
 
 ## 13. Explicitly handled risk register (§13 of the spec)
 
@@ -79,12 +79,12 @@ Every sync outcome is auditable server-side: accepted records create `COMMUNION_
 | Same member on two devices | Server duplicate/unique-slot authority (§8) | None |
 | Queue replay | Idempotency key replay returns the original record | None |
 | Device clock manipulation | Client timestamps are display-only; server stamps `recordedAt`/audit time | None |
-| Lost/stolen device | 24h retention, 200-item cap, operator revocation blocks sync, encrypted at rest | Device-key-at-rest model is not hardware-backed — documented limitation |
+| Lost/stolen device | 24h retention, 200-item cap, operator revocation blocks sync, encrypted at rest | Device-key-at-rest model is not hardware-backed - documented limitation |
 
 ## 14. What is deliberately NOT implemented
 
-- Offline **manual** recording (requires member search — no directory cache by design; the manual fallback remains online-only).
-- Offline verification UX beyond "queued (unverified)" — the design refuses to show eligibility states it cannot verify.
+- Offline **manual** recording (requires member search - no directory cache by design; the manual fallback remains online-only).
+- Offline verification UX beyond "queued (unverified)" - the design refuses to show eligibility states it cannot verify.
 - Background sync workers / service-worker queueing (the queue syncs while the scanner page is open; a closed tab syncs on next open or reconnect).
 - Multi-device queue merging beyond server authority.
 
@@ -92,11 +92,11 @@ Every sync outcome is auditable server-side: accepted records create `COMMUNION_
 
 | Required test (§14) | Status |
 |---|---|
-| Queue a scan while the network is unreachable | **PASS** — staged in the real UI (requests to the API forced to fail); the scanner offered "Queue for offline sync", queued the scan, and the pending badge appeared |
-| Duplicate protection while offline | **PASS** — local guard refuses the same member/event twice |
-| Reconnect → sync → server record + audit | **PASS** — replay through the idempotent endpoint created the record; `COMMUNION_RECORDED` audit row verified; idempotent replay returned the same record |
-| Server rejection path (closed event / duplicate / ineligible) | **PASS** — duplicate replay rejected with `DUPLICATE_RECORD` and dropped from the queue with the reason |
-| Two physical devices reconciled | **NOT PERFORMED** — requires two devices; server-side duplicate authority is tested but the physical two-device rehearsal remains |
-| Airplane-mode on a real Android device | **NOT PERFORMED** — no device in this environment |
+| Queue a scan while the network is unreachable | **PASS** - staged in the real UI (requests to the API forced to fail); the scanner offered "Queue for offline sync", queued the scan, and the pending badge appeared |
+| Duplicate protection while offline | **PASS** - local guard refuses the same member/event twice |
+| Reconnect → sync → server record + audit | **PASS** - replay through the idempotent endpoint created the record; `COMMUNION_RECORDED` audit row verified; idempotent replay returned the same record |
+| Server rejection path (closed event / duplicate / ineligible) | **PASS** - duplicate replay rejected with `DUPLICATE_RECORD` and dropped from the queue with the reason |
+| Two physical devices reconciled | **NOT PERFORMED** - requires two devices; server-side duplicate authority is tested but the physical two-device rehearsal remains |
+| Airplane-mode on a real Android device | **NOT PERFORMED** - no device in this environment |
 
 **Offline remains AMBER until the two-device and real-device rehearsals are executed.** The architecture and the single-device loop are implemented and evidence-backed; the missing evidence is physical-device scale, not missing code.

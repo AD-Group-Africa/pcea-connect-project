@@ -57,7 +57,7 @@ export default function WorksPage() {
         <SectionHeading
           eyebrow="What is coming"
           title="Built for livelihoods, not just listings"
-          description="Each Works capability will reuse the PCEA account, verified membership and organisational scope — so trust already exists before a member applies."
+          description="Each Works capability will reuse the PCEA account, verified membership and organisational scope - so trust already exists before a member applies."
         />
 
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

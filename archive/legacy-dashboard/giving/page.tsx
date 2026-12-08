@@ -23,7 +23,7 @@ interface Statement {
 
 const FINANCE_ROLES = ["TREASURER", "FINANCE_OFFICER", "ADMIN", "SUPER_ADMIN"]
 
-/** Status → { label, badge variant, icon } — mirrors backend PaymentStatus exactly. */
+/** Status → { label, badge variant, icon } - mirrors backend PaymentStatus exactly. */
 const STATUS_META: Record<string, { label: string; tone: "default" | "secondary" | "destructive" | "outline"; icon?: typeof Clock }> = {
   INITIATED: { label: "processing", tone: "outline" },
   PENDING: { label: "awaiting M-Pesa prompt", tone: "outline", icon: Clock },
@@ -94,7 +94,7 @@ export default function GivingPage() {
     }
     setSubmitting(true)
     try {
-      // userId is derived from the JWT on the server — do not send it in the body
+      // userId is derived from the JWT on the server - do not send it in the body
       const res = await api.post("/api/giving/contribute", {
         type, amount: value, method: "MPESA", phoneNumber: phone.trim(), description, congregationId: ""
       })
@@ -106,7 +106,7 @@ export default function GivingPage() {
       } else if (status === "FAILED") {
         toast.error("M-Pesa could not be started", { description: "Check the number and try again, or give cash on Sunday." })
       } else {
-        toast.info("Contribution recorded", { description: "Awaiting payment — it will confirm once M-Pesa responds." })
+        toast.info("Contribution recorded", { description: "Awaiting payment - it will confirm once M-Pesa responds." })
       }
       loadData(userId)
     } catch (e) {
@@ -172,7 +172,7 @@ export default function GivingPage() {
                           .filter((c) => c.status !== "COMPLETED")
                           .map((c) => (
                             <SelectItem key={c.id} value={c.id}>
-                              {c.type.toLowerCase()} — {c.amount.toLocaleString()} KES — {new Date(c.createdAt).toLocaleDateString()}
+                              {c.type.toLowerCase()} - {c.amount.toLocaleString()} KES - {new Date(c.createdAt).toLocaleDateString()}
                             </SelectItem>
                           ))}
                       </SelectContent>

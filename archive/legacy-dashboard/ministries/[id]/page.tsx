@@ -23,8 +23,8 @@ interface MinistryMember { id: string; userId: string; fullName: string; role: s
 interface JoinRequest { id: string; userId: string; userName: string; status: string; message: string; createdAt: string }
 
 /**
- * Data-driven ministry home. Works for every configured ministry — Youth, PCMF,
- * YPCMF, Guild, Church School, Choir, Mission & Evangelism, or any new type —
+ * Data-driven ministry home. Works for every configured ministry - Youth, PCMF,
+ * YPCMF, Guild, Church School, Choir, Mission & Evangelism, or any new type -
  * without hard-coded names or routes.
  */
 export default function MinistryDetailPage() {
@@ -129,7 +129,7 @@ export default function MinistryDetailPage() {
         { icon: HandHeart, value: projects.length, label: "Service Projects" },
       ]} />
 
-      {/* Leadership only — the server decides; ordinary members never see this. */}
+      {/* Leadership only - the server decides; ordinary members never see this. */}
       {joinRequests.length > 0 && (
         <Card className="border-orange-800/40 bg-orange-950/20">
           <CardContent className="p-5">
@@ -143,7 +143,7 @@ export default function MinistryDetailPage() {
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-white truncate">{r.userName || "New member"}</p>
                     <p className="text-xs text-gray-400">
-                      Requested {new Date(r.createdAt).toLocaleDateString()}{r.message ? ` — “${r.message}”` : ""}
+                      Requested {new Date(r.createdAt).toLocaleDateString()}{r.message ? ` - “${r.message}”` : ""}
                     </p>
                   </div>
                   <div className="flex gap-2 shrink-0">

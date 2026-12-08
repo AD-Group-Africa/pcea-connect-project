@@ -17,7 +17,7 @@ import org.springframework.transaction.annotation.Transactional
  * table). Spring Data's save() cannot tell "new" from "detached" for assigned ids and
  * falls back to merge(), which crashes on this @MapsId mapping (HHH000099 null identifier
  * during one-to-one resolution). New rows are therefore inserted with EntityManager.persist
- * — the semantically correct operation for a brand-new entity — and each row is isolated
+ * - the semantically correct operation for a brand-new entity - and each row is isolated
  * so one bad record can never fail the whole directory listing.
  */
 @Service

@@ -13,7 +13,7 @@ import org.springframework.context.annotation.Profile
  * Seeds the structural Bible catalogue on the local H2 profile.
  *
  * The production migration chain (V027/V028) contains Postgres-oriented SQL, so
- * Flyway is disabled locally — which previously left the Bible tab empty on every
+ * Flyway is disabled locally - which previously left the Bible tab empty on every
  * fresh dev environment. This runner reaches parity with what V028 applies on
  * PostgreSQL: the 66 canon books plus the existing public-domain KJV sample verse
  * (and its Swahili rendering) already in the migration. It is idempotent: it only

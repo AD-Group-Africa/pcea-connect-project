@@ -6,7 +6,7 @@ import { BriefcaseBusiness, ArrowUpRight, Users, Wrench, GraduationCap, Church }
  * PCEA Works entry point.
  *
  * Works is a separate ecosystem product ("connect people to opportunities").
- * Connect's job is a clear doorway — not to host the marketplace itself.
+ * Connect's job is a clear doorway - not to host the marketplace itself.
  * When the Works platform URL is configured, this page hands off to it;
  * otherwise it explains the relationship honestly (no fake listings).
  */
@@ -21,7 +21,7 @@ export default function WorksPage() {
         </div>
         <h1 className="text-3xl font-bold text-white">PCEA Works</h1>
         <p className="mx-auto mt-2 max-w-xl text-muted-foreground">
-          Find jobs, gigs, services and opportunities within the wider PCEA community &mdash;
+          Find jobs, gigs, services and opportunities within the wider PCEA community -
           skills offered, roles needed, and professionals ready to serve.
         </p>
       </div>
@@ -54,14 +54,14 @@ export default function WorksPage() {
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="rounded-xl border border-white/10 bg-card p-4">
             <Church className="mb-2 h-5 w-5 text-accent" aria-hidden="true" />
-            <h3 className="font-medium text-white">Connect — church life</h3>
+            <h3 className="font-medium text-white">Connect - church life</h3>
             <p className="mt-1 text-sm text-muted-foreground">
               Worship, ministries, events, giving and congregational communication. You are here.
             </p>
           </div>
           <div className="rounded-xl border border-white/10 bg-card p-4">
             <BriefcaseBusiness className="mb-2 h-5 w-5 text-accent" aria-hidden="true" />
-            <h3 className="font-medium text-white">Works — opportunities</h3>
+            <h3 className="font-medium text-white">Works - opportunities</h3>
             <p className="mt-1 text-sm text-muted-foreground">
               Jobs, gigs and professional services across the PCEA community, linked to your Connect identity.
             </p>

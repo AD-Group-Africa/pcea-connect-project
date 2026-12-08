@@ -1,6 +1,6 @@
-# Communion Tracker — Completion Report
+# Communion Tracker - Completion Report
 
-**Date:** 2026-10-06 · **Branch:** `release` · **HEAD:** `dd87d52` (unchanged — all work preserved as uncommitted session work; nothing reset, cleaned or rewritten)
+**Date:** 2026-10-06 · **Branch:** `release` · **HEAD:** `dd87d52` (unchanged - all work preserved as uncommitted session work; nothing reset, cleaned or rewritten)
 **Nature:** integration & completion of the existing PCEA Connect system (module inside the app), NOT a rewrite. September 30 baseline preserved: member/elder/admin journeys, QR credential, member directory fix, audit log, RBAC, first-registrant SUPER_ADMIN removal.
 
 ---
@@ -9,14 +9,14 @@
 
 | Area | Status |
 |---|---|
-| Backend :8090 (`local` profile, H2 in-mem) | UP — login probe behaves as expected (400 on empty POST) |
-| Frontend :3000 | UP — `/communion`, `/communion/scanner`, `/communion/admin`, `/membership-card`, `/communication` all 200 |
+| Backend :8090 (`local` profile, H2 in-mem) | UP - login probe behaves as expected (400 on empty POST) |
+| Frontend :3000 | UP - `/communion`, `/communion/scanner`, `/communion/admin`, `/membership-card`, `/communication` all 200 |
 | Backend tests | **62 tests, 0 failures, 1 skipped** (13 suites; was 51/0/1) |
 | TypeScript `npx tsc --noEmit` | PASS (exit 0) |
 | ESLint `npx eslint src` | PASS (exit 0) |
 | Next build `npx next build` | PASS (exit 0; routes incl. `/communion`, `/communion/scanner`, `/communion/admin`, `/membership-card`) |
 | Migrations | Flyway **V057** applied (`V057__communion_tracker.sql`, portable H2/PostgreSQL); test suite runs Flyway + `ddl-auto: validate` on H2 MODE=PostgreSQL → schema/entity parity proven |
-| E2E Journeys 1–4 | **PASS** (see `COMMUNION_E2E.md` for captured evidence) |
+| E2E Journeys 1-4 | **PASS** (see `COMMUNION_E2E.md` for captured evidence) |
 
 ## 2. CHANGES MADE (summary)
 
@@ -63,34 +63,34 @@ New tests cover: lifecycle guards, verify→record→duplicate→idempotent repl
 
 | Journey | Result |
 |---|---|
-| 1 — MEMBER (Grace) | **PASS** (login→Church ID→communion history→giving→news→logout) |
-| 2 — ELDER (Kamau) | **PASS** (admin→scanner→verify→record QR→duplicate blocked→tamper rejected→manual MANUAL record→report→close event) |
-| 3 — ADMIN | **PASS** (directory→events→report) |
-| 4 — SECURITY (scripted) | **11 passed / 0 failed** (incl. revoke→verify 400) |
-| 5 — SPEC-GAP (scripted) | **15 passed / 0 failed** (records list, §33 report fields, `TAMPERED_CREDENTIAL` envelope code) |
+| 1 - MEMBER (Grace) | **PASS** (login→Church ID→communion history→giving→news→logout) |
+| 2 - ELDER (Kamau) | **PASS** (admin→scanner→verify→record QR→duplicate blocked→tamper rejected→manual MANUAL record→report→close event) |
+| 3 - ADMIN | **PASS** (directory→events→report) |
+| 4 - SECURITY (scripted) | **11 passed / 0 failed** (incl. revoke→verify 400) |
+| 5 - SPEC-GAP (scripted) | **15 passed / 0 failed** (records list, §33 report fields, `TAMPERED_CREDENTIAL` envelope code) |
 
 ## 8b. SPEC-GAP CLOSURE (master-spec acceptance checklist)
 
-Post-MVP audit against the master product/architecture/security specification closed the remaining gaps. Existing journeys and tests re-verified afterwards — nothing regressed.
+Post-MVP audit against the master product/architecture/security specification closed the remaining gaps. Existing journeys and tests re-verified afterwards - nothing regressed.
 
 | Spec ref | Gap | Resolution | Evidence |
 |---|---|---|---|
-| §34 | Lifecycle audit actions | Already present (CREATED / OPENED / CLOSED / CANCELLED, VERIFICATION_ATTEMPT, RECORDED, DUPLICATE_BLOCKED, VOIDED, ELIGIBILITY_CHANGED) | code audit — no change required |
+| §34 | Lifecycle audit actions | Already present (CREATED / OPENED / CLOSED / CANCELLED, VERIFICATION_ATTEMPT, RECORDED, DUPLICATE_BLOCKED, VOIDED, ELIGIBILITY_CHANGED) | code audit - no change required |
 | §31 / STEP 12 | Machine-readable failure codes | `CommunionErrorCodes` (10 codes) threaded through CommunionService + MemberCredentialService; `ApiResponse` gained optional `code`; scanner renders a distinct §31 message per code (amber = pastoral state, red = security state; network errors explicit) | spec-gap probes 15/0 incl. `TAMPERED_CREDENTIAL` asserted on the live envelope; tsc/eslint/build PASS |
-| §19 | `GET /api/communion/events/{id}/records` | Implemented — newest-first list of RECORDED + VOIDED rows with batched `memberName` resolution (names shown, raw ids never), staff/tenant-gated | probes 15/0 incl. 401-when-unauthenticated and newest-first ordering |
+| §19 | `GET /api/communion/events/{id}/records` | Implemented - newest-first list of RECORDED + VOIDED rows with batched `memberName` resolution (names shown, raw ids never), staff/tenant-gated | probes 15/0 incl. 401-when-unauthenticated and newest-first ordering |
 | §33 | Report additions | `rejectedAttempts` (audit-derived REJECTED attempts), `pendingEligibility`, `restrictedMembers`, `suspendedMembers`; admin report grid displays all four + manual-record count | probes 15/0; live values > 0 against seeded demo states |
 | §44 | Eligibility demo members | Seed adds Peter Otieno (`PENDING`) and Mary Achieng (`RESTRICTED`) idempotently, congregation-joined, staff-set eligibility | seed fresh-boot run: **51 created, 2 skipped, 0 failed** |
 | §29 | Scanner Recent panel | Server-authorized Recent list on the scanner screen (member names, voided entries marked, refreshed after every successful record) | scanner page passes tsc/eslint; served by the new §19 endpoint |
 
 Post-change regression gate: backend **62 tests / 0 failures / 1 skipped** · tsc PASS · eslint PASS · `next build` PASS · security probes **11/0** · spec-gap probes **15/0**.
 
-## 9–11. STATUS SUMMARY
+## 9-11. STATUS SUMMARY
 
 | Area | Status | Evidence / Why |
 |---|---|---|
-| Core Communion MVP (events, QR verify/record, eligibility, duplicates, manual, void, report, audit, boundaries) | **GREEN** | 62/0/1 backend tests; tsc/eslint/build PASS; V057; Journeys 1–4 PASS; live report counters observed |
-| Seed & demo data | **GREEN** | Idempotent seed; fresh-boot run: 51 created, 2 skipped, 0 failed, exit 0 — now includes the §44 eligibility demo states (Peter Otieno PENDING, Mary Achieng RESTRICTED) alongside eligible Grace/Kamau, announcements, events and the CLOSED/OPEN communion pair |
-| NFC | **YELLOW** | Abstraction + explicit 400 path implemented & documented; no NFC hardware in this environment — GREEN only after real device validation. Never faked. |
+| Core Communion MVP (events, QR verify/record, eligibility, duplicates, manual, void, report, audit, boundaries) | **GREEN** | 62/0/1 backend tests; tsc/eslint/build PASS; V057; Journeys 1-4 PASS; live report counters observed |
+| Seed & demo data | **GREEN** | Idempotent seed; fresh-boot run: 51 created, 2 skipped, 0 failed, exit 0 - now includes the §44 eligibility demo states (Peter Otieno PENDING, Mary Achieng RESTRICTED) alongside eligible Grace/Kamau, announcements, events and the CLOSED/OPEN communion pair |
+| NFC | **YELLOW** | Abstraction + explicit 400 path implemented & documented; no NFC hardware in this environment - GREEN only after real device validation. Never faked. |
 | Offline recording | **YELLOW (foundation only)** | Idempotency keys + duplicate-safe recording implemented & tested; PENDING_SYNC/SYNCING/SYNCED/FAILED/CONFLICT queue = next milestone. No offline claim. |
 | Multi-congregation | **YELLOW** | Event congregation scoping + tenant guard enforced & tested; full multi-congregation administration workflow deferred (see below). |
 | Sacrament requirements engine / confirmation records | **YELLOW** | Designed in `SACRAMENT_LIFECYCLE.md`; not implemented this milestone. |
@@ -104,14 +104,14 @@ Post-change regression gate: backend **62 tests / 0 failures / 1 skipped** · ts
 
 1. H2 in-memory on `local` → **every backend restart needs `node frontend/scripts/seed-demo.mjs`**.
 2. Rate-limit counters are per-instance (in-memory); move to a shared store before horizontal scale-out.
-3. Report "previous communion" counts and audit-derived counters are eventual (audit is best-effort by design — business action never blocked by audit failure).
+3. Report "previous communion" counts and audit-derived counters are eventual (audit is best-effort by design - business action never blocked by audit failure).
 4. Leftover demo artifacts: 3 CANCELLED "Probe Hall" events from security probes remain in the event list (harmless, lifecycle-terminated; fresh DB clears them).
 5. NFC/Bluetooth hardware paths untested (no hardware).
 
 ## 13. DEPLOYMENT REQUIREMENTS
 
 1. Apply Flyway migrations through **V057** on PostgreSQL (Flyway owns schema; `ddl-auto: validate`).
-2. Set `APP_CREDENTIAL_SECRET` (secret for the credential HMAC) — distinct from `jwt.secret` in production.
+2. Set `APP_CREDENTIAL_SECRET` (secret for the credential HMAC) - distinct from `jwt.secret` in production.
 3. Bootstrap admin remains **environment-gated** (`APP_BOOTSTRAP_ADMIN_EMAIL` etc.).
 4. External/user-owned: M-Pesa Daraja keys, Bible translation licensing compliance, DNS + TLS termination.
 5. Run seed only against demo environments.

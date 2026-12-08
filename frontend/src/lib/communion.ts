@@ -1,5 +1,5 @@
 /**
- * Communion Tracker — shared API contracts + helpers for the frontend.
+ * Communion Tracker - shared API contracts + helpers for the frontend.
  * Mirrors the backend DTOs (ke.pcea.connect.modules.communion.api.dto).
  */
 
@@ -41,7 +41,7 @@ export interface CommunionRecordRow {
   verificationMethod: string;
   status: "RECORDED" | "VOIDED";
   voidReason: string | null;
-  /** Resolved display name — present on event record listings (§29 Recent panel). */
+  /** Resolved display name - present on event record listings (§29 Recent panel). */
   memberName?: string;
 }
 
@@ -95,7 +95,7 @@ export const COMMUNION_ERROR_MESSAGES: Record<string, string> = {
   EVENT_CLOSED: "This Communion event is closed.",
   REASON_REQUIRED: "A reason is required to record manually.",
   UNAUTHORIZED: "You are not authorized to record Communion.",
-  NETWORK_ERROR: "Network error — check your connection and try again.",
+  NETWORK_ERROR: "Network error - check your connection and try again.",
 };
 
 export function communionErrorMessage(error: unknown, fallback: string): string {

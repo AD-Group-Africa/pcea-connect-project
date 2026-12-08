@@ -36,13 +36,13 @@ export interface NavItem {
 }
 
 /**
- * Primary congregant destinations — exactly five, on mobile AND desktop:
+ * Primary congregant destinations - exactly five, on mobile AND desktop:
  *   HOME · BIBLE · SERVICES · MINISTRIES · PROFILE
  *
  * Complexity lives behind permissions, not in the navigation: administrative
  * surfaces (members, analytics, attendance, media management, moderation…)
  * stay reachable for authorised roles from Profile → leadership tools, and
- * everyone else via the header "More" menu — never as bottom-nav items.
+ * everyone else via the header "More" menu - never as bottom-nav items.
  */
 export const MOBILE_NAV: NavItem[] = [
   { label: "Home", path: "/dashboard", icon: Home },
@@ -52,7 +52,7 @@ export const MOBILE_NAV: NavItem[] = [
   { label: "Profile", path: "/profile", icon: UserRound },
 ];
 
-/** Desktop header navigation — same five destinations, room for Give. */
+/** Desktop header navigation - same five destinations, room for Give. */
 export const PRIMARY_NAV: NavItem[] = [
   { label: "Home", path: "/dashboard", icon: Home },
   { label: "Bible", path: "/bible", icon: BookMarked },
@@ -61,7 +61,7 @@ export const PRIMARY_NAV: NavItem[] = [
   { label: "Give", path: "/giving", icon: HandCoins },
 ];
 
-/** Everything else, grouped — surfaced through the "More" menu and ⌘K palette. */
+/** Everything else, grouped - surfaced through the "More" menu and ⌘K palette. */
 export const EXPLORE_SECTIONS: { title: string; items: NavItem[] }[] = [
   {
     title: "Worship & Media",

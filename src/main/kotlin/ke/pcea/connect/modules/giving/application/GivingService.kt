@@ -51,33 +51,33 @@ class GivingService(
         return saved
     }
 
-    /** STK push was accepted by Safaricom — the prompt is now with the member. */
+    /** STK push was accepted by Safaricom - the prompt is now with the member. */
     fun markPending(contribution: Contribution, checkoutRequestId: String): Contribution {
         contribution.status = PaymentStatus.PENDING
         contribution.transactionRef = checkoutRequestId
         return contributionRepo.save(contribution)
     }
 
-    /** STK push was definitively rejected by Safaricom — the payment cannot proceed. */
+    /** STK push was definitively rejected by Safaricom - the payment cannot proceed. */
     fun markFailed(contribution: Contribution, reason: String): Contribution {
         if (contribution.status != PaymentStatus.INITIATED) return contribution
         contribution.status = PaymentStatus.FAILED
         val suffix = if (reason.isNotBlank()) {
             if (contribution.description.isBlank()) "Rejected: $reason"
-            else "${contribution.description} — rejected: $reason"
+            else "${contribution.description} - rejected: $reason"
         } else contribution.description
         return contributionRepo.save(contribution.copy(description = suffix))
     }
 
     /**
-     * STK initiation threw (network/credentials) — the outcome is UNKNOWN, not failed:
+     * STK initiation threw (network/credentials) - the outcome is UNKNOWN, not failed:
      * the request may or may not have reached Safaricom. Stay INITIATED (finance can
      * confirm manually if the money arrived) but record the reason in the description.
      */
     fun recordInitiationError(contribution: Contribution, reason: String): Contribution {
         if (contribution.status != PaymentStatus.INITIATED || reason.isBlank()) return contribution
         val updated = if (contribution.description.isBlank()) contribution.copy(description = "Initiation issue: $reason")
-            else contribution.copy(description = "${contribution.description} — initiation issue: $reason")
+            else contribution.copy(description = "${contribution.description} - initiation issue: $reason")
         return contributionRepo.save(updated)
     }
 
@@ -96,7 +96,7 @@ class GivingService(
         val saved = contributionRepo.save(contribution)
         if (saved.status == PaymentStatus.COMPLETED) updateStatement(saved.userId)
         // AUDIT: terminal payment transitions (callback + finance confirmations) are the
-        // financial control point — every completion is attributable and traceable.
+        // financial control point - every completion is attributable and traceable.
         audit.record(
             actorId = actorId ?: "mpesa-callback",
             action = if (actorId == null) "GIVING_CALLBACK_FINALIZE" else "GIVING_CONFIRM",

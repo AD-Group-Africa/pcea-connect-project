@@ -11,8 +11,8 @@ import java.time.Instant
  * Per-IP sliding-window rate limiting for abuse-sensitive endpoints.
  *
  * Two buckets:
- *  - auth (login/register): 10/min — stop credential stuffing.
- *  - credential verification (Church ID verify, communion verify): 120/min — a real
+ *  - auth (login/register): 10/min - stop credential stuffing.
+ *  - credential verification (Church ID verify, communion verify): 120/min - a real
  *    communion service must scan quickly, but enumeration/brute-force still gets
  *    throttled. HMAC verification is constant-time, so this is defense-in-depth.
  *

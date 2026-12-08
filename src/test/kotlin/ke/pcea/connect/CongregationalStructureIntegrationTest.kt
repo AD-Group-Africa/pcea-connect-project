@@ -144,7 +144,7 @@ class CongregationalStructureIntegrationTest : AbstractIntegrationTest() {
         check(createEvent(token, ministry) == 200) { "reverend failed in own congregation" }
         check(createEvent(token, ministryB) == 403) { "reverend crossed congregation boundary" }
 
-        // Role assignment stays SUPER_ADMIN-only — a reverend is not a system administrator.
+        // Role assignment stays SUPER_ADMIN-only - a reverend is not a system administrator.
         val target = registerUser(emailPrefix = "roletarget")
         val grant = postRaw("/api/admin/users/${target.id}/roles", """{"role":"ELDER"}""", token)
         check(grant.statusCode == HttpStatus.FORBIDDEN) { "reverend granted roles: ${grant.statusCode}" }

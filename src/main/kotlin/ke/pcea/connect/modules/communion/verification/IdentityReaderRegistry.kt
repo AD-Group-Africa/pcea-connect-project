@@ -15,9 +15,9 @@ import org.springframework.stereotype.Component
  *
  * NFC STATUS (documented, deliberately NOT faked): no NFC reader hardware exists in
  * this deployment, so there is no NfcIdentityReader. When NFC hardware is available,
- * implement [IdentityReader] for NFC — e.g. read the credential from an NFC Data
+ * implement [IdentityReader] for NFC - e.g. read the credential from an NFC Data
  * Exchange Format tag holding the same signed MC1 credential, or perform the
- * challenge/response on the secure element — and register it here. The domain, API
+ * challenge/response on the secure element - and register it here. The domain, API
  * and audit pipeline need NO changes. NFC status remains YELLOW until validated
  * against real hardware.
  */
@@ -41,7 +41,7 @@ class QrIdentityReader(private val credentials: MemberCredentialService) : Ident
 
 /**
  * Member-app presentment: the member shows the same signed credential from their own
- * device (the Church ID screen). It is the SAME credential and the SAME verification —
+ * device (the Church ID screen). It is the SAME credential and the SAME verification -
  * only the acquisition channel differs from an elder scanning the printed/shown QR.
  */
 @Component
@@ -50,7 +50,7 @@ class MemberAppIdentityReader(private val credentials: MemberCredentialService) 
     override fun resolve(rawCredential: String): String = credentials.verify(rawCredential)
 }
 
-/** NFC: NOT implemented — no hardware. Requests with method=NFC fail explicitly. */
+/** NFC: NOT implemented - no hardware. Requests with method=NFC fail explicitly. */
 @Component
 class IdentityReaderRegistry(readers: List<IdentityReader>) {
     private val byMethod: Map<CommunionVerificationMethod, IdentityReader> =

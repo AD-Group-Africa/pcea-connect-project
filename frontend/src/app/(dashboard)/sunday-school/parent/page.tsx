@@ -132,7 +132,7 @@ export default function SundaySchoolParentPage() {
                     <CardContent className="p-4 flex items-center gap-3">
                       <BookOpen className="h-8 w-8" style={{ color: theme.accent }} />
                       <div>
-                        <p className="font-semibold text-foreground">{latestLesson?.title || "—"}</p>
+                        <p className="font-semibold text-foreground">{latestLesson?.title || "-"}</p>
                         <p className="text-sm text-muted-foreground">Latest Lesson</p>
                       </div>
                     </CardContent>

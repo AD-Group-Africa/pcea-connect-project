@@ -52,7 +52,7 @@ class CatechismAuthorizationTest : AbstractIntegrationTest() {
         val myProgress = get("/api/catechism/enrollments/$enrollment1Id/progress", learner1.token)
         assertOk(myProgress)
 
-        // Learner1 CANNOT access learner2's progress — 403
+        // Learner1 CANNOT access learner2's progress - 403
         val deniedProgress = getRaw("/api/catechism/enrollments/$enrollment2Id/progress", learner1.token)
         check(deniedProgress.statusCode == HttpStatus.FORBIDDEN) {
             "Learner1 should be denied learner2 progress, got ${deniedProgress.statusCode}"

@@ -5,7 +5,7 @@ import java.time.LocalDateTime
 enum class PostType { TEXT, IMAGE, VIDEO, LINK }
 enum class ReactionType { LIKE, LOVE, PRAY, AMEN }
 
-/** Moderation lifecycle for feed posts. States are soft — records are kept for audit. */
+/** Moderation lifecycle for feed posts. States are soft - records are kept for audit. */
 enum class ModerationStatus { ACTIVE, REPORTED, HIDDEN, DELETED }
 
 /** Audience of a post. CONGREGATION (default) keeps posts inside the author's church. */
@@ -33,7 +33,7 @@ data class FeedPost(
     var moderatedAt: LocalDateTime? = null
 )
 
-/** One row per report — retained permanently for moderation audit. */
+/** One row per report - retained permanently for moderation audit. */
 @Entity @Table(name = "feed_post_reports")
 data class FeedPostReport(
     @Id @GeneratedValue(strategy = GenerationType.UUID) val id: String = "",

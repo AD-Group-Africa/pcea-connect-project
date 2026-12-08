@@ -1,6 +1,6 @@
-# Communion Tracker — Milestone 1 Baseline (FROZEN)
+# Communion Tracker - Milestone 1 Baseline (FROZEN)
 
-**Freeze commit:** `1a0b7c6` — `feat(pcea-connect): close communion tracker specification gaps` (40 files, +4152/−40) on branch `release`, parent `dd87d52`.
+**Freeze commit:** `1a0b7c6` - `feat(pcea-connect): close communion tracker specification gaps` (40 files, +4152/−40) on branch `release`, parent `dd87d52`.
 **Frozen:** 2026-10-06. Pre-existing accumulated work outside the communion milestone remains uncommitted in the worktree (84 modified / 34 untracked / 9 deleted paths) and is intentionally untouched.
 
 ## What the commit contains
@@ -20,7 +20,7 @@
 | `npx next build` | PASS |
 | Security probes (`.freebuff/communion-e2e-probes.mjs`) | **11 / 0** |
 | Spec-gap probes (`.freebuff/spec-gap-probe.mjs`) | **15 / 0** |
-| Live browser flow | PASS — login → OPEN event → verify QR → record → Recent panel updates → duplicate shows §31 message |
+| Live browser flow | PASS - login → OPEN event → verify QR → record → Recent panel updates → duplicate shows §31 message |
 
 Migrations through **V057**. Runtime: backend `:8090` (launcher `local` profile, H2 in-memory, seeded), frontend `:3000`.
 
@@ -36,13 +36,13 @@ powershell -Command ".\gradlew.bat test --console=plain"   # expect 62/0/1
 cd frontend && npx tsc --noEmit && npx eslint src && npx next build
 ```
 
-Note: the commit tree compiles/tests against the full worktree; Era-A files were excluded by design, so a bare `git worktree` checkout of `1a0b7c6` alone is not the supported run configuration — the worktree is the run configuration until Era-A is committed separately.
+Note: the commit tree compiles/tests against the full worktree; Era-A files were excluded by design, so a bare `git worktree` checkout of `1a0b7c6` alone is not the supported run configuration - the worktree is the run configuration until Era-A is committed separately.
 
 ## Known AMBER items (unchanged by the freeze)
 
 | Item | Why AMBER |
 |---|---|
-| NFC | Reader abstraction + explicit 400 path only; no NFC hardware in this environment — GREEN requires real-device validation (Milestone 2 workstream) |
+| NFC | Reader abstraction + explicit 400 path only; no NFC hardware in this environment - GREEN requires real-device validation (Milestone 2 workstream) |
 | Offline recording | Idempotency keys + duplicate-safe recording live; encrypted offline queue not yet implemented (Milestone 2) |
 | Multi-congregation | Scoping enforced & tested; full A/B administration workflow validation in Milestone 2 |
 | Sacrament requirements engine | Designed in `SACRAMENT_LIFECYCLE.md`, not implemented |

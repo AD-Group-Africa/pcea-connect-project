@@ -1,7 +1,7 @@
 /**
  * Reusable theme descriptor for a PCEA ministry. Each ministry gets its own
  * visual personality without duplicating 200 lines of React between pages.
- * The global PCEA branding stays constant — only the accent + tone changes.
+ * The global PCEA branding stays constant - only the accent + tone changes.
  */
 export interface MinistryTheme {
   /** Primary accent color (hex) */
@@ -16,7 +16,7 @@ export interface MinistryTheme {
   tagline: string
 }
 
-/** Ministry themes — one per ministry type, all clearly PCEA. */
+/** Ministry themes - one per ministry type, all clearly PCEA. */
 export const MINISTRY_THEMES: Record<string, MinistryTheme> = {
   PCMF: {
     accent: "#7B1E3A",

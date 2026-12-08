@@ -58,19 +58,19 @@ class SundaySchoolPrivacyTest : AbstractIntegrationTest() {
         val lessons1 = get("/api/sunday-school/children/$child1Id/lessons", parent1.token)
         assertOk(lessons1)
 
-        // parent1 CANNOT access child2's lessons (unrelated child) — 403
+        // parent1 CANNOT access child2's lessons (unrelated child) - 403
         val lessons2 = getRaw("/api/sunday-school/children/$child2Id/lessons", parent1.token)
         check(lessons2.statusCode == HttpStatus.FORBIDDEN) {
             "Parent1 should be denied access to child2, got ${lessons2.statusCode}"
         }
 
-        // parent1 CANNOT access child2's attendance — 403
+        // parent1 CANNOT access child2's attendance - 403
         val attendance2 = getRaw("/api/sunday-school/children/$child2Id/attendance", parent1.token)
         check(attendance2.statusCode == HttpStatus.FORBIDDEN) {
             "Parent1 should be denied child2 attendance, got ${attendance2.statusCode}"
         }
 
-        // parent1 CANNOT access child2's progress — 403
+        // parent1 CANNOT access child2's progress - 403
         val progress2 = getRaw("/api/sunday-school/children/$child2Id/progress", parent1.token)
         check(progress2.statusCode == HttpStatus.FORBIDDEN) {
             "Parent1 should be denied child2 progress, got ${progress2.statusCode}"
@@ -103,19 +103,19 @@ class SundaySchoolPrivacyTest : AbstractIntegrationTest() {
         val childrenA = get("/api/sunday-school/classes/$classAId/children", teacherToken)
         assertOk(childrenA)
 
-        // Teacher CANNOT access class B children — 403
+        // Teacher CANNOT access class B children - 403
         val childrenB = getRaw("/api/sunday-school/classes/$classBId/children", teacherToken)
         check(childrenB.statusCode == HttpStatus.FORBIDDEN) {
             "Teacher should be denied class B, got ${childrenB.statusCode}"
         }
 
-        // Teacher CANNOT access class B lessons — 403
+        // Teacher CANNOT access class B lessons - 403
         val lessonsB = getRaw("/api/sunday-school/classes/$classBId/lessons", teacherToken)
         check(lessonsB.statusCode == HttpStatus.FORBIDDEN) {
             "Teacher should be denied class B lessons, got ${lessonsB.statusCode}"
         }
 
-        // Teacher CANNOT access class B stats — 403
+        // Teacher CANNOT access class B stats - 403
         val statsB = getRaw("/api/sunday-school/classes/$classBId/stats", teacherToken)
         check(statsB.statusCode == HttpStatus.FORBIDDEN) {
             "Teacher should be denied class B stats, got ${statsB.statusCode}"
@@ -136,25 +136,25 @@ class SundaySchoolPrivacyTest : AbstractIntegrationTest() {
             """{"childName":"Test Child","classId":"$classId","congregationId":""}""", admin.token)
         val childId = child.path("data").path("id").asText()
 
-        // Member cannot list class children — 403 (no SUNDAY_SCHOOL_TEACHER role)
+        // Member cannot list class children - 403 (no SUNDAY_SCHOOL_TEACHER role)
         val childrenResp = getRaw("/api/sunday-school/classes/$classId/children", member.token)
         check(childrenResp.statusCode == HttpStatus.FORBIDDEN) {
             "Member should be denied class children, got ${childrenResp.statusCode}"
         }
 
-        // Member cannot view child lessons — 403 (not linked parent)
+        // Member cannot view child lessons - 403 (not linked parent)
         val lessonsResp = getRaw("/api/sunday-school/children/$childId/lessons", member.token)
         check(lessonsResp.statusCode == HttpStatus.FORBIDDEN) {
             "Member should be denied child lessons, got ${lessonsResp.statusCode}"
         }
 
-        // Member cannot view child attendance — 403
+        // Member cannot view child attendance - 403
         val attendanceResp = getRaw("/api/sunday-school/children/$childId/attendance", member.token)
         check(attendanceResp.statusCode == HttpStatus.FORBIDDEN) {
             "Member should be denied child attendance, got ${attendanceResp.statusCode}"
         }
 
-        // Member cannot view child progress — 403
+        // Member cannot view child progress - 403
         val progressResp = getRaw("/api/sunday-school/children/$childId/progress", member.token)
         check(progressResp.statusCode == HttpStatus.FORBIDDEN) {
             "Member should be denied child progress, got ${progressResp.statusCode}"

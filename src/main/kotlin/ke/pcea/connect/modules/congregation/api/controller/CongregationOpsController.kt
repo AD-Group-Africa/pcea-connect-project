@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*
 /**
  * Congregation operational data: small groups, committees, visitors, admin dashboard.
  *
- * All tenancy is derived from the authenticated principal via [TenantGuard] —
+ * All tenancy is derived from the authenticated principal via [TenantGuard] -
  * the congregationId in request bodies and path variables is only ever used AFTER the
  * tenant check, so a member of church A cannot read or mutate church B's data.
  */
@@ -73,7 +73,7 @@ class CongregationOpsController(
     fun getCommittees(auth: Authentication, @PathVariable congregationId: String) = ResponseEntity.ok(ApiResponse.success(
         run { tenant.requireMember(auth.name, congregationId); service.getCommittees(congregationId) }))
 
-    /** Visitor rosters contain personal contact data — staff of the owning congregation only. */
+    /** Visitor rosters contain personal contact data - staff of the owning congregation only. */
     @PreAuthorize(Roles.STAFF_SPEL)
     @GetMapping("/visitors/{congregationId}")
     fun getVisitors(auth: Authentication, @PathVariable congregationId: String) = ResponseEntity.ok(ApiResponse.success(

@@ -17,7 +17,7 @@ import java.util.concurrent.atomic.AtomicInteger
  * Base class for integration tests.
  *
  * The Spring context (and its in-memory H2 database) is shared across test methods and
- * classes, and JUnit 5 creates a NEW instance per test method — so email counters must be
+ * classes, and JUnit 5 creates a NEW instance per test method - so email counters must be
  * static or registrations collide. The FIRST user registered in the whole JVM automatically
  * becomes SUPER_ADMIN (see AuthService); [admin] lazily bootstraps that single admin so tests
  * never depend on execution order.

@@ -16,7 +16,7 @@ class WorshipController(private val service: WorshipService) {
 
     // ---------- Public GET (authenticated members) ----------
 
-    // Today's worship — drives the congregation home screen "TODAY'S WORSHIP" card.
+    // Today's worship - drives the congregation home screen "TODAY'S WORSHIP" card.
     @GetMapping("/today")
     fun today(@RequestParam(required = false) congregationId: String?): ResponseEntity<ApiResponse<ServiceResponse?>> {
         val svc = service.getWeek(congregationId).firstOrNull { it.serviceDate == LocalDate.now() }

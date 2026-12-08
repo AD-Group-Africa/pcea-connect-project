@@ -5,7 +5,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * PCEA — official institutional design system.
+ * PCEA - official institutional design system.
  *
  * Colour source of truth: the PCEA crest.
  *   royal blue  #1B2E8C   (shield)
@@ -54,7 +54,7 @@
   --input: 40 22% 82%;
   --ring: 229 68% 40%;
 
-  /* Institutional radii — calmer than a typical startup UI */
+  /* Institutional radii - calmer than a typical startup UI */
   --radius: 0.75rem;
 
   /* Brand ramp (used directly by the crest, cards and hero surfaces) */

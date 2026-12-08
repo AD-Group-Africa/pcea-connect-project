@@ -3,7 +3,7 @@ import jakarta.persistence.*
 import java.time.LocalDateTime
 
 /**
- * Ministry-scoped announcement — allows each ministry to communicate with its members
+ * Ministry-scoped announcement - allows each ministry to communicate with its members
  * without polluting the main congregation feed. Uses the shared Ministry framework;
  * no separate PCMF/YPCMF/Guild tables needed.
  */

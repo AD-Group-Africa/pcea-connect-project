@@ -28,7 +28,7 @@ export default function DashboardPage() {
     const userId = getUserId()
     if (!userId) { setLoading(false); return }
 
-    // Parallel data fetching — silently ignore failures (empty states)
+    // Parallel data fetching - silently ignore failures (empty states)
     Promise.allSettled([
       api.get("/api/membership-card"),
       api.get("/api/bible/devotional"),
@@ -78,7 +78,7 @@ export default function DashboardPage() {
           <p className="text-muted-foreground mt-0.5 text-sm">Welcome to your church home</p>
         </div>
 
-        {/* LIVE NOW — the single most time-sensitive thing in the church */}
+        {/* LIVE NOW - the single most time-sensitive thing in the church */}
         {liveNow && (
           <Link href="/livestream" className="block">
             <Card className="border-flame/40 bg-destructive/5 transition-colors hover:border-flame/60">
@@ -99,7 +99,7 @@ export default function DashboardPage() {
           </Link>
         )}
 
-        {/* Today's Worship — Hero Card */}
+        {/* Today's Worship - Hero Card */}
         {todaysWorship ? (
           <Card className="border border-blue-800/50 shadow-xl overflow-hidden">
             <div className="bg-gradient-to-r from-primary to-background p-5 sm:p-6">
@@ -198,12 +198,12 @@ export default function DashboardPage() {
           <Card className="bg-card">
             <CardContent className="p-5 sm:p-6">
               <p className="text-base font-medium italic text-foreground">&ldquo;{verseOfDay}&rdquo;</p>
-              {verseRef && <p className="text-sm text-muted-foreground mt-2">&mdash; {verseRef}</p>}
+              {verseRef && <p className="text-sm text-muted-foreground mt-2">- {verseRef}</p>}
             </CardContent>
           </Card>
         )}
 
-        {/* Quick Actions — everything that is not a primary tab */}
+        {/* Quick Actions - everything that is not a primary tab */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           <QuickAction href="/giving" icon={DollarSign} label="Give" />
           <QuickAction href="/events" icon={Calendar} label="Events" />
