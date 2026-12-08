@@ -1,20 +1,25 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, Source_Serif_4 } from "next/font/google";
+import localFont from "next/font/local";
 import { ThemeProvider, ThemedToaster } from "@/components/theme/theme-provider";
 import { PceaSessionProvider } from "@/lib/pcea/session";
 import { ServiceWorkerRegistration } from "@/components/pwa/service-worker";
 import "./globals.css";
 
-const jakarta = Plus_Jakarta_Sans({
+// Fonts are served from this repo, not fetched from Google at build time.
+// Google Fonts sometimes returns font URLs Turbopack cannot read, which
+// failed CI builds at random (vercel/next.js#99114). Latin variable files
+// from @fontsource-variable; their OFL licences sit beside them in ./fonts.
+const jakarta = localFont({
+  src: "./fonts/plus-jakarta-sans-latin-wght-normal.woff2",
   variable: "--font-jakarta",
-  subsets: ["latin"],
+  weight: "200 800",
   display: "swap",
 });
 
-const serif = Source_Serif_4({
+const serif = localFont({
+  src: "./fonts/source-serif-4-latin-wght-normal.woff2",
   variable: "--font-serif",
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
+  weight: "400 700",
   display: "swap",
 });
 

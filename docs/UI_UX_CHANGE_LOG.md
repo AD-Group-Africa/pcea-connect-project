@@ -525,6 +525,25 @@ The old crest drawing (`pcea-crest.tsx`, `pcea-crest.svg`) and the one-off scrip
 
 ---
 
+## 38. Fonts served from the app, so CI builds no longer fail on Google Fonts
+
+The GitHub Actions frontend build failed with "Module not found: Can't resolve '@vercel/turbopack-next/internal/font/google/font'" and "next/font/google queries have exactly one entry". The app code was not at fault. Google Fonts sometimes answers with font addresses that have no file extension, and Turbopack cannot read them (vercel/next.js#99114, no released fix). A rerun usually passes, but the same failure could block any build.
+
+- `src/app/layout.tsx` now uses `next/font/local` instead of `next/font/google`.
+- The two fonts live in `src/app/fonts`: the latin variable files of Plus Jakarta Sans (weights 200 to 800) and Source Serif 4 (weights 400 to 700), taken from @fontsource-variable, which republishes the Google Fonts files. Their SIL Open Font Licences sit beside them, as the licence requires.
+- The CSS variables `--font-jakarta` and `--font-serif` are unchanged, so no page changes.
+- Only the latin set is included. It covers English, Kiswahili and accented letters such as é and ü.
+
+| Check | Result |
+|---|---|
+| Production build | Pass, with no requests to Google Fonts |
+| References to fonts.googleapis.com or fonts.gstatic.com in the build | 0 |
+| Fonts in the browser | Both load from the app |
+| PWA browser tests | 3 of 3 pass |
+| Type check and lint | Pass (only the 6 warnings that were already there) |
+
+---
+
 ## Verification (Phase 1)
 
 | Check | Result |
