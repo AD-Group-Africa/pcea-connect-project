@@ -18,6 +18,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { PceaMark } from "@/components/brand/pcea-mark";
+import { PceaWordmark } from "@/components/brand/pcea-wordmark";
 import { MoreMenu } from "@/components/pcea/more-menu";
 import { InstallPrompt } from "@/components/pwa/install-prompt";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
@@ -261,18 +262,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="flex h-[4.5rem] items-center justify-between gap-3">
             <Link
               href="/"
-              aria-label="PCEA home"
+              aria-label="PCEA Connect home"
               className="flex shrink-0 items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
             >
               <PceaMark className="h-10 w-auto" priority />
-              <span className="flex flex-col leading-none">
-                <span className="font-display text-[1.3rem] font-semibold tracking-tight text-foreground">
-                  PCEA
-                </span>
-                <span className="mt-1 hidden text-[0.55rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground min-[400px]:block">
-                  Digital Church
-                </span>
-              </span>
+              <PceaWordmark nameClassName="text-[1.3rem]" connectClassName="hidden min-[400px]:inline-flex" />
             </Link>
 
             <nav aria-label="Main" className="hidden items-center gap-1 md:flex">

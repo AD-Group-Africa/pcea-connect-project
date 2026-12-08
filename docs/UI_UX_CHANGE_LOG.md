@@ -544,6 +544,22 @@ The GitHub Actions frontend build failed with "Module not found: Can't resolve '
 
 ---
 
+## 39. "PCEA Connect" on one line, with a people icon
+
+The small line under "PCEA" in the top bar and on the sign-in pages said "Digital Church" in tiny capitals. The name now reads on one line: "PCEA" in the serif, then a small gold people icon and "Connect" in grey. Connect is the app's name on phones and in the install prompt, and the people icon stands for church community. The gold matches the flame in the logo.
+
+- New `src/components/brand/pcea-wordmark.tsx` (`PceaWordmark`), used in `app-shell.tsx` and `(auth)/layout.tsx`.
+- On phones narrower than 400px the top bar shows only "PCEA", so the buttons keep their room, as the old small line did. The sign-in pages always show the full name.
+- The home link is announced to screen readers as "PCEA Connect home". The icon is hidden from screen readers.
+
+| Check | Result |
+|---|---|
+| Screens at 360, 400, 430, 768 and 1280 px, light and dark | No sideways overflow, name fits beside the buttons |
+| PWA browser tests | 3 of 3 pass |
+| Type check, lint, production build | Pass (only the 6 warnings that were already there) |
+
+---
+
 ## Verification (Phase 1)
 
 | Check | Result |

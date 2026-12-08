@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PceaMark } from "@/components/brand/pcea-mark";
+import { PceaWordmark } from "@/components/brand/pcea-wordmark";
 
 const POINTS = [
   "One account for worship, giving, fellowship and your membership card.",
@@ -54,12 +55,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <div className="w-full max-w-md">
             <div className="mb-6 flex items-center gap-3 lg:hidden">
               <PceaMark className="h-10 w-auto" priority />
-              <div>
-                <p className="font-display text-lg font-semibold leading-none text-foreground">PCEA</p>
-                <p className="mt-1 text-[0.55rem] uppercase tracking-[0.16em] text-muted-foreground">
-                  Digital Church
-                </p>
-              </div>
+              <PceaWordmark nameClassName="text-lg" />
             </div>
             {children}
           </div>
